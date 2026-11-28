@@ -5816,6 +5816,7 @@ var NewCardAlbumData = (function () {
         var failedAvatars = new Set();
         var unsubscribeContext = null;
         var mapImage = null;
+        var mapImageSrc = '';   // 最后一次要求的地图网址；载入失败时由 assetRetry 重试
         var mapImageVersion = 0;
         var mapRatio = FRONTEND_CONFIG.map.ratio;
         var mapEvents = [];
@@ -6413,6 +6414,12 @@ var NewCardAlbumData = (function () {
             if (context.bbi?.subscribe) unsubscribe = context.bbi.subscribe(refresh);
             return {
                 hydrate: hydrate, replaceHtml: replaceHtml, patchTail: patchTail, refresh: refresh,
+                // 画面上的段落被改过（例如头像载入失败被拿掉）：忘掉它的原始字串，下次重画时换成新的元素，不沿用。
+                forget: function (element) {
+                    var top = element, text = textEl();
+                    while (top && top.parentNode !== text) top = top.parentNode;
+                    if (top) sourceHtml.delete(top);
+                },
                 // 图片在分页模式自己占一页：高度上限＝正文区扣掉上下内距（再留一点空隙），一张图刚好放满一页。
                 resize: function () {
                     var computed = view.getComputedStyle(stageEl());
@@ -8150,9 +8157,11 @@ var NewCardAlbumData = (function () {
             if (destroyed) return false;
             var version = ++mapImageVersion;
             var image = null;
+            mapImageSrc = '';
             if (src) {
                 var url = safeImageUrl(src);
                 if (!url) return false;
+                mapImageSrc = url;
                 image = new view.Image();
                 var loaded = await new Promise(function (resolve) {
                     function finish(ok) {
@@ -8170,6 +8179,7 @@ var NewCardAlbumData = (function () {
                 if (!loaded) {
                     mapLoadError = '地图暂时无法载入。';
                     syncMapSelection();
+                    assetRetry.noteFailure();
                     return false;
                 }
             }
@@ -9429,7 +9439,10 @@ var NewCardAlbumData = (function () {
 
         function applyTheme(theme) {
             var isLight = theme === 'light';
+            var changed = root.classList.contains('light-mode') !== isLight;
             root.classList.toggle('light-mode', isLight);
+            // 浅色／深色的部分装饰图不同：切换后确认新用到的那组有没有下载成功（失败就交给 assetRetry 重试）。
+            if (changed && assetRetry) assetRetry.checkStyles();
             $('theme-toggle').title = isLight ? '切换深色' : '切换亮色';
             markActive('set-theme', 'theme', theme);
         }
@@ -11362,7 +11375,8 @@ var NewCardAlbumData = (function () {
                 if (pending) {
                     var origin = game.getEncounterSource();
                     var same = map ? pending.source === 'map' && pending.eventId === 'host:map:' + map.id
-                        : pending.source === 'story' && !!origin && explorationCurrent(origin);
+                        : pending.source === 'story' && !!origin && explorationCurrent(origin) && !!encounterView.record &&
+                          origin.scopeKey === encounterView.record.source.scopeKey && origin.variantId === encounterView.record.source.variantId;
                     if (!same) { game.dropResult(); pending = game.getResultStatus(); }
                 }
             } catch (_) {}
@@ -12016,6 +12030,118 @@ var NewCardAlbumData = (function () {
             bindEdgePaging();
         }
 
+        // 图片下载失败后的重试（2026-11-29）：对话头像、样式里的装饰图（--变量: url(...)）、伦敦地图。
+        // 只在真的失败过才重试；条件是网路恢复、画面回到前景，或失败后 10／30／90 秒各一次（定时最多三次，全部成功后重新计算）。
+        // 样式图失败后浏览器不会自己再下载，所以成功后重新套用一次卡片样式；头像成功后重画正文。
+        var assetRetry = (function () {
+            var DELAYS = [10000, 30000, 90000];
+            var styleFailed = new Set();
+            var round = 0, timer = null, running = false, lastRun = 0, revision = 0;
+            function pending() { return failedAvatars.size > 0 || styleFailed.size > 0 || (!!mapLoadError && !!mapImageSrc); }
+            function probe(url) {
+                return new Promise(function (resolve) {
+                    var image = new view.Image();
+                    function finish(ok) {
+                        image.onload = image.onerror = null;
+                        signal.removeEventListener('abort', onAbort);
+                        resolve(ok);
+                    }
+                    function onAbort() { finish(false); }
+                    signal.addEventListener('abort', onAbort, {once: true});
+                    image.onload = function () { finish(true); };
+                    image.onerror = function () { finish(false); };
+                    image.src = url;
+                });
+            }
+            function cardStyles() {
+                return Array.from(doc.querySelectorAll('style')).filter(function (style) { return style.textContent.indexOf('.rpg-v7-root') >= 0; });
+            }
+            // 目前画面用到的样式图（浅色／深色只取正在用的那一组）。
+            function styleImages() {
+                var computed = view.getComputedStyle(root), found = new Map();
+                var pattern = /(--[\w-]+)\s*:\s*url\(\s*(["']?)([^"')]+)\2\s*\)/g;
+                cardStyles().forEach(function (style) {
+                    var text = style.textContent, match;
+                    pattern.lastIndex = 0;
+                    while ((match = pattern.exec(text))) {
+                        if (computed.getPropertyValue(match[1]).indexOf(match[3]) < 0) continue;
+                        try {
+                            var url = new view.URL(match[3], doc.baseURI);
+                            if (['https:', 'http:', 'file:'].indexOf(url.protocol) >= 0) found.set(url.href, true);
+                        } catch (_) {}
+                    }
+                });
+                return Array.from(found.keys());
+            }
+            // 样式文字改一点（结尾注解）才会重新解析；只重新指定同样的文字，浏览器会沿用失败的结果。
+            function reapplyStyles() {
+                revision++;
+                cardStyles().forEach(function (style) {
+                    style.textContent = style.textContent.replace(/\n\/\*rpg-asset-retry:\d+\*\/$/, '') + '\n/*rpg-asset-retry:' + revision + '*/';
+                });
+            }
+            function refreshAvatars() {
+                if (destroyed) return;
+                if (isGenerating) { setTimer(refreshAvatars, 2000); return; }
+                refreshDialogueText();
+            }
+            function schedule() {
+                if (destroyed || timer !== null || running || round >= DELAYS.length || !pending()) return;
+                timer = setTimer(function () { timer = null; attempt(); }, DELAYS[round++]);
+            }
+            function attempt() {
+                if (destroyed || running || !pending()) return;
+                // 系统说目前没有网路时不浪费次数，等 online 事件。
+                if (view.navigator && view.navigator.onLine === false) return;
+                running = true;
+                lastRun = Date.now();
+                var avatarsBack = false, stylesBack = false, jobs = [];
+                Array.from(failedAvatars).forEach(function (url) {
+                    jobs.push(probe(url).then(function (ok) { if (ok && failedAvatars.delete(url)) avatarsBack = true; }));
+                });
+                Array.from(styleFailed).forEach(function (url) {
+                    jobs.push(probe(url).then(function (ok) { if (ok && styleFailed.delete(url)) stylesBack = true; }));
+                });
+                if (mapLoadError && mapImageSrc) jobs.push(setMapImage(mapImageSrc));
+                Promise.all(jobs).then(function () {
+                    running = false;
+                    if (destroyed) return;
+                    if (stylesBack) reapplyStyles();
+                    if (avatarsBack) { blockCache.clear(); refreshAvatars(); }
+                    if (pending()) schedule();
+                    else round = 0;
+                });
+            }
+            function onChance() {
+                if (destroyed || !pending() || Date.now() - lastRun < 5000) return;
+                if (timer !== null) { view.clearTimeout(timer); timers.delete(timer); timer = null; }
+                attempt();
+            }
+            return {
+                // 卡片建立时、切换浅色／深色时确认样式图（和样式本身的下载是同一份，不会多下载用到的图）。
+                checkStyles: function () {
+                    if (destroyed) return;
+                    var urls = styleImages().filter(function (url) { return !styleFailed.has(url); });
+                    Promise.all(urls.map(function (url) {
+                        return probe(url).then(function (ok) { if (!ok) styleFailed.add(url); });
+                    })).then(function () { if (!destroyed && styleFailed.size) schedule(); });
+                },
+                noteFailure: schedule,
+                bind: function () {
+                    var hosts = [view];
+                    try { if (context.rootWin && context.rootWin !== view) hosts.push(context.rootWin); } catch (_) {}
+                    hosts.forEach(function (host) {
+                        listen(host, 'online', onChance);
+                        listen(host, 'pageshow', onChance);
+                    });
+                    listen(doc, 'visibilitychange', function () { if (doc.visibilityState === 'visible') onChance(); });
+                },
+                state: function () {
+                    return {avatars: Array.from(failedAvatars), styles: Array.from(styleFailed), map: mapLoadError ? mapImageSrc : '', nextRetry: timer !== null, roundsUsed: round};
+                }
+            };
+        })();
+
         function initialize() {
             root.classList.remove('paged-mode');
             root.classList.remove('sheet-open');
@@ -12033,10 +12159,13 @@ var NewCardAlbumData = (function () {
                 if (image.matches && image.matches('img[data-talk-avatar]')) {
                     failedAvatars.add(image.src);
                     blockCache.clear();
+                    bbiViews.forget(image);
                     image.parentElement.classList.remove('has-image');
                     image.remove();
+                    assetRetry.noteFailure();
                 }
             }, {capture: true});
+            assetRetry.bind();
             initializeMap();
             listen(root, 'focusin', refreshDialogueIdentity);
             listen(view, 'focus', refreshDialogueIdentity);
@@ -12103,6 +12232,8 @@ var NewCardAlbumData = (function () {
             if (typeof context.onUpdate === 'function') unsubscribeContext = context.onUpdate(function (state) {
                 if (!state || !state.streaming) refreshDialogueIdentity();
             });
+            // 等显示设定（浅色／深色）套上后再确认样式图。
+            setTimer(assetRetry.checkStyles, 0);
             reportHeight();
         }
 
@@ -12161,6 +12292,7 @@ var NewCardAlbumData = (function () {
             destroy: destroy,
             setText: setText,
             feedRaw: function (raw, streaming) { return update(raw, { streaming: !!streaming }); },
+            getAssetRetryState: function () { return assetRetry.state(); },
             setMusicPlaylist: function (tracks) { return musicUi ? musicUi.setTracks(tracks) : false; },
             getMusicState: function () { return musicUi ? musicUi.state() : null; },
             setEnvironment: function (value) { return ambience ? ambience.setEnvironment(value) : false; },
