@@ -491,7 +491,7 @@
     letter-spacing: .2em;
     font-family: var(--serif);
     font-style: italic;
-    font-size: .95rem;
+    font-size: .95em;   /* 以正文字级为基准：跟着宽度与「正文字级」设定变化（原本 .95rem 固定 15.2px，宽版显得小） */
     text-align: center;
     text-indent: 0;
     animation: rpgLoadingPulse 2.5s ease-in-out infinite;
@@ -7483,7 +7483,10 @@ var NewCardAlbumData = (function () {
         // 每次开启时建立、关闭时移除。卡片里只留通知列。事件、选取、所在分区等状态都留在卡片里，地图开着时才画进 iframe。
         // iframe 是另一个视窗：宽度、动画影格、时间、媒体查询一律用 atlas.win，不用卡片的 view。
         var mapAtlas = null, mapReturnFocus = null;
-        var mapReadIds = new Set(), mapEventSignature = null;
+        var mapReadIds = new Set(), mapReadLoaded = false, mapEventSignature = null;
+        // 已读的地图事件：存在最外层视窗的 localStorage，所有楼层共用、刷新后保留；看过时通知其他楼层。
+        // 事件 id 含这段对话的种子（map-种子-楼层），不同对话不会混在一起，所以只存一份清单，保留最近 MAP_READ_LIMIT 笔。
+        var MAP_READ_KEY = 'newcard.map.read.v1', MAP_READ_EVENT = 'newcard-map-read', MAP_READ_LIMIT = 300;
         var mapLoadError = '', mapArea = null, mapEnterError = '';
         var selectedMapDistrict = null, mapDistrictRings = null;
         var MAP_WIDE = 760;   // 画面宽度达到这个值：说明卡浮在右侧、常驻分区名（与 map-atlas.css 相同）。
@@ -7865,7 +7868,7 @@ var NewCardAlbumData = (function () {
             selectedMapEvent = selectedMapEvent === id ? null : id;
             if (selectedMapEvent) selectedMapDistrict = null;
             mapEnterError = '';
-            mapReadIds.add(id);
+            markMapIdsRead([id]);
             syncMapSelection();
             syncMapNotice();
         }
@@ -7878,7 +7881,30 @@ var NewCardAlbumData = (function () {
 
         // ── 通知列与开关 ─────────────────────────────────────────
 
+        function savedMapReadIds() {
+            try {
+                var list = JSON.parse(bodyFontHost().localStorage.getItem(MAP_READ_KEY) || '[]');
+                return Array.isArray(list) ? list.filter(function (id) { return typeof id === 'string'; }) : [];
+            } catch (_) { return []; }
+        }
+        function loadMapRead() {
+            if (mapReadLoaded) return;
+            mapReadLoaded = true;
+            savedMapReadIds().forEach(function (id) { mapReadIds.add(id); });
+        }
+        function markMapIdsRead(ids) {
+            loadMapRead();
+            var fresh = ids.filter(function (id) { return !mapReadIds.has(id); });
+            if (!fresh.length) return;
+            fresh.forEach(function (id) { mapReadIds.add(id); });
+            var host = bodyFontHost();
+            var list = savedMapReadIds().filter(function (id) { return fresh.indexOf(id) < 0; }).concat(fresh).slice(-MAP_READ_LIMIT);
+            try { host.localStorage.setItem(MAP_READ_KEY, JSON.stringify(list)); } catch (_) {}
+            try { host.dispatchEvent(new host.CustomEvent(MAP_READ_EVENT, {detail: {ids: fresh, source: root}})); } catch (_) {}
+        }
+
         function mapUnreadIds() {
+            loadMapRead();
             return mapEvents.filter(function (event) { return !mapReadIds.has(event.id); }).map(function (event) { return event.id; });
         }
 
@@ -7897,7 +7923,7 @@ var NewCardAlbumData = (function () {
         }
 
         function markMapRead() {
-            mapEvents.forEach(function (event) { mapReadIds.add(event.id); });
+            markMapIdsRead(mapEvents.map(function (event) { return event.id; }));
             syncMapNotice();
         }
 
@@ -11946,6 +11972,13 @@ var NewCardAlbumData = (function () {
             });
             listen(bodyFontHost(), DISPLAY_EVENT, function (event) {
                 if (event.detail && event.detail.source !== root && event.detail.patch) applyDisplay(event.detail.patch);
+            });
+            // 其他楼层看过地图事件：这一楼的「新事件」提示一起更新。
+            listen(bodyFontHost(), MAP_READ_EVENT, function (event) {
+                if (destroyed || !event.detail || event.detail.source === root || !Array.isArray(event.detail.ids)) return;
+                loadMapRead();
+                event.detail.ids.forEach(function (id) { if (typeof id === 'string') mapReadIds.add(id); });
+                syncMapNotice();
             });
             listen($('set-font'), 'click', function (event) {
                 var button = event.target.closest('button[data-font]');
