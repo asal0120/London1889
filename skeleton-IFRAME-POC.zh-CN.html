@@ -652,6 +652,8 @@
 .rpg-v7-root .svEmpty { margin: 0 8px; padding: 10px 6px 12px; border-top: 1px dashed var(--line); color: var(--ink-dim); font-size: 13px; line-height: 1.6; }
 .rpg-v7-root .svOp { display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 9px; align-items: start; padding: 7px 0; }
 .rpg-v7-root .svOp + .svOp { border-top: 1px solid var(--line-soft); }
+/* 增量校正接上的修正：虚线加小标题分开。 */
+.rpg-v7-root .svFix { margin-top: 6px; padding: 10px 0 3px; border-top: 1px dashed var(--line); color: var(--ink-dim); font: 600 11px/1 var(--sans); letter-spacing: .14em; }
 .rpg-v7-root .svTag {
     grid-row: span 2; display: grid; place-items: center; width: 22px; height: 22px; margin-top: 1px;
     border: 1px solid currentColor; border-radius: 2px; color: var(--ink-dim); font: 600 12px/1 var(--sans);
@@ -666,16 +668,20 @@
 .rpg-v7-root .svVal { font: 12.5px/1.55 ui-monospace, "Cascadia Code", Consolas, monospace; color: var(--q); white-space: pre-wrap; overflow-wrap: anywhere; }
 .rpg-v7-root .svVal.is-none { color: var(--ink-dim); font-family: var(--sans); }
 .rpg-v7-root .svRaw { margin: 8px 0 0; font: 12px/1.65 ui-monospace, "Cascadia Code", Consolas, monospace; color: var(--ink-dim); white-space: pre-wrap; word-break: break-all; }
-.rpg-v7-root .svConfirm, .rpg-v7-root .svWait, .rpg-v7-root .svMissing, .rpg-v7-root .svPlotOnly, .rpg-v7-root .svFailed {
+.rpg-v7-root .svConfirm, .rpg-v7-root .svWait, .rpg-v7-root .svMissing, .rpg-v7-root .svPlotOnly, .rpg-v7-root .svFailed,
+.rpg-v7-root .svRepairSent, .rpg-v7-root .svRepairOld {
     display: none; margin: 0 8px; padding: 10px 6px 12px; border-top: 1px dashed var(--line); font-size: 13px; line-height: 1.65;
 }
 .rpg-v7-root .svConfirm .svRow { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.rpg-v7-root .svOpt + .svOpt { margin-top: 4px; }
+.rpg-v7-root .svOpt b { color: var(--ink-strong); font-weight: 600; }
 .rpg-v7-root.sv-confirm .svConfirm, .rpg-v7-root.sv-retrying .svWait, .rpg-v7-root.sv-missing .svMissing, .rpg-v7-root.sv-plot-only .svPlotOnly,
+.rpg-v7-root.sv-repair-sent .svRepairSent, .rpg-v7-root.sv-repair-old .svRepairOld,
 .rpg-v7-root.sv-failed:not(.sv-confirm):not(.sv-retrying) .svFailed { display: block; }
 .rpg-v7-root.sv-confirm .svRetry, .rpg-v7-root.sv-retrying .svRetry { display: none; }
-.rpg-v7-root .svWait { color: var(--ink-dim); }
+.rpg-v7-root .svWait, .rpg-v7-root .svRepairSent { color: var(--ink-dim); }
 .rpg-v7-root .svWait::after { content: '…'; animation: encBlink 1.2s steps(4) infinite; }
-.rpg-v7-root .svMissing, .rpg-v7-root .svFailed { color: var(--enc); }
+.rpg-v7-root .svMissing, .rpg-v7-root .svFailed, .rpg-v7-root .svRepairOld { color: var(--enc); }
 /* 浮层很窄时（手机约 320px 的楼层），浮层标题列的「重新解析」只留图示（下方确认区仍有文字）。 */
 @container sv-entry (max-width: 280px) { .rpg-v7-root .svPop .svRetry .svBtnText { display: none; } .rpg-v7-root .svPop .svRetry { padding: 0 9px; } }
 @media (prefers-reduced-motion: reduce) { .rpg-v7-root .svWait::after, .rpg-v7-root .svBarWait::after { animation: none; } }
@@ -10616,8 +10622,13 @@ var NewCardAlbumData = (function () {
         // ── 变量更新面板 ──
         // 显示这一楼 <UpdateVariable>／<JSONPatch> 的内容（前作 RPGMVU0916 的「变量更新状态」）。
         // 正文最后一条收起的横条，按下后内容用浮层盖在正文上方；横条高度固定，不影响分页。生成中不显示。
-        // 最新一楼另有「重新解析」，触发 MVU 脚本的同名按钮；MVU 只重试最新一楼。
+        // 最新一楼另有「重新解析」：有变量区域时可选「增量校正」或「全部重骰」，触发 MVU 脚本的同名按钮；MVU 只处理最新一楼。
         var MVU_RETRY_BUTTON = '重试额外模型解析';   // 必须和 MVU 脚本的按钮名称完全相同（简体）
+        var MVU_REPAIR_BUTTON = '增量校正额外模型解析';   // MVU 2026-10-07 版加入；旧版没有这个按钮
+        // 增量校正送出后，轮询聊天数据的时间（玩家要先在酒馆视窗填校正重点、确认预览）。
+        // MVU 解析中，或原文刚改变（套用后 12 秒内可撤销）时延长。
+        var SV_REPAIR_WATCH_MS = 180000, SV_REPAIR_EXTEND_MS = 30000;
+        var svRepairRaw = null, svRepairUntil = 0;
         var SV_RETRY_TIMEOUT_MS = 120000;
         // 送出后 MVU 没在 SV_RETRY_START_MS 内开始解析：当作没有接受请求。
         // MVU「依次请求，失败后重试」每次尝试都会开关一次解析中状态；关闭满 SV_RETRY_GAP_MS 才当作结束。
@@ -10651,16 +10662,34 @@ var NewCardAlbumData = (function () {
             if (destroyed || isGenerating || typeof context.rawData !== 'string' || typeof context.requestPluginReconcile !== 'function') return;
             if (chatFloorRaw() !== floorRaw()) context.requestPluginReconcile();
         }
-        // 找不到变量区域时回传 null；区域存在但没有内容时回传空字串。
-        function extractStateText(raw) {
+        // 变量区域的内容清单，一段 <JSONPatch> 一项；找不到变量区域时回传 null。
+        // MVU 会执行这一楼所有的 <JSONPatch>。增量校正把修正接在最后一个变量区域里，成为另一段，所以全部列出。
+        // 变量区域里没有 <JSONPatch> 时，用整个区域的内容（去掉 <Analysis>）。
+        function extractStateParts(raw) {
             var str = String(raw || '')
                 .replace(/<thinking>[\s\S]*?<\/thinking>/gi, '')
                 .replace(/<think>[\s\S]*?<\/think>/gi, '')
                 .replace(/\[metacognition\][\s\S]*?\[\/metacognition\]/gi, '');
-            var block = str.match(/<UpdateVariable>([\s\S]*?)<\/UpdateVariable>/i);
-            var patch = (block ? block[1] : str).match(new RegExp('<' + STATE_TAG + '>([\\s\\S]*?)<\\/' + STATE_TAG + '>', 'i'));
-            if (patch) return patch[1].trim();
-            return block ? block[1].replace(/<Analysis>[\s\S]*?<\/Analysis>/gi, '').trim() : null;
+            var patchRe = new RegExp('<' + STATE_TAG + '>([\\s\\S]*?)<\\/' + STATE_TAG + '>', 'gi');
+            var patches = function (text) {
+                var list = [], match;
+                patchRe.lastIndex = 0;
+                while ((match = patchRe.exec(text))) list.push(match[1].trim());
+                return list;
+            };
+            var parts = [];
+            var rest = str.replace(/<UpdateVariable>([\s\S]*?)<\/UpdateVariable>/gi, function (whole, body) {
+                var list = patches(body);
+                parts.push.apply(parts, list.length ? list : [body.replace(/<Analysis>[\s\S]*?<\/Analysis>/gi, '').trim()]);
+                return '';
+            });
+            parts.push.apply(parts, patches(rest));
+            return parts.length ? parts : null;
+        }
+        // 找不到变量区域时回传 null；区域存在但没有内容时回传空字串。
+        function extractStateText(raw) {
+            var parts = extractStateParts(raw);
+            return parts ? parts.join('\n') : null;
         }
         function isLatestFloor() {
             var latest = mapLatestFloor(), floor = mapCardFloor();
@@ -10745,13 +10774,19 @@ var NewCardAlbumData = (function () {
         // 横条与浮层的内容。没有可显示的东西时回传 null（生成中，或旧楼层又没有变量区域）。
         function stateView() {
             if (isGenerating || context.streaming || !rawContentActive) return null;
-            var text = extractStateText(floorRaw());
+            var parts = extractStateParts(floorRaw()), text = parts ? parts.join('\n') : null;
             var canRetry = isLatestFloor() && !!(lastRenderedText && lastRenderedText.trim());
             if (text === null && !canRetry) return null;
             // 第 0 楼是开场白（开局页写入，本来就没有变量更新），没有变量区域时不显示「未找到」。
             var floor = mapCardFloor();
             if (text === null && floor != null && Number(floor) === 0) return null;
-            var list = text ? svOpList(text) : null;
+            // 每段 <JSONPatch> 都拆成清单才合并显示；有一段不是清单时，全部改显示原文。
+            // 第二段起是增量校正接上的修正，前面加一条分隔。
+            var lists = text ? parts.map(svOpList) : null;
+            var list = lists && lists.every(Boolean) ? {
+                count: lists.reduce(function (sum, item) { return sum + item.count; }, 0),
+                html: lists.map(function (item, i) { return (i ? '<div class="svFix">增量校正</div>' : '') + item.html; }).join('')
+            } : null;
             var label = text === null ? '未找到' : list ? (list.count ? list.count + ' 项' : '无变动') : (text ? '原文' : '无内容');
             var body = text === null ? '<p class="svEmpty">这一楼的原文里没有变量更新区域。</p>'
                 : '<div class="svBody">' + (list ? list.html : '<pre class="svRaw">' + escapeHtml(text || '（没有内容）') + '</pre>') + '</div>';
@@ -10760,10 +10795,17 @@ var NewCardAlbumData = (function () {
                 '<span class="svName">变量更新</span><span class="svPill' + (text === null ? ' is-missing' : list ? '' : ' is-plain') + '">' + label + '</span></div>' +
                 (canRetry ? '<button type="button" class="svBtn svRetry" data-sv-action="ask" aria-label="重新解析"><svg viewBox="0 0 16 16" aria-hidden="true">' + SV_RETRY_ICON + '</svg><span class="svBtnText">重新解析</span></button>' : '') +
                 '<button type="button" class="svClose" data-sv-action="close" aria-label="关闭">×</button></div>' + body +
-                (canRetry ? '<div class="svConfirm">' + (text === null ? '要请求补全变量更新吗？' : '要重骰变量吗？原有的变量会被清空取代。') +
+                (canRetry ? '<div class="svConfirm">' + (text === null ? '要请求补全变量更新吗？' +
                     '<div class="svRow"><button type="button" class="svBtn is-quiet" data-sv-action="cancel">取消</button>' +
-                    '<button type="button" class="svBtn is-main" data-sv-action="retry">重新解析</button></div></div>' +
+                    '<button type="button" class="svBtn is-main" data-sv-action="retry">重新解析</button></div>'
+                    : '<div class="svOpt"><b>增量校正</b>：保留已有的变动，只补上遗漏、改正错误。MVU 会在酒馆视窗询问校正重点，套用前先显示预览。</div>' +
+                    '<div class="svOpt"><b>全部重骰</b>：清空原有的变量更新，整楼重新解析。</div>' +
+                    '<div class="svRow"><button type="button" class="svBtn is-quiet" data-sv-action="cancel">取消</button>' +
+                    '<button type="button" class="svBtn" data-sv-action="retry">全部重骰</button>' +
+                    '<button type="button" class="svBtn is-main" data-sv-action="repair">增量校正</button></div>') + '</div>' +
                     '<div class="svWait" role="status">已送出，等待 MVU 解析</div>' +
+                    '<div class="svRepairSent" role="status">已送出。请在酒馆视窗填写校正重点（可以留空），再确认预览。</div>' +
+                    '<div class="svRepairOld" role="status">目前的 MVU 版本没有「增量校正」。请更新 MVU 脚本，或改用「全部重骰」。</div>' +
                     '<div class="svFailed" role="status">MVU 没有写入变量更新，可以再按一次「重新解析」。</div>' +
                     '<div class="svMissing" role="status">找不到 MVU 脚本。请确认酒馆助手里的 MVU 脚本已启用。</div>' +
                     '<div class="svPlotOnly" role="status">MVU 的更新方式是「随 AI 输出」，不会另外解析变量。可以在 MVU 设定改用「额外模型解析」后再按一次，或重新生成这一楼。</div>' : '');
@@ -10780,13 +10822,18 @@ var NewCardAlbumData = (function () {
         function setSvOpen(open) {
             setSvState('sv-open', open);
             root.querySelectorAll('.svBar .svToggle').forEach(function (button) { button.setAttribute('aria-expanded', String(!!open)); });
-            if (!open) { setSvState('sv-confirm', false); setSvState('sv-missing', false); setSvState('sv-plot-only', false); }
+            if (!open) clearSvNotices();
+        }
+        // 浮层底部的确认与提示（不含等待重新解析、失败提示）。
+        function clearSvNotices() {
+            ['sv-confirm', 'sv-missing', 'sv-plot-only', 'sv-repair-sent', 'sv-repair-old'].forEach(function (name) { setSvState(name, false); });
         }
         // MVU 的按钮事件名称 = MVU 脚本编号 + 按钮名称的杂凑。不论按钮是否显示，MVU 都会监听这个事件。
         // 1. 在酒馆主页面找酒馆助手的脚本 iframe（id 以 TH-script-- 开头）。脚本按钮清单里有这个按钮的就是 MVU，
         //    用它自己的 getButtonEvent 算出事件名称，再用它自己的 eventEmit 送出。按钮隐藏时也找得到。
         // 2. 找不到时，改查「已启用的脚本按钮」名单（只列出设为显示的按钮）。
-        function mvuRetryEvent() {
+        // 「重新解析」和「增量校正」用同一个方法找；name 是 MVU 的按钮名称。
+        function mvuButtonEvent(name) {
             var frames = [];
             try { frames = Array.prototype.slice.call((context.rootWin || view.top || view).document.querySelectorAll('iframe[id^="TH-script--"]')); } catch (_) {}
             for (var f = 0; f < frames.length; f++) {
@@ -10794,8 +10841,8 @@ var NewCardAlbumData = (function () {
                     var w = frames[f].contentWindow;
                     if (!w || typeof w.getScriptButtons !== 'function' || typeof w.getButtonEvent !== 'function' || typeof w.eventEmit !== 'function') continue;
                     var buttons = w.getScriptButtons() || [];
-                    if (!buttons.some(function (button) { return button && button.name === MVU_RETRY_BUTTON; })) continue;
-                    return {helper: {eventEmit: w.eventEmit.bind(w)}, event: w.getButtonEvent(MVU_RETRY_BUTTON)};
+                    if (!buttons.some(function (button) { return button && button.name === name; })) continue;
+                    return {helper: {eventEmit: w.eventEmit.bind(w)}, event: w.getButtonEvent(name)};
                 } catch (_) {}
             }
             var helper = context.TavernHelper || view.TavernHelper;
@@ -10803,7 +10850,7 @@ var NewCardAlbumData = (function () {
                 var map = helper && typeof helper.getAllEnabledScriptButtons === 'function' ? helper.getAllEnabledScriptButtons() : null;
                 for (var id in map || {}) {
                     var list = Array.isArray(map[id]) ? map[id] : [];
-                    for (var i = 0; i < list.length; i++) if (list[i] && list[i].button_name === MVU_RETRY_BUTTON) return {helper: helper, event: list[i].button_id};
+                    for (var i = 0; i < list.length; i++) if (list[i] && list[i].button_name === name) return {helper: helper, event: list[i].button_id};
                 }
             } catch (_) {}
             return null;
@@ -10856,9 +10903,10 @@ var NewCardAlbumData = (function () {
         function watchExtraAnalysis() {
             svPollTimer = clearTimer(svPollTimer);
             if (destroyed || isGenerating) return;   // 生成结束时 finish() 会再呼叫
-            if (!rawContentActive || !isLatestFloor() || mvuUpdateMethod() === MVU_PLOT_ONLY) { if (svRetryRaw !== null) endSvRetry(); return; }
+            if (!rawContentActive || !isLatestFloor() || mvuUpdateMethod() === MVU_PLOT_ONLY) { if (svRetryRaw !== null) endSvRetry(); svRepairRaw = null; return; }
             checkSvRetry();
             checkSvFailed();
+            checkSvRepair();
             reconcileSilentRaw();
             if (svExtraLive() !== svExtraShown) {
                 var ended = svExtraShown;
@@ -10868,7 +10916,21 @@ var NewCardAlbumData = (function () {
                 if (ended) refreshMapEvents();
             }
             var failedWatch = svFailedChat !== null && Date.now() - svFailedAt < SV_FAILED_WATCH_MS;
-            if (svRetryRaw !== null || failedWatch || svExtraShown || extractStateText(floorRaw()) === null) svPollTimer = setTimer(watchExtraAnalysis, SV_POLL_MS);
+            if (svRetryRaw !== null || svRepairRaw !== null || failedWatch || svExtraShown || extractStateText(floorRaw()) === null) svPollTimer = setTimer(watchExtraAnalysis, SV_POLL_MS);
+        }
+        // 等待增量校正的结果。MVU 套用时直接改写楼层再重画，通常载入器会重新交出原文；这里另外读聊天数据当保险。
+        // 玩家在酒馆视窗取消时没有事件，所以只轮询一段时间，不显示「解析中」。
+        function checkSvRepair() {
+            if (svRepairRaw === null) return;
+            var now = Date.now(), chat = chatFloorRaw();
+            if (mvuAnalyzing()) svRepairUntil = Math.max(svRepairUntil, now + SV_REPAIR_EXTEND_MS);
+            if (chat !== svRepairRaw) {
+                // 已套用（或撤销）：收起「已送出」提示，继续看一段时间，接住撤销。
+                svRepairRaw = chat;
+                svRepairUntil = Math.max(svRepairUntil, now + SV_REPAIR_EXTEND_MS);
+                setSvState('sv-repair-sent', false);
+            }
+            if (now >= svRepairUntil) svRepairRaw = null;
         }
         function setSvState(name, on) { root.classList.toggle(name, !!on); }
         function endSvRetry() {
@@ -10926,19 +10988,24 @@ var NewCardAlbumData = (function () {
             } else if (action === 'ask') {
                 // 横条上的「重新解析」：打开浮层，直接显示确认。
                 setSvOpen(true);
-                setSvState('sv-missing', false);
-                setSvState('sv-plot-only', false);
+                clearSvNotices();
                 setSvFailed(false);
                 setSvState('sv-confirm', true);
                 revealSvBottom();
             } else if (action === 'cancel') {
                 setSvState('sv-confirm', false);
-            } else if (action === 'retry') {
-                setSvState('sv-confirm', false);
+            } else if (action === 'retry' || action === 'repair') {
+                clearSvNotices();
                 // 送出前再确认一次状态：可能已有新楼层或新的生成。
                 if (isGenerating || !isLatestFloor()) { renderStateView(); return; }
-                var target = mvuRetryEvent();
+                var target = mvuButtonEvent(action === 'repair' ? MVU_REPAIR_BUTTON : MVU_RETRY_BUTTON);
                 if (!target || typeof target.helper.eventEmit !== 'function') {
+                    // 找得到「重试」却没有「增量校正」：MVU 是旧版。
+                    if (action === 'repair' && mvuButtonEvent(MVU_RETRY_BUTTON)) {
+                        setSvState('sv-repair-old', true);
+                        revealSvBottom();
+                        return;
+                    }
                     setSvState('sv-missing', true);
                     svMissingTimer = clearTimer(svMissingTimer);
                     svMissingTimer = setTimer(function () { svMissingTimer = null; setSvState('sv-missing', false); }, 8000);
@@ -10951,6 +11018,24 @@ var NewCardAlbumData = (function () {
                     revealSvBottom();
                     return;
                 }
+                if (action === 'repair') {
+                    // 之后的输入、预览、成功与撤销提示都由 MVU 在酒馆视窗显示；卡片只等原文改变。
+                    svRepairRaw = chatFloorRaw();
+                    svRepairUntil = Date.now() + SV_REPAIR_WATCH_MS;
+                    setSvFailed(false);
+                    setSvState('sv-repair-sent', true);
+                    revealSvBottom();
+                    try { target.helper.eventEmit(target.event); } catch (error) {
+                        svRepairRaw = null;
+                        setSvState('sv-repair-sent', false);
+                        console.error('[skeleton-IFRAME-POC] MVU 增量校正送出失败', error);
+                        return;
+                    }
+                    watchExtraAnalysis();
+                    return;
+                }
+                svRepairRaw = null;
+                setSvState('sv-repair-sent', false);
                 svRetryRaw = floorRaw();
                 svRetrySentAt = Date.now();
                 svRetrySeen = false;
