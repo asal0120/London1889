@@ -1143,10 +1143,17 @@ function tick(){
   actors.player.sprite.position.y=moving&&!WALK?Math.abs(Math.sin(t*12))*.06:0;   // 没有走路图时才用上下晃动代替
   actors.ring.position.set(P.x,groundAt(P.x,P.z)+.02,P.z);lights.lantern.position.set(P.x,1.7,P.z+.9);actors.ring.visible=!overviewMode;
   for(const m of actors.markers.values()){m.gem.position.y=m.gemY+(moveOK()?Math.sin(t*2.4+m.g.position.x)*.04:0);if(moveOK())m.gem.rotation.y=t*1.2;}
-  // 挡在主角前面的建物变半透明
+  // 挡在主角、敌人、事件前面的高树变半透明（敌人躲在树冠后面很难找，2026-11-27 使用者回报）
   if(fadeables.length){
-    const head=new THREE.Vector3(P.x,.7,P.z),dir=head.clone().sub(camera.position),len=dir.length();ray.set(camera.position,dir.normalize());ray.far=len-.3;
-    const hit=overviewMode?new Set():new Set(ray.intersectObjects(fadeables,false).map(h=>h.object.parent));
+    const hit=new Set();
+    if(!overviewMode){
+      const look=(x,y,z)=>{const dir=new THREE.Vector3(x,y,z).sub(camera.position),len=dir.length();ray.set(camera.position,dir.normalize());ray.far=len-.3;
+        for(const h of ray.intersectObjects(fadeables,false))hit.add(h.object.parent);};
+      look(P.x,.7,P.z);
+      const v=new THREE.Vector3();
+      for(const m of actors.markers.values()){const q=m.g.position;v.set(q.x,.6,q.z).project(camera);
+        if(Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1&&v.z<1)look(q.x,.6,q.z);}   // 只检查画面内的
+    }
     for(const o of fadeables)o.parent.userData.fade=hit.has(o.parent)?.28:1;
     const seen=new Set();for(const o of fadeables){const g=o.parent;if(seen.has(g))continue;seen.add(g);setGroupOpacity(g,g.userData.fade??1);}
   }
