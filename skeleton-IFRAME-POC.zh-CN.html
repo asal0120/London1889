@@ -673,17 +673,21 @@
     display: none; margin: 0 8px; padding: 10px 6px 12px; border-top: 1px dashed var(--line); font-size: 13px; line-height: 1.65;
 }
 .rpg-v7-root .svConfirm .svRow { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 10px; }
-.rpg-v7-root .svOpt + .svOpt { margin-top: 4px; }
-.rpg-v7-root .svOpt b { color: var(--ink-strong); font-weight: 600; }
 .rpg-v7-root.sv-confirm .svConfirm, .rpg-v7-root.sv-retrying .svWait, .rpg-v7-root.sv-missing .svMissing, .rpg-v7-root.sv-plot-only .svPlotOnly,
 .rpg-v7-root.sv-repair-sent .svRepairSent, .rpg-v7-root.sv-repair-old .svRepairOld,
 .rpg-v7-root.sv-failed:not(.sv-confirm):not(.sv-retrying) .svFailed { display: block; }
-.rpg-v7-root.sv-confirm .svRetry, .rpg-v7-root.sv-retrying .svRetry { display: none; }
+.rpg-v7-root.sv-confirm .svRetry, .rpg-v7-root.sv-retrying .svRetry,
+.rpg-v7-root.sv-confirm .svRepair, .rpg-v7-root.sv-retrying .svRepair { display: none; }
 .rpg-v7-root .svWait, .rpg-v7-root .svRepairSent { color: var(--ink-dim); }
 .rpg-v7-root .svWait::after { content: '…'; animation: encBlink 1.2s steps(4) infinite; }
 .rpg-v7-root .svMissing, .rpg-v7-root .svFailed, .rpg-v7-root .svRepairOld { color: var(--enc); }
-/* 浮层很窄时（手机约 320px 的楼层），浮层标题列的「重新解析」只留图示（下方确认区仍有文字）。 */
-@container sv-entry (max-width: 280px) { .rpg-v7-root .svPop .svRetry .svBtnText { display: none; } .rpg-v7-root .svPop .svRetry { padding: 0 9px; } }
+/* 浮层一行放不下「增量校正」「重新解析」时（手机），两颗按钮移到标题列第二行并排、保留文字；关闭钮留在第一行。 */
+@container sv-entry (max-width: 420px) {
+    .rpg-v7-root .svPop .svHead { flex-wrap: wrap; }
+    .rpg-v7-root .svPop .svTitle { flex: 1 1 calc(100% - 46px); min-height: 46px; }   /* 标题＋关闭钮占满第一行，按钮一定换到第二行 */
+    .rpg-v7-root .svPop .svClose { order: 1; }
+    .rpg-v7-root .svPop .svRepair, .rpg-v7-root .svPop .svRetry { order: 2; flex: 1 1 0; justify-content: center; margin-bottom: 10px; white-space: nowrap; }
+}
 @media (prefers-reduced-motion: reduce) { .rpg-v7-root .svWait::after, .rpg-v7-root .svBarWait::after { animation: none; } }
 
 /* ==========================================================================
@@ -10697,6 +10701,7 @@ var NewCardAlbumData = (function () {
         }
         var SV_ICON = '<circle cx="10" cy="11" r="7"/><path d="M10 11l3.6-3M10 4v1.4M3.6 8.2l1.2.7M16.4 8.2l-1.2.7M7 18h6"/>';
         var SV_RETRY_ICON = '<path d="M13 3.5v3h-3"/><path d="M12.7 6.4A5 5 0 1 0 13 10"/>';
+        var SV_REPAIR_ICON = '<path d="M10.5 3.2l2.3 2.3L6.3 12H4v-2.3z"/><path d="M9 4.7l2.3 2.3"/>';   // 笔：在原有的更新上修改
         // 生成中的「更新中」横条：同一个仪表图示，指针（M10 11l3.6-3）单独一条，用动画摆动。
         var SV_LIVE_BAR = '<div class="svEntry svBar svLive" data-no-edge-turn><div class="svHead"><div class="svTitle" role="status">' +
             '<svg class="svIcon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="11" r="7"/>' +
@@ -10793,19 +10798,16 @@ var NewCardAlbumData = (function () {
             var bar = svBarHtml(label, text === null ? ' is-missing' : list ? '' : ' is-plain', canRetry);
             var html = '<div class="svHead"><div class="svTitle"><svg class="svIcon" viewBox="0 0 20 20" aria-hidden="true">' + SV_ICON + '</svg>' +
                 '<span class="svName">变量更新</span><span class="svPill' + (text === null ? ' is-missing' : list ? '' : ' is-plain') + '">' + label + '</span></div>' +
+                // 「增量校正」只在浮层标题列、「重新解析」旁边，有变量区域时才有。按下直接送出：MVU 会先在酒馆视窗询问校正重点（可取消）。
+                (canRetry && text !== null ? '<button type="button" class="svBtn svRepair" data-sv-action="repair" aria-label="增量校正"><svg viewBox="0 0 16 16" aria-hidden="true">' + SV_REPAIR_ICON + '</svg><span class="svBtnText">增量校正</span></button>' : '') +
                 (canRetry ? '<button type="button" class="svBtn svRetry" data-sv-action="ask" aria-label="重新解析"><svg viewBox="0 0 16 16" aria-hidden="true">' + SV_RETRY_ICON + '</svg><span class="svBtnText">重新解析</span></button>' : '') +
                 '<button type="button" class="svClose" data-sv-action="close" aria-label="关闭">×</button></div>' + body +
-                (canRetry ? '<div class="svConfirm">' + (text === null ? '要请求补全变量更新吗？' +
+                (canRetry ? '<div class="svConfirm">' + (text === null ? '要请求补全变量更新吗？' : '要重骰变量吗？原有的变量会被清空取代。') +
                     '<div class="svRow"><button type="button" class="svBtn is-quiet" data-sv-action="cancel">取消</button>' +
-                    '<button type="button" class="svBtn is-main" data-sv-action="retry">重新解析</button></div>'
-                    : '<div class="svOpt"><b>增量校正</b>：保留已有的变动，只补上遗漏、改正错误。MVU 会在酒馆视窗询问校正重点，套用前先显示预览。</div>' +
-                    '<div class="svOpt"><b>全部重骰</b>：清空原有的变量更新，整楼重新解析。</div>' +
-                    '<div class="svRow"><button type="button" class="svBtn is-quiet" data-sv-action="cancel">取消</button>' +
-                    '<button type="button" class="svBtn" data-sv-action="retry">全部重骰</button>' +
-                    '<button type="button" class="svBtn is-main" data-sv-action="repair">增量校正</button></div>') + '</div>' +
+                    '<button type="button" class="svBtn is-main" data-sv-action="retry">重新解析</button></div></div>' +
                     '<div class="svWait" role="status">已送出，等待 MVU 解析</div>' +
                     '<div class="svRepairSent" role="status">已送出。请在酒馆视窗填写校正重点（可以留空），再确认预览。</div>' +
-                    '<div class="svRepairOld" role="status">目前的 MVU 版本没有「增量校正」。请更新 MVU 脚本，或改用「全部重骰」。</div>' +
+                    '<div class="svRepairOld" role="status">目前的 MVU 版本没有「增量校正」。请更新 MVU 脚本，或改用「重新解析」。</div>' +
                     '<div class="svFailed" role="status">MVU 没有写入变量更新，可以再按一次「重新解析」。</div>' +
                     '<div class="svMissing" role="status">找不到 MVU 脚本。请确认酒馆助手里的 MVU 脚本已启用。</div>' +
                     '<div class="svPlotOnly" role="status">MVU 的更新方式是「随 AI 输出」，不会另外解析变量。可以在 MVU 设定改用「额外模型解析」后再按一次，或重新生成这一楼。</div>' : '');
