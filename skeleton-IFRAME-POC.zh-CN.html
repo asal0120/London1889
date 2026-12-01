@@ -618,7 +618,8 @@
     .rpg-v7-root .svBar .svRetry { flex: 1 0 100%; justify-content: center; margin: 0 0 8px; }
     .rpg-v7-root .svBar .svBarWait { flex: 1 0 100%; margin: 0 0 12px; text-align: center; }
 }
-.rpg-v7-root .svBar .svToggle { flex: 0 1 auto; }
+/* 展开钮延伸到「重新解析」前面（没有时到整条末端），整条空白处都能点开；内容仍靠左。 */
+.rpg-v7-root .svBar .svToggle { flex: 1 1 auto; }
 .rpg-v7-root .svTitle {
     flex: 1 1 auto; display: flex; align-items: center; gap: 7px; min-width: 0; padding: 0 4px;
     color: var(--ink-strong); font: 600 13px/1.2 var(--sans); letter-spacing: .14em;
