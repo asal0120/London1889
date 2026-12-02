@@ -83,6 +83,8 @@ dialog{border:1px solid #677560;background:#20352f;color:var(--text);border-radi
 @container game (min-width:681px){.explore-panel-menu{gap:var(--explore-gap)}.explore-drawer{padding:0 20px 20px}.explore-drawer-heading h2{font-size:16px}.explore-drawer p,.explore-drawer .journal li,.explore-drawer .effect-list li,.map-instruction{font-size:14px}.map-instruction small,.support-detail-copy p{font-size:13px}.support-detail-title b{font-size:14px}.explore-drawer .journal{max-height:320px}}
 @container game (min-width:900px){.companion-portrait{flex-basis:calc((100% - 2 * var(--portrait-gap))/3)}}
 @container game (max-width:360px){.explore-dock{gap:8px;grid-template-columns:minmax(0,1.8fr) minmax(98px,1fr)}.map-heading{gap:6px;padding:0 8px}.map-counters{gap:7px}.map-counters span{font-size:12px}.map-counters b{font-size:12px}.explore-panel-menu button{min-height:54px;font-size:12px}.explore-drawer .journal{max-height:210px}}
+/* 新学会的招式（强制打开配置时）：名字后的「新」字章。 */
+.skill-layout-new{display:inline-block;margin-left:6px;padding:0 5px;border-radius:3px;background:#9b3b2c;color:#fff4dc;font-size:11px;line-height:1.6;font-weight:700;letter-spacing:.05em;vertical-align:middle}
 .skill-layout-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}.skill-layout-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"show move" "facts facts" "desc desc";gap:2px 10px;align-items:center;padding:8px 0;border-bottom:1px solid #67756066}.skill-layout-row.is-hidden>:not(.skill-layout-move):not(.skill-layout-show){opacity:.45}.skill-layout-row.is-hidden .skill-layout-show b{opacity:.55;text-decoration:line-through}.skill-layout-show{grid-area:show;display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.skill-layout-show input{width:20px;height:20px;margin:0;accent-color:var(--gold,#c9a45c)}.skill-layout-cost{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 4px;border:1px solid currentColor;border-radius:4px;font-size:12px;opacity:.85}.game-shell .skill-layout-row .skill-facts{grid-area:facts;justify-content:flex-start;gap:4px;margin:0}.skill-layout-move{grid-area:move;display:flex;gap:4px}.skill-layout-move button{min-width:44px;min-height:44px;padding:0;font-size:14px}.skill-layout-desc{grid-area:desc;margin:4px 0 0;font-size:12px;line-height:1.6;opacity:.85}.hit-settings{margin-top:16px;padding-top:12px;border-top:1px solid #677560}.hit-settings h3{font-size:13px;font-weight:600;letter-spacing:.06em;margin:0 0 4px}.hit-option{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 0;font-size:13px;line-height:1.5;cursor:pointer}.hit-option input{flex:none;width:22px;height:22px;margin:0;accent-color:#c9a45c;cursor:pointer}.hit-option small{display:block;font-size:12px;line-height:1.5;opacity:.75}.motion-part{padding-left:22px}
 /* 探索遇敌→战斗的碎裂转场（只有画面；规则早已切到战斗）。副本是目前画面的复制，不可点、不可聚焦。 */
 .shatter-fx{position:fixed;inset:0;z-index:9500;overflow:hidden;pointer-events:auto;touch-action:none;contain:layout paint}
@@ -2585,9 +2587,9 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
       </section>
     </div>
   </section>
-  <section id="result-view" hidden aria-label="行动结算"><div class="result-grid"><article class="dossier result-dossier"><svg class="result-symbol" aria-hidden="true"><use href="#i-seal"/></svg><div class="eyebrow">行动纪录</div><h1 id="result-title"></h1><p class="result-copy" id="result-copy"></p><div class="result-stats" id="result-stats"></div></article><section class="result-story"><h2>让这次行动成为故事的一部分</h2><p>由你决定是否采用本次结果。确认前，提示词只会留在这里。</p>
+  <section id="result-view" hidden aria-label="行动结算"><div class="result-grid"><article class="dossier result-dossier"><svg class="result-symbol" aria-hidden="true"><use href="#i-seal"/></svg><div class="eyebrow">行动纪录</div><h1 id="result-title"></h1><p class="result-copy" id="result-copy"></p><div class="result-stats" id="result-stats"></div></article><section class="result-story" aria-label="送回正文">
     <div class="history-summary" id="result-history" hidden><p id="result-history-summary"></p><label for="history-timespan">历练过场的时间</label><select id="history-timespan"><option value="unspecified">一段时间，不指定长短</option><option value="days">数日</option><option value="weeks">数周</option><option value="months">数个月</option></select></div>
-    <div id="exit-flow" aria-live="polite"></div><details id="result-details"><summary>查看提示词</summary><label class="sr-only" for="result-prompt">故事提示词</label><textarea readonly class="prompt-text" id="result-prompt"></textarea></details><div class="result-actions"><button class="primary" id="send-result">确认并复制提示词</button><button class="secondary" id="dismiss-result">暂不发送</button><button class="secondary" id="retry-result" hidden>重新挑战</button><button class="secondary" id="close-result" hidden>关闭，稍后重来</button><button class="secondary" id="acknowledge-result" hidden>已用于剧情，完成整理</button></div><div class="delivery-status" id="delivery-status" role="status"></div></section></div></section>
+    <div id="exit-flow" aria-live="polite"></div><details id="result-details"><summary>要复制的文字</summary><label class="sr-only" for="result-prompt">故事提示词</label><textarea readonly class="prompt-text" id="result-prompt"></textarea></details><div class="result-actions"><button class="primary" id="send-result">送出</button><button class="secondary" id="dismiss-result">上一步</button><button class="secondary" id="retry-result" hidden>重新挑战</button><button class="secondary" id="close-result" hidden>关闭，稍后重来</button><button class="secondary" id="acknowledge-result" hidden>已贴到正文</button></div><div class="delivery-status" id="delivery-status" role="status"></div></section></div></section>
   <footer class="app-footer"><span>行动手札</span><span id="storage-status">只保存开局与已采用战果；中途退出需重来</span></footer>
 </main>
 <dialog id="event-dialog" class="event-dialog" aria-labelledby="event-title"><div class="dialog-body"><svg class="event-art" aria-hidden="true"><use href="#i-event"/></svg><div class="eyebrow">巷弄里的片刻</div><h2 id="event-title"></h2><p id="event-description"></p><div class="event-choices" id="event-choices"></div><button class="event-leave" id="leave-event">不取用，离开此处</button><div class="event-budget-note" id="event-budget-note"></div></div></dialog>
@@ -9841,7 +9843,7 @@ window.SceneEnvironment=(()=>{
       $('prep-note').hidden=!lastResult;
       $('prep-note').textContent=lastResult?'上次行动：'+({victory:'已完成',defeat:'中止',retreat:'已撤离'})[lastResult.outcome]+'。':'';
       $('prep-history').hidden=!savedRuns.length;
-      $('prep-history').textContent='已保留 '+savedRuns.length+' 次历练。下次发送地图行动时，将一并带入故事。';
+      $('prep-history').textContent='已保留 '+savedRuns.length+' 次历练，下次送出地图行动时会一起送出。';
     }
     // 剧情列出的同行者全部对不上时，改为只依好感开放，并在整备页提示一行（单次遭遇战才有此提示）。
     if(solo){var notes=[R.entryReason(config),allies.needsNotice?'剧情列出的同行者都对不上，改为依好感开放。':''].filter(Boolean);$('prep-combat').textContent=notes.join(' ');$('prep-combat').hidden=!notes.length;}
@@ -10240,7 +10242,7 @@ window.SceneEnvironment=(()=>{
     execute.setAttribute('aria-label',ready?'执行 '+skill.name+'，目标 '+target:combatVisual?'行动中':info.reason);
     execute.title=ready?'施放 '+skill.name:combatVisual?'行动中':info.reason;
     var costAfter=p.cost-info.cost+(info.refund||0);
-    $('cost-text').innerHTML='<span class="cost-now'+(ready&&costAfter!==p.cost?' will-spend':'')+'">'+(ready?costAfter:p.cost)+'</span> / '+p.costMax;
+    $('cost-text').innerHTML='<span class="cost-now'+(ready&&costAfter!==p.cost?' will-spend':'')+'">'+p.cost+'</span> / '+p.costMax;
     $('cost-preview').textContent=ready?(info.refund?'＋'+info.refund:'−'+info.cost)+' → '+(p.cost-info.cost+(info.refund||0)):combatVisual?'行动中':'暂不可用';
     $('cost-preview').setAttribute('aria-label',ready?(info.refund?'返还 '+info.refund:'消耗 '+info.cost)+' Cost，剩余 '+(p.cost-info.cost+(info.refund||0)):$('cost-preview').textContent);
     $('cost-pips').classList.toggle('large-reserve',s.config.spectrum==='cyan');
@@ -10326,22 +10328,22 @@ window.SceneEnvironment=(()=>{
   function renderResult(){
     ensureExitFlow();
     var result=exitPreview(),connected=bridge&&typeof bridge.sendPrompt==='function',unresolved=P.unresolved(state,meta);
-    $('result-title').textContent={victory:'区域已肃清',defeat:'行动暂告中止',retreat:'已撤离'}[result.outcome];
-    $('result-copy').textContent={victory:'敌人已全数清除。带着本次行动的收获与代价，你结束了这次探索。',defeat:'这次的危险超出了行动所能承受的范围。你可以调整配置，再尝试另一场探索。',retreat:'你选择把余力留给下一次行动。之后的发展，仍由故事决定。'}[result.outcome];
+    $('result-title').textContent={victory:'区域已肃清',defeat:'行动失败',retreat:'已撤离'}[result.outcome];
+    $('result-copy').textContent={victory:'敌人已全部击败。',defeat:'体力耗尽，行动失败。',retreat:'中途撤离，本次不记录。'}[result.outcome];
     $('result-stats').innerHTML='<span>清除遭遇<b>'+result.encountersCleared+' / '+result.totalEncounters+'</b></span><span>击败敌人<b>'+result.defeated+'</b></span>'+(eventsShown()||result.eventsEntered>0?'<span>进入事件<b>'+result.eventsEntered+'</b></span>':'')+'<span>战斗总回合<b>'+result.rounds+'</b></span>';
     $('result-prompt').value=result.prompt;
     $('result-history').hidden=!result.history.count;
-    $('result-history-summary').textContent='将先前保留的 '+result.history.count+' 次历练，与本次行动一并带入故事。';
+    $('result-history-summary').textContent='先前保留的 '+result.history.count+' 次历练会一起送出。';
     $('history-timespan').value=result.history.timeSpan||'unspecified';
     $('history-timespan').disabled=sending||meta.delivery==='sent'||Boolean(meta.hostAttempted);
-    $('send-result').textContent=sending?'处理中…':meta.delivery==='sent'?'已交给故事':connected?'确认并送出提示词':meta.delivery==='copied'?'再次复制提示词':'确认并复制提示词';
+    $('send-result').textContent=sending?'处理中…':meta.delivery==='sent'?'已送出':connected?(meta.hostAttempted||deliveryError?'重新送出':'送出'):meta.delivery==='copied'?'再次复制':'复制';
     $('send-result').disabled=sending||meta.delivery==='sent';$('dismiss-result').disabled=sending;
     $('retry-result').hidden=!unresolved;$('close-result').hidden=!unresolved;
     $('retry-result').disabled=sending;$('close-result').disabled=sending;
-    if(result.resolution)$('result-copy').textContent='本次已选择以胜利结算，将使用正常胜利流程交回故事。';
+    if(result.resolution)$('result-copy').textContent='本次以成功结算。';
     $('acknowledge-result').hidden=Boolean(connected||meta.delivery==='sent'||!meta.submission||!['copied','manual'].includes(meta.delivery));
     $('acknowledge-result').disabled=sending;
-    $('delivery-status').textContent=deliveryError||(sending?'正在处理这次确认…':meta.delivery==='sent'?'本次结果已交给故事，所含历练已完成整理。':meta.delivery==='manual'?'已选取文字，请手动复制；历练仍保留。贴入剧情后，请按「已用于剧情，完成整理」。':meta.delivery==='copied'?'已复制提示词；历练仍保留。贴入剧情后，请按「已用于剧情，完成整理」。':connected?'确认后才会交给故事介面。':'独立试玩会提供可复制的提示词。');
+    $('delivery-status').textContent=deliveryError||(sending?'送出中…':meta.delivery==='sent'?'已送出。':meta.delivery==='manual'?'无法自动复制，请手动复制下方文字。贴到正文后，按「已贴到正文」。':meta.delivery==='copied'?'已复制。贴到正文后，按「已贴到正文」。':'');
     renderExitFlow();
   }
   function ensureExitFlow(){
@@ -10349,7 +10351,7 @@ window.SceneEnvironment=(()=>{
     exitFlow={id:meta.id,step:P.accepted(state,meta)&&state.outcome!=='victory'?'confirm':state.outcome==='defeat'?'first':state.outcome==='retreat'?'retreat':'method',method:'send',outcome:P.outcome(state,meta)};
     if(meta.submission||meta.delivery==='sent')exitFlow.step='confirm';
     if(exitFlow.step==='first'){
-      $('retreat-title').textContent='行动暂告中止';$('cancel-retreat').hidden=true;
+      $('retreat-title').textContent='行动失败';$('cancel-retreat').hidden=true;
       if(!$('retreat-dialog').open)$('retreat-dialog').showModal();
     }
   }
@@ -10363,17 +10365,17 @@ window.SceneEnvironment=(()=>{
   function renderExitFlow(){
     var f=exitFlow,confirm=f.step==='confirm',locked=sending||Boolean(meta.hostAttempted)||Boolean(meta.submission),done=meta.delivery==='sent';
     // 撤退不记录：只能「视为成功」（照胜利处理）或回到整备，没有发送与保留。
-    var content=f.step==='retreat'?'<h3>撤离不会记录，也不会交给故事</h3>'+((meta.source==='story'||mapOverride)?exitChoice('victory','视为成功'):'')+exitChoice('discard','回到整备'):
+    var content=f.step==='retreat'?'<h3>撤离不会送回正文</h3>'+((meta.source==='story'||mapOverride)?exitChoice('victory','视为成功'):'')+exitChoice('discard','回到整备'):
       f.step==='first'?'<h3>要怎么处理？</h3>'+exitChoice('retry','重新挑战')+exitChoice('story','结束并回到故事'):
-      f.step==='method'?'<h3>要交给故事吗？</h3>'+exitChoice('send','即时发送')+(meta.source==='map'?exitChoice('keep','保留成过场'):'')+exitChoice('discard','不发送'):
-      f.step==='outcome'?'<h3>以什么结果交给故事？</h3>'+exitChoice('victory','视为成功')+exitChoice('actual','视为失败'):
-      '<h3>确认处理方式</h3><p>以'+(f.outcome==='victory'?'成功':'失败（'+(state.outcome==='retreat'?'撤退':'败北')+'）')+'结果'+(f.method==='keep'?'保留成过场':'即时发送')+'。</p>';
+      f.step==='method'?'<h3>要送回正文吗？</h3>'+exitChoice('send','送出')+(meta.source==='map'?exitChoice('keep','保留成过场'):'')+exitChoice('discard','不送出'):
+      f.step==='outcome'?'<h3>以什么结果送回正文？</h3>'+exitChoice('victory','视为成功')+exitChoice('actual','视为失败'):
+      '<h3>'+(f.outcome==='victory'?'成功':'失败')+'・'+(f.method==='keep'?'保留成过场':'送回正文')+'</h3>';
     $('exit-flow').innerHTML=content;
     $('exit-flow').querySelectorAll('button').forEach(function(b){b.disabled=locked;});
-    $('result-details').hidden=!confirm;
-    $('result-history').hidden=!confirm||f.method!=='send'||!exitPreview().history.count;
-    $('send-result').hidden=!confirm;
-    if(confirm&&f.method==='keep')$('send-result').textContent='确认保留成过场';
+    $('result-details').hidden=!confirm||!(manualCopy||meta.delivery==='manual');
+    $('result-history').hidden=f.step!=='method'||!exitPreview().history.count;
+    $('send-result').hidden=!confirm||done||sending;
+    if(confirm&&f.method==='keep')$('send-result').textContent='保留成过场';
     $('retry-result').hidden=true;$('close-result').hidden=true;
     $('dismiss-result').hidden=f.step==='first'||f.step==='retreat'||f.step==='method'&&state.outcome==='victory';
     $('dismiss-result').textContent=done?'返回整备':'上一步';$('dismiss-result').disabled=!done&&locked;
@@ -10400,6 +10402,8 @@ window.SceneEnvironment=(()=>{
       else if(f.step==='method'&&state.outcome!=='victory')f.step='first';
     }
     if(f.step==='first'){ $('cancel-retreat').hidden=!exitOrigin;if(!$('retreat-dialog').open)$('retreat-dialog').showModal(); }
+    // 选好处理方式就直接执行，不再多一步确认（2026-12-02）。失败时停在这一步，可以重新送出或回上一步。
+    if(f.step==='confirm'&&['send','keep','victory','actual'].indexOf(action)>=0){executeExit();return;}
     renderResult();
   }
   function cancelExit(){
@@ -10899,7 +10903,7 @@ window.SceneEnvironment=(()=>{
     $('retreat-button').hidden=scene!=='explore'&&scene!=='battle';
     if(changed){clearTimeout(noticeTimer);$('notice').hidden=true;}
     ['prep','explore','battle','result'].forEach(function(id){$(id+'-view').hidden=id!==(scene==='ended'?'result':scene);});
-    if(scene==='prep'){renderPrep();preloadBattleArt();$('start-button').textContent=resultParked?'返回已保存的结算':'确认出击';if(resultParked)$('start-button').disabled=false;}
+    if(scene==='prep'){renderPrep();preloadBattleArt();$('start-button').textContent=resultParked?'返回已保存的结算':'确认出击';if(resultParked)$('start-button').disabled=false;showNewSkills();}
     if(scene==='explore'){renderExplore();preloadBattleArt();}
     if(scene==='battle'){if(changed){selectedSkill=layoutSkills(R.playerSkills(state.config))[0];selectedEnemy=null;selectedSpend=0;openSpectrumResource=null;}renderBattle();}
     if(scene==='ended')renderResult();
@@ -10971,7 +10975,7 @@ window.SceneEnvironment=(()=>{
     meta.delivery='sent';lastResult=resultPayload();
     eventLedger=P.receipt(eventLedger,meta.eventId,lastResult,'sent');
     eventLedger=eventLedger.map(function(entry){return included.has(entry.result.resultId)?Object.assign({},entry,{delivery:'sent'}):entry;});
-    deliveryError=save()?'':'结果已交给故事，但整理状态尚未保存。请稍后按「返回整备」重试保存。';
+    deliveryError=save()?'':'已送出，但存档失败。请稍后按「返回整备」再存一次。';
   }
   function acknowledgeResult(){
     if(disposed||sending||!meta||!meta.submission||!['copied','manual'].includes(meta.delivery)||bridge)return;
@@ -11016,7 +11020,7 @@ window.SceneEnvironment=(()=>{
   var SKILL_LAYOUT_KEY='newcard.exploration.skillLayout.v1';
   function readSkillLayout(){
     var text=function(x){return typeof x==='string'&&x.length>0;};
-    try{var v=JSON.parse(localStorage.getItem(SKILL_LAYOUT_KEY)||'null');if(v&&Array.isArray(v.order)&&Array.isArray(v.hidden))return{order:v.order.filter(text),hidden:v.hidden.filter(text)};}catch(_){}
+    try{var v=JSON.parse(localStorage.getItem(SKILL_LAYOUT_KEY)||'null');if(v&&Array.isArray(v.order)&&Array.isArray(v.hidden)){var out={order:v.order.filter(text),hidden:v.hidden.filter(text)};if(Array.isArray(v.seen))out.seen=v.seen.filter(text);return out;}}catch(_){}
     return{order:[],hidden:[]};
   }
   var skillLayout=readSkillLayout();
@@ -11035,10 +11039,10 @@ window.SceneEnvironment=(()=>{
     $('skill-layout-list').innerHTML=ids.map(function(id,index){
       var skill=R.SKILLS[id],hidden=skillLayout.hidden.indexOf(id)>=0,text='',cost=skill.cost;
       if(s)try{text=skillDescription(id,s);cost=R.skillCost(s,id);}catch(_){text='';}
-      var only=!hidden&&shown<=1;
-      return'<li class="skill-layout-row'+(hidden?' is-hidden':'')+'" data-layout-skill="'+esc(id)+'">'+
+      var only=!hidden&&shown<=1,fresh=newLayoutSkills.indexOf(id)>=0;
+      return'<li class="skill-layout-row'+(hidden?' is-hidden':'')+(fresh?' is-new':'')+'" data-layout-skill="'+esc(id)+'">'+
         '<label class="skill-layout-show"><input type="checkbox" data-layout-toggle="'+esc(id)+'"'+(hidden?'':' checked')+(only?' disabled':'')+'>'+
-        '<span class="skill-layout-cost" aria-label="'+cost+' Cost">'+cost+'</span><b>'+esc(skill.name)+'</b></label>'+
+        '<span class="skill-layout-cost" aria-label="'+cost+' Cost">'+cost+'</span><b>'+esc(skill.name)+'</b>'+(fresh?'<span class="skill-layout-new" aria-label="新学会">新</span>':'')+'</label>'+
         (text?skillFacts(text):'')+
         '<span class="skill-layout-move"><button type="button" data-layout-move="-1" aria-label="'+esc(skill.name)+'往前"'+(index?'':' disabled')+'>▲</button>'+
         '<button type="button" data-layout-move="1" aria-label="'+esc(skill.name)+'往后"'+(index<ids.length-1?'':' disabled')+'>▼</button></span>'+
@@ -11064,6 +11068,21 @@ window.SceneEnvironment=(()=>{
     saveSkillLayout();applySkillLayout({selector:'[data-layout-toggle="'+id+'"]'});
   }
   function openSkillLayout(){if(disposed||$('app').dataset.scene!=='prep')return;renderSkillLayout();if(!$('skill-layout-dialog').open)$('skill-layout-dialog').showModal();syncPresentation();}
+  // 学会新招后第一次进整备页：强制打开招式配置，新招标「新」（2026-12-02）。
+  // seen＝上次看过配置时已有的招式（各色谱共用）。旧存档或第一次游玩没有 seen：只记下目前的招式，不打开。
+  // 其他对话框开着时先不开，等它关闭（onModalClose）再检查一次。
+  // 宿主用 configure 带入已学技能之后才比对；载入时的预设招式不算（否则第一次开启会把真正的招式误判为新招）。
+  var newLayoutSkills=[],layoutSkillsKnown=false;
+  function showNewSkills(){
+    if(disposed||!layoutSkillsKnown||resultParked||$('app').dataset.scene!=='prep'||uiRoot.querySelector('dialog[open]'))return;
+    var ids;try{ids=R.commandGroups(config).skills;}catch(_){return;}
+    if(!skillLayout.seen){skillLayout.seen=ids.slice();saveSkillLayout();return;}
+    var fresh=ids.filter(function(id){return skillLayout.seen.indexOf(id)<0;});
+    if(!fresh.length)return;
+    skillLayout.seen=skillLayout.seen.concat(fresh);saveSkillLayout();
+    newLayoutSkills=fresh;openSkillLayout();
+    var first=$('skill-layout-list').querySelector('.is-new');if(first)first.scrollIntoView({block:'nearest'});
+  }
   function openHelp(){if(disposed)return;cancelTransition();cancelWalking();stopEnemy();syncHitSettings();syncMotionSettings();syncHelpEvents();syncHelpSpectrum();if(!$('help-dialog').open)$('help-dialog').showModal();syncPresentation();}
   function openRetreat(){if(disposed||!state||state.phase==='ended')return;cancelTransition();cancelWalking();stopEnemy();$('cancel-retreat').hidden=false;$('retreat-title').textContent='撤离';$('cancel-retreat').textContent=combatVisual||state.phase==='battle'?'继续战斗':'继续探索';if(!$('retreat-dialog').open)$('retreat-dialog').showModal();syncPresentation();}
   async function confirmResult(){
@@ -11092,7 +11111,7 @@ window.SceneEnvironment=(()=>{
       if(manualCopy){$('result-prompt').focus();$('result-prompt').select();}
     }catch(_){
       if(disposed||!meta||meta.id!==id)return;
-      sending=false;deliveryError='未完成送出，可以重试或直接保留结果。';renderResult();save();
+      sending=false;deliveryError='送出失败，可以重新送出。';renderResult();save();
     }
   }
   function onClick(event){
@@ -11104,7 +11123,7 @@ window.SceneEnvironment=(()=>{
     if(b.id==='close-help'){$('help-dialog').close();return;}
     if(b.id==='skill-layout-button'){openSkillLayout();return;}
     if(b.id==='close-skill-layout'){$('skill-layout-dialog').close();return;}
-    if(b.id==='reset-skill-layout'){skillLayout={order:[],hidden:[]};saveSkillLayout();applySkillLayout({selector:'[data-layout-toggle]'});return;}
+    if(b.id==='reset-skill-layout'){skillLayout={order:[],hidden:[],seen:skillLayout.seen};saveSkillLayout();applySkillLayout({selector:'[data-layout-toggle]'});return;}
     if(b.hasAttribute('data-layout-move')){moveSkillLayout(b.closest('[data-layout-skill]').getAttribute('data-layout-skill'),Number(b.getAttribute('data-layout-move')));return;}
     if(b.hasAttribute('data-retreat')){openRetreat();return;}
     if(b.id==='cancel-retreat'){cancelExit();return;}
@@ -11185,7 +11204,7 @@ window.SceneEnvironment=(()=>{
     clearTimeout(keyTimer);keyTimer=setTimeout(keyRepeat,KEY_REPEAT_DELAY);
     stepExplore({ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}[event.key]);
   }
-  function onModalClose(){syncPresentation();scheduleEnemy();}
+  function onModalClose(event){if(event&&event.target&&event.target.id==='skill-layout-dialog')newLayoutSkills=[];syncPresentation();scheduleEnemy();if(!disposed&&$('app').dataset.scene==='prep')setTimeout(showNewSkills,0);}
   function onRetreatCancel(event){if(state&&state.phase==='ended'){event.preventDefault();if(exitOrigin)cancelExit();}}
   function onEventCancel(event){event.preventDefault();var result=state&&R.chooseEvent(state,'leave');if(result&&result.ok){refresh();focusPlayer();announce(result.message);}}
   function pagehide(){pageSuspended=true;cancelTransition();cancelWalking();stopEnemy();cancelCombatVisual();if(state&&!P.accepted(state,meta))discardAttempt(false);syncPresentation();save();}
@@ -11292,6 +11311,7 @@ window.SceneEnvironment=(()=>{
       try{P.eventKey(options.source||entrySource,encounterOrigin,next.encounter,options.eventId==null?explicitEventId:options.eventId);}catch(_){return false;}
       if(options.eventId!==undefined){explicitEventId=options.eventId;opening=null;}
       scenePrior=mode.prior;config=next;encounterIssue=null;if(options.source)entrySource=options.source;
+      if(Array.isArray(options.skills))layoutSkillsKnown=true;
       if(opening){opening.config=R.clone(config);opening.source=entrySource;}refresh();return true;
     },
     start:start,
