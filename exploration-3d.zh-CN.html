@@ -2979,7 +2979,7 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     blue_quick:{name:'疾击',cost:1,target:'enemy',tags:['attack'],grantBoost:true,blueBoost:{scale:.4},effects:[{type:'damage',scale:.45}],icon:'strike',kind:'指定・机变'},
     blue_flurry:{name:'乱舞',cost:2,target:'randomEnemies',tags:['attack'],grantBoost:true,hits:4,blueBoost:{hits:2},effects:[{type:'damage',target:'randomEnemy',scale:.27}],icon:'pulse',kind:'随机・多段'},
     blue_lunge:{name:'突刺',cost:2,target:'enemy',tags:['attack'],blueBoost:{discount:1},effects:[{type:'damage',scale:.9}],icon:'pierce',kind:'指定攻击'},
-    blue_evade:{name:'虚步',cost:1,target:'self',tags:['defense'],onceRound:true,blueBoost:{variants:['counter','cost']},effects:[{type:'evade',target:'actor',amount:1}],icon:'ward',kind:'一次回避'},
+    blue_evade:{name:'虚步',cost:1,target:'self',tags:['defense'],onceRound:true,blueBoost:{costBonus:1},effects:[{type:'evade',target:'actor',amount:1}],icon:'ward',kind:'一次回避'},
     yellow_field:{name:'蚀雾领域',cost:3,target:'self',tags:['spell'],effects:[{type:'yellowField',target:'actor'}],icon:'pulse',kind:'持续场地'},
     yellow_deepen:{name:'加深侵蚀',cost:2,target:'enemy',tags:['spell'],effects:[{type:'dot',amount:12,turns:3}],icon:'pierce',kind:'单体叠层'},
     yellow_mark:{name:'汲取标记',cost:1,target:'enemy',tags:['spell'],effects:[{type:'yellowMark'}],icon:'aid',kind:'指定猎物'},
@@ -3001,9 +3001,6 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     purple_borrow_blade:{name:'借刃・追斩',cost:2,target:'enemy',tags:['attack'],effects:[{type:'damage',scale:.9}],icon:'strike',kind:'借用刃灵'}
   });
   var SPECTRUM_TRIAL={version:1,momentumMax:6,holdThreshold:3,holdScale:.2,spendScale:.3,breakScale:.5,harvestDamage:2};
-  // 虚步被机变强化时随机带上一种效果（抽中时决定），成功回避时发动一次：
-  // counter＝反击出手的敌人（攻击力 counterScale），cost＝下个玩家回合多 1 Cost（可超过上限）。
-  var BLUE_EVADE={counterScale:.4,costBonus:1,names:{counter:'反击',cost:'下回合 +1 Cost'}};
   var YELLOW_TRIAL={version:1,fieldPulses:3,fieldDamage:5,dotTurns:3,deepenBonus:8,siphonRate:.5,weakenTurns:1};
   var GREEN_TRIAL={version:1,shieldCapScale:1,reserveCapScale:1,recoveryScale:.08};
   var PURPLE_TRIAL={version:1,maxMembers:2,possessionTurns:2,bindReduction:.35,bladeScale:.6,ambushScale:1.2,borrowBonus:.8};
@@ -3815,9 +3812,9 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
       return id!==source&&!!blueBoost(id)&&!hasBoost(s,id)&&!(skill.onceRound&&s.battle.used[id])&&skillCost(s,id,true)<=s.player.cost;
     });
     if(!pool.length)return;
-    var id=pick(s,pool),variants=blueBoost(id).variants,variant=variants?pick(s,variants):true;s.battle.spectrum.boosts[id]=variant;
-    log(s,'机变强化「'+SKILLS[id].name+'」'+(variants?'（'+BLUE_EVADE.names[variant]+'）':'')+'：本回合有效，使用一次消耗。');
-    report(events,{type:'spectrum',effect:'blueBoost',skill:id,variant:variants?variant:undefined});
+    var id=pick(s,pool);s.battle.spectrum.boosts[id]=true;
+    log(s,'机变强化「'+SKILLS[id].name+'」：本回合有效，使用一次消耗。');
+    report(events,{type:'spectrum',effect:'blueBoost',skill:id});
   }
   function supportText(s,id,plan,acting){
     var hit=plan.effects.find(function(effect){return effect.type==='damage';}),each=hit?effectAmount(acting,hit):0,text='';
@@ -3846,7 +3843,7 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     else if(id==='recover')text='恢复 '+amount+' 体力。';
     else if(id==='blue_evade'){
       text='回避下一次敌方攻击的直接伤害；每回合一次。';
-      if(plan.boosted)text+=s.battle.spectrum.boosts.blue_evade==='counter'?'成功回避时反击出手的敌人，造成 '+effectAmount(s.player,{type:'damage',scale:BLUE_EVADE.counterScale})+' 伤害。':'成功回避时，下回合 Cost +'+BLUE_EVADE.costBonus+'（可超过上限）。';
+      if(plan.boosted)text+='成功回避时，下回合 Cost +'+blueBoost('blue_evade').costBonus+'（可超过上限）。';
     }
     else if(id==='yellow_field')text='建立场地，接下来 '+YELLOW_TRIAL.fieldPulses+' 次敌方阶段前，每名存活敌人新增 '+YELLOW_TRIAL.fieldDamage+' 伤害 × '+YELLOW_TRIAL.dotTurns+' 次的侵蚀；当轮立即结算。不叠加场地。';
     else if(id==='yellow_deepen')text='新增 '+amount+' 伤害 × '+YELLOW_TRIAL.dotTurns+' 次的独立侵蚀；目标已有侵蚀时，新层额外 ＋'+YELLOW_TRIAL.deepenBonus+' 伤害。无视护盾。';
@@ -3961,7 +3958,7 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     var spectrum=s.battle.spectrum,killsBefore=s.kills;
     if(spectrum){
       spectrum.momentum-=info.spend;
-      if(info.boosted){if(action.skill==='blue_evade')spectrum.evadeBonus=spectrum.boosts.blue_evade;delete spectrum.boosts[action.skill];}
+      if(info.boosted){if(action.skill==='blue_evade')spectrum.evadeBonus=true;delete spectrum.boosts[action.skill];}
     }
     if(info.greenSpend){
       p.shield-=info.greenSpend.shield;spectrum.green.shield=0;spectrum.green.reserve=0;
@@ -4014,15 +4011,6 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     }
     chooseIntents(s,living(s));
   }
-  // 虚步强化（反击）：在敌方阶段里独立一步，画面上是玩家的一次出手。
-  function counterStep(s,events){
-    var sp=s.battle.spectrum,target=living(s).find(function(enemy){return enemy.id===sp.counter;});delete sp.counter;
-    if(!target)return;
-    report(events,{type:'action',actor:'player',skill:'blue_quick',targets:[target.id]});
-    log(s,'虚步反击 '+enemyLabel(s,target)+'。');
-    applyEffects(s,{actor:s.player,target:target,targets:[target]},[{type:'damage',scale:BLUE_EVADE.counterScale}],events);
-    checkBattle(s);
-  }
   // 敌方阶段一步一个行动。enemyStep：目前这名敌人本回合已行动几次；行动次数（actions）用完才换下一名。
   function advanceEnemy(s,events){
     if(s.phase!=='battle'||s.battle.turn!=='enemy')return false;
@@ -4030,7 +4018,6 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     if(yellowState(s)&&yellowState(s).pending){yellowPrelude(s,events);return true;}
     if(purpleState(s)&&purpleState(s).pending){purplePrelude(s,events);return true;}
     if(s.battle.dotPending){dotPrelude(s,events);return true;}
-    if(s.battle.spectrum&&has(s.battle.spectrum,'counter')){counterStep(s,events);return true;}
     var e=encounter(s),b=s.battle,step=b.enemyStep||0;
     // 本回合才被唤起的亡者还没有意图，下一回合才行动。
     while(b.enemyIndex<e.enemies.length&&(e.enemies[b.enemyIndex].hp<=0||e.enemies[b.enemyIndex].intent===null)){b.enemyIndex++;step=0;}
@@ -4050,16 +4037,13 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     var evaded=!!(sp&&sp.evades>0&&skill.effects.some(function(effect){return effect.type==='damage';}));
     if(evaded){
       sp.evades--;log(s,'虚步避开 '+enemyLabel(s,enemy)+' 的直接伤害；附加状态仍会生效。');report(events,{type:'spectrum',effect:'evade',enemy:enemy.id});
-      if(sp.evadeBonus==='counter')sp.counter=enemy.id;
-      if(sp.evadeBonus==='cost')sp.costBonus=BLUE_EVADE.costBonus;
-      delete sp.evadeBonus;
+      if(sp.evadeBonus){sp.costBonus=blueBoost('blue_evade').costBonus;delete sp.evadeBonus;}
     }
     applyEffects(s,{actor:enemy,target:s.player,evaded:evaded,bound:!!(purpleState(s)&&purpleState(s).bound===enemy.id)},skill.effects,events);
     enemy.lastSkill=id;if(enemy.weak>0)enemy.weak--;
     if(step+1<total){b.enemyStep=step+1;enemy.intent=chooseIntent(s,enemy);}
     else{b.enemyIndex++;b.enemyStep=0;}
     if(s.player.hp<=0){finish(s,'defeat');return true;}
-    if(sp&&has(sp,'counter'))return true;
     if(!e.enemies.slice(b.enemyIndex).some(function(x){return x.hp>0&&x.intent!==null;}))nextPlayerTurn(s,events);
     return true;
   }
@@ -4085,7 +4069,7 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
       if(entryReason(snapshotConfig))return false;
       if(!finite(s.rng,0,4294967295)||!Array.isArray(s.cells)||!validScene(s)||s.cells.length!==dimensions(s).cols*dimensions(s).rows)return false;
       var p=s.player,d=DIFFICULTIES[s.config.difficulty],solo=s.config.battleOnly===true;
-      if(!p||!finite(p.at,0,s.cells.length-1)||!finite(p.maxHP,20,1000)||!finite(p.hp,0,p.maxHP)||!finite(p.attack,3,1000)||!finite(p.costMax,s.config.spectrum==='cyan'?CYAN_TRIAL.costMax:2,s.config.spectrum==='cyan'?CYAN_TRIAL.costMax+12:12)||!finite(p.cost,0,p.costMax+(s.config.spectrum==='blue'?BLUE_EVADE.costBonus:0))||!finite(p.shield,0,10000)||!finite(p.openingShield,0,1000)||!finite(p.weak,0,10)||!validDots(p))return false;
+      if(!p||!finite(p.at,0,s.cells.length-1)||!finite(p.maxHP,20,1000)||!finite(p.hp,0,p.maxHP)||!finite(p.attack,3,1000)||!finite(p.costMax,s.config.spectrum==='cyan'?CYAN_TRIAL.costMax:2,s.config.spectrum==='cyan'?CYAN_TRIAL.costMax+12:12)||!finite(p.cost,0,p.costMax+(s.config.spectrum==='blue'?SKILLS.blue_evade.blueBoost.costBonus:0))||!finite(p.shield,0,10000)||!finite(p.openingShield,0,1000)||!finite(p.weak,0,10)||!validDots(p))return false;
       if(!p.uses||!Object.keys(SKILLS).every(function(id){return!SKILLS[id].charges||finite(p.uses[id],0,SKILLS[id].charges);}))return false;
       // 单次遭遇战只有一组遭遇、没有事件额度。
       if(!(s.eventLimit===d.quota||s.eventLimit===0)||!finite(s.eventRemaining,0,s.eventLimit)||!Array.isArray(s.encounters)||(solo?s.eventLimit!==0||s.encounters.length!==1:!finite(s.encounters.length,groupRange(s.config)[0],groupRange(s.config)[1])))return false;
@@ -4173,12 +4157,11 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
         if(isSpectrumTrial(s.config)){
           var sp=b.spectrum;
           if(!sp||!finite(sp.momentum,0,SPECTRUM_TRIAL.momentumMax)||!finite(sp.evades,0,1)||!sp.boosts||Array.isArray(sp.boosts)||typeof sp.boosts!=='object')return false;
-          if(!Object.keys(sp.boosts).every(function(id){var boost=blueBoost(id);return playerSkills(s.config).includes(id)&&!!boost&&(boost.variants?boost.variants.includes(sp.boosts[id]):sp.boosts[id]===true)&&!(SKILLS[id].onceRound&&b.used[id]);}))return false;
-          // 虚步强化：evadeBonus＝已打出、还没回避；counter／costBonus＝已回避、等待结算（只在敌方阶段）。
-          if(s.config.spectrum!=='blue'&&['evadeBonus','counter','costBonus'].some(function(key){return has(sp,key);}))return false;
-          if(has(sp,'evadeBonus')&&(!blueBoost('blue_evade').variants.includes(sp.evadeBonus)||sp.evades!==1||!b.used.blue_evade))return false;
-          if(has(sp,'counter')&&(b.turn!=='enemy'||!e.enemies.some(function(enemy){return enemy.id===sp.counter;})))return false;
-          if(has(sp,'costBonus')&&(b.turn!=='enemy'||sp.costBonus!==BLUE_EVADE.costBonus))return false;
+          if(!Object.keys(sp.boosts).every(function(id){return playerSkills(s.config).includes(id)&&!!blueBoost(id)&&sp.boosts[id]===true&&!(SKILLS[id].onceRound&&b.used[id]);}))return false;
+          // 虚步强化：evadeBonus＝已打出、还没回避；costBonus＝已回避、下个玩家回合加 Cost（只在敌方阶段）。
+          if(s.config.spectrum!=='blue'&&['evadeBonus','costBonus'].some(function(key){return has(sp,key);}))return false;
+          if(has(sp,'evadeBonus')&&(sp.evadeBonus!==true||sp.evades!==1||!b.used.blue_evade))return false;
+          if(has(sp,'costBonus')&&(b.turn!=='enemy'||sp.costBonus!==blueBoost('blue_evade').costBonus))return false;
           if(s.config.spectrum==='red'&&(sp.evades!==0||Object.keys(sp.boosts).length))return false;
           if(s.config.spectrum==='blue'&&sp.momentum!==0)return false;
           if(s.config.spectrum==='yellow'){
@@ -4222,7 +4205,7 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
   }
   root.ExplorationRules={VERSION:VERSION,CONFIG:CONFIG,SUMMON:SUMMON,enemyLabel:enemyLabel,SHIELD_KEEP:SHIELD_KEEP,eventsEnabled:function(){return EVENTS_ENABLED;},setEventsEnabled:setEventsEnabled,DIFFICULTIES:DIFFICULTIES,GROUPS_BY_SIZE:GROUPS_BY_SIZE,MAX_GROUP_ENEMIES:MAX_GROUP_ENEMIES,groupRange:function(config){return groupRange(normalize(config));},SPECTRA:SPECTRA,SUPPORTS:SUPPORTS,SKILLS:SKILLS,ENEMY_SKILLS:ENEMY_SKILLS,CLASSES:CLASSES,SPECIES:SPECIES,EVENTS:EVENTS,OUTCOMES:OUTCOMES,RESULT_WORDS:RESULT_WORDS,PROMPT_WORDS:PROMPT_WORDS,resultContext:resultContext,sceneText:sceneText,resultText:resultText,historyText:historyText,
     CYAN_TRIAL:CYAN_TRIAL,CYAN_LAYOUTS:CYAN_LAYOUTS,cyanRun:cyanRun,cyanState:cyanState,cyanVisibleSkills:cyanVisibleSkills,cyanUpkeep:cyanUpkeep,cyanRefund:cyanRefund,cyanForecast:cyanForecast,
-    SPECTRUM_TRIAL:SPECTRUM_TRIAL,YELLOW_TRIAL:YELLOW_TRIAL,GREEN_TRIAL:GREEN_TRIAL,greenCaps:greenCaps,PURPLE_TRIAL:PURPLE_TRIAL,PURPLE_MEMBERS:PURPLE_MEMBERS,purpleMember:purpleMember,purpleReady:purpleReady,purpleTarget:purpleTarget,purpleVisibleSkills:purpleVisibleSkills,assignPurpleTarget:assignPurpleTarget,skillPlan:skillPlan,describeSkill:describeSkill,hasBoost:hasBoost,BLUE_EVADE:BLUE_EVADE,actionCount:actionCount,
+    SPECTRUM_TRIAL:SPECTRUM_TRIAL,YELLOW_TRIAL:YELLOW_TRIAL,GREEN_TRIAL:GREEN_TRIAL,greenCaps:greenCaps,PURPLE_TRIAL:PURPLE_TRIAL,PURPLE_MEMBERS:PURPLE_MEMBERS,purpleMember:purpleMember,purpleReady:purpleReady,purpleTarget:purpleTarget,purpleVisibleSkills:purpleVisibleSkills,assignPurpleTarget:assignPurpleTarget,skillPlan:skillPlan,describeSkill:describeSkill,hasBoost:hasBoost,actionCount:actionCount,
     clone:clone,normalize:normalize,create:create,playerStats:playerStats,playerSkills:playerSkills,commandGroups:commandGroups,entryReason:entryReason,effectAmount:effectAmount,dotSummary:dotSummary,dimensions:dimensions,coord:coord,adjacent:adjacent,neighbors:neighbors,reachable:reachable,tileView:tileView,encounter:encounter,living:living,
     planMove:planMove,interact:interact,chooseEvent:chooseEvent,skillCost:skillCost,inspectAction:inspectAction,act:act,endTurn:endTurn,advanceEnemy:advanceEnemy,retreat:retreat,validSnapshot:validSnapshot,battlePlan:battlePlan,MAX_BATTLE_ENEMIES:MAX_BATTLE_ENEMIES,SCENE_LOCATION:SCENE_LOCATION};
 })(typeof window!=='undefined'?window:globalThis);
@@ -6354,7 +6337,7 @@ window.ExplorationResourceIcons = {"momentum":"./assets/ui/resource/red-buff4.we
   'use strict';
   var mapOverride = false;
   function setMapOverride(value) { mapOverride = value === true; }
-  var generationVersion = 'e9047039c6852f19c75bf30dd50ae86aeca98c51ca59ce8e21e2bf8be5944bee';
+  var generationVersion = '58c6d321d3212610003e40b86f28fd75be137cc1ca7a4eacde0ebbb3b8f9d7be';
   function copy(value) { return JSON.parse(JSON.stringify(value)); }
   function accepted(state, meta) {
     var a = meta && meta.accepted;
@@ -10054,8 +10037,8 @@ window.SceneEnvironment=(()=>{
       resources.push({id:'harvest',name:'赤痕',value:'<b>'+s.spectrumRun.redHarvest+'</b>',detail:'<div class="resource-heading"><span>赤痕</span><small>本局</small></div><p class="resource-note">每次强攻 ＋'+(s.spectrumRun.redHarvest*R.SPECTRUM_TRIAL.harvestDamage)+' 伤害。收割直接击杀取得；同局跨场保留，新局归零。</p>'});
     }else if(color==='blue'){
       var boosts=Object.keys(sp.boosts);
-      resources.push({id:'evade',name:'虚步',value:'<b>'+sp.evades+'</b><small> 次</small>',detail:'<div class="resource-heading"><span>虚步</span><small>本轮</small></div><p class="resource-note">'+(sp.evades?'回避下一次敌方直接攻击'+(sp.evadeBonus?'；成功时'+(sp.evadeBonus==='counter'?'反击出手的敌人':'下回合 Cost +'+R.BLUE_EVADE.costBonus):'')+'。':'目前没有回避。')+(sp.costBonus?'已回避：下回合 Cost +'+sp.costBonus+'。':'')+'持续伤害与招式附加状态仍生效；敌方阶段结束清除。</p>'});
-      resources.push({id:'boost',name:'机变',value:'<b>'+boosts.length+'</b><small> 招</small>',detail:'<div class="resource-heading"><span>机变</span><small>本回合</small></div><div class="boost-list">'+(boosts.length?boosts.map(function(id){return'<span class="boost-token" title="'+esc(skillDescription(id,s))+'">✦ '+esc(R.SKILLS[id].name)+(sp.boosts[id]===true?'':'・'+esc(R.BLUE_EVADE.names[sp.boosts[id]]))+'</span>';}).join(''):'<small class="resource-note">尚未获得机变</small>')+'</div><p class="resource-note">强化显示在对应技能卡上；使用一次或结束玩家回合时清除。</p>'});
+      resources.push({id:'evade',name:'虚步',value:'<b>'+sp.evades+'</b><small> 次</small>',detail:'<div class="resource-heading"><span>虚步</span><small>本轮</small></div><p class="resource-note">'+(sp.evades?'回避下一次敌方直接攻击'+(sp.evadeBonus?'；成功时下回合 Cost +'+R.SKILLS.blue_evade.blueBoost.costBonus:'')+'。':'目前没有回避。')+(sp.costBonus?'已回避：下回合 Cost +'+sp.costBonus+'。':'')+'持续伤害与招式附加状态仍生效；敌方阶段结束清除。</p>'});
+      resources.push({id:'boost',name:'机变',value:'<b>'+boosts.length+'</b><small> 招</small>',detail:'<div class="resource-heading"><span>机变</span><small>本回合</small></div><div class="boost-list">'+(boosts.length?boosts.map(function(id){return'<span class="boost-token" title="'+esc(skillDescription(id,s))+'">✦ '+esc(R.SKILLS[id].name)+'</span>';}).join(''):'<small class="resource-note">尚未获得机变</small>')+'</div><p class="resource-note">强化显示在对应技能卡上；使用一次或结束玩家回合时清除。</p>'});
     }else if(color==='green'){
       var g=sp.green,caps=R.greenCaps(s);
       resources.push({id:'green-shield',name:'绿盾',value:'<b>'+g.shield+'</b><small> / '+caps.shield+'</small>',detail:'<div class="resource-heading"><span>绿盾</span><small>本场</small></div><p class="resource-note">跨回合累积；普通护盾先承伤，之后才扣绿盾。棘甲击偏重绿盾加成，尽绽会全部消耗。普通护盾不参与加权；战后清除。</p>'});
@@ -10159,7 +10142,7 @@ window.SceneEnvironment=(()=>{
     var commands=R.commandGroups(s.config),ownSkills=s.config.spectrum==='cyan'?R.cyanVisibleSkills(s):s.config.spectrum==='purple'?R.purpleVisibleSkills(s):commands.skills;
     uiRoot.querySelector('.command-panel').classList.toggle('has-spectrum',!!sp);
     $('spectrum-guide').hidden=!sp;
-    $('spectrum-guide-copy').textContent=red?'烈势上限 6；投入后仍有 3 点，攻击追加 20% 攻击力。每点投入追加 30% 攻击力；强攻不再产势。破障每点额外摧毁 50% 攻击力的护盾。收割击杀取得赤痕：每层让往后每次强攻追加 2 伤害。烈势战后清除，赤痕同局跨场保留、新局归零。':'疾击与乱舞在整招结算后，从蓝色招式中抽一次机变，避开自己、已强化、本回合已用的限次招式，以及剩余 Cost 付不起的招式。疾击＋40% 攻击力、乱舞＋2 段、突刺少 1 Cost；虚步随机带上「反击」或「下回合 +1 Cost」，成功回避时发动。强化不叠加，使用一次或结束玩家回合清除。虚步只避一次直接伤害，附加状态仍生效；敌方阶段结束清除。';
+    $('spectrum-guide-copy').textContent=red?'烈势上限 6；投入后仍有 3 点，攻击追加 20% 攻击力。每点投入追加 30% 攻击力；强攻不再产势。破障每点额外摧毁 50% 攻击力的护盾。收割击杀取得赤痕：每层让往后每次强攻追加 2 伤害。烈势战后清除，赤痕同局跨场保留、新局归零。':'疾击与乱舞在整招结算后，从蓝色招式中抽一次机变，避开自己、已强化、本回合已用的限次招式，以及剩余 Cost 付不起的招式。疾击＋40% 攻击力、乱舞＋2 段、突刺少 1 Cost；虚步成功回避时下回合 Cost +1。强化不叠加，使用一次或结束玩家回合清除。虚步只避一次直接伤害，附加状态仍生效；敌方阶段结束清除。';
     if(s.config.spectrum==='yellow')$('spectrum-guide-copy').textContent='蚀雾持续 3 次敌方阶段，先对每名存活敌人加 5 伤害 × 3 次的侵蚀，再结算所有敌人的侵蚀，最后敌人才行动。各层独立到期、无视护盾；加深新增 12 × 3，目标已有侵蚀时改为 20 × 3。汲取只从一名猎物受到的实际侵蚀／催化伤害回复 50% 体力（无条件舍去），不回 Cost、不计过量伤害。催化消耗每层一次未来伤害，并使存活目标下次行动直接伤害降低 40%；不取消行动或附加状态。场地与标记只限本场，回复的生命可带入后续战斗。';
     $('skill-buttons').innerHTML=layoutSkills(ownSkills).map(function(id){return renderSkill(id,s);}).join('');
     if(s.config.spectrum==='green')$('spectrum-guide-copy').textContent='积翠障取得可跨回合累积的绿盾；普通护盾先承伤，每个玩家回合开始时剩余减半，绿盾只因承伤或尽绽消耗。盈生先回复体力，过量部分变成恢复储备；B 回复、支援及储备自动回血不产生储备。玩家回合开始先结算持续伤害并检查死亡，存活时每轮最多消耗生命上限 8% 的储备补血，满血不消耗。棘甲击＝90% 攻击力＋35% 绿盾＋15% 储备；繁生击＝80% 攻击力＋15% 绿盾＋50% 储备，两招都保留防护。尽绽消耗全部绿盾与储备，造成 100% 攻击力＋80% 绿盾＋120% 储备的伤害。三招都受衰弱影响，普通护盾不参与加权。本版两项防护各以上限生命为容量，战后清除，已回复体力可跨场保留。';
