@@ -618,8 +618,10 @@
     .rpg-v7-root .svBar .svRetry { flex: 1 0 100%; justify-content: center; margin: 0 0 8px; }
     .rpg-v7-root .svBar .svBarWait { flex: 1 0 100%; margin: 0 0 12px; text-align: center; }
 }
-/* 展开钮延伸到「重新解析」前面（没有时到整条末端），整条空白处都能点开；内容仍靠左。 */
+/* 展开钮延伸到「重新解析」前面（没有时到整条末端），整条空白处都能点开；内容仍靠左。
+   没有变量区域时没有展开钮，标题是一般文字（svTitle），高度同展开钮。 */
 .rpg-v7-root .svBar .svToggle { flex: 1 1 auto; }
+.rpg-v7-root .svBar:not(.svLive) .svTitle { min-height: 44px; }
 .rpg-v7-root .svTitle {
     flex: 1 1 auto; display: flex; align-items: center; gap: 7px; min-width: 0; padding: 0 4px;
     color: var(--ink-strong); font: 600 13px/1.2 var(--sans); letter-spacing: .14em;
@@ -2831,7 +2833,7 @@
   .rpg-v7-root.skill-page-card .skillCatalogue { margin-top: 12px; }
 }
 
-/* 战斗招式的排序（2026-12-02 起技能页以排序为主）：勾选＝战斗中显示；中间点开看说明；右侧 ▲▼ 调整顺序。
+/* 战斗招式的排序（2026-12-02 起技能页以排序为主）：勾选＝战斗中显示；中间点开看说明；按住右侧把手拖动调整顺序。
    与小游戏整备页的「招式配置」共用同一份数据。 */
 .rpg-v7-root.skill-page-card .skillLoadout { margin-top: 18px; min-width: 0; }
 .rpg-v7-root.skill-page-card .skillLoadoutReset { min-height: 32px; padding: 3px 10px; border: 1px solid var(--skill-rule); border-radius: var(--radius-hair); background: none; color: var(--skill-muted); font: 12px/1.5 var(--sans); }
@@ -2851,10 +2853,12 @@
 .rpg-v7-root.skill-page-card .skillLoadoutShow { display: grid; place-items: center; border-right: 1px solid var(--skill-rule); cursor: pointer; }
 .rpg-v7-root.skill-page-card .skillLoadoutShow input { width: 20px; height: 20px; margin: 0; accent-color: var(--skill-accent); cursor: pointer; }
 .rpg-v7-root.skill-page-card .skillLoadoutShow input:disabled { cursor: default; opacity: .6; }
-.rpg-v7-root.skill-page-card .skillLoadoutMove { display: flex; }
-.rpg-v7-root.skill-page-card .skillLoadoutMove button { width: 40px; min-height: 44px; border: 0; border-left: 1px solid var(--skill-rule); background: none; color: var(--skill-accent-ink); font: 13px/1 var(--sans); }
-.rpg-v7-root.skill-page-card .skillLoadoutMove button:hover:not(:disabled) { background: var(--skill-hover); }
-.rpg-v7-root.skill-page-card .skillLoadoutMove button:disabled { opacity: .25; cursor: default; }
+.rpg-v7-root.skill-page-card .skillLoadoutGrip { display: grid; place-items: center; width: 44px; min-height: 44px; padding: 0; border: 0; border-left: 1px solid var(--skill-rule); background: none; color: var(--skill-accent-ink); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.rpg-v7-root.skill-page-card .skillLoadoutGrip svg { width: 14px; height: 20px; fill: currentColor; opacity: .75; }
+.rpg-v7-root.skill-page-card .skillLoadoutGrip:hover:not(:disabled) { background: var(--skill-hover); }
+.rpg-v7-root.skill-page-card .skillLoadoutGrip:disabled { opacity: .25; cursor: default; }
+.rpg-v7-root.skill-page-card .skillLoadoutRow.is-dragging { position: relative; z-index: 2; box-shadow: 0 6px 18px rgb(0 0 0 / .28); }
+.rpg-v7-root.skill-page-card .skillLoadoutRow.is-dragging .skillLoadoutGrip { cursor: grabbing; background: var(--skill-hover); }
 .rpg-v7-root.skill-page-card .skillLoadoutRow.is-hidden .skillCatalogueItem { opacity: .5; }
 .rpg-v7-root.skill-page-card .skillLoadoutRow.is-hidden .skillItemName { text-decoration: line-through; }
 .rpg-v7-root.skill-page-card .skillLoadoutNew { display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 3px; background: #9b3b2c; color: #fff4dc; font: 700 11px/1.6 var(--sans); vertical-align: 1px; }
@@ -2862,9 +2866,7 @@
 .rpg-v7-root.skill-page-card .skillLoadoutRow .skillItemMeta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @container skill-overview (max-width: 360px) {
   .rpg-v7-root.skill-page-card .skillLoadoutRow { grid-template-columns: 36px minmax(0, 1fr) auto; }
-  .rpg-v7-root.skill-page-card .skillLoadoutMove { flex-direction: column; border-left: 1px solid var(--skill-rule); }
-  .rpg-v7-root.skill-page-card .skillLoadoutMove button { flex: 1; width: 38px; min-height: 30px; border-left: 0; }
-  .rpg-v7-root.skill-page-card .skillLoadoutMove button + button { border-top: 1px solid var(--skill-rule); }
+  .rpg-v7-root.skill-page-card .skillLoadoutGrip { width: 38px; }
   .rpg-v7-root.skill-page-card .skillLoadoutRow .skillCatalogueItem { grid-template-columns: 24px minmax(0, 1fr); gap: 3px 8px; padding: 9px 8px; }
   .rpg-v7-root.skill-page-card .skillLoadoutRow .skillItemEmblem .skillOverviewGlyph { width: 21px; height: 21px; }
 }
@@ -3074,13 +3076,28 @@
 .rpg-v7-root.d-refresh .ncAlbumCharacter::after { top: 2px; right: 2px; transform: scaleX(-1); }
 .rpg-v7-root.d-refresh .ncAlbumCharacter .ncAlbumPortrait { background: radial-gradient(ellipse at 50% 30%, rgba(255,255,255,.5), transparent 70%); filter: sepia(.12); }
 
-/* 窄版：封蜡缩小；两者放不下，有新事件时只显示新事件，看完（或没有新事件）时显示事件数，避免「查看」被挤出底板 */
+/* 事件数与新事件的外框：宽版不影响排版（display: contents），两者照旧并排。 */
+.rpg-v7-root .uiMapStatus { display: contents; }
+/* 窄版：封蜡缩小；两者并排放不下，「查看」会被挤出底板。
+   有新事件时两者叠在同一位置，各停约 3 秒轮流淡入淡出；位置宽度取较宽的一个，切换时「查看」不移动。
+   只改透明度、不改文字，萤幕阅读器不会重复报读。看完（或没有新事件）时只有事件数。
+   减少动态时不轮流，只显示新事件。 */
 @container rpg-card (max-width: 360px) {
   .rpg-v7-root.d-refresh .uiMapToggle { gap: 5px; padding-inline: 8px 6px; }
   .rpg-v7-root.d-refresh .uiMapToggleTitle { letter-spacing: .02em; }
-  .rpg-v7-root.d-refresh .uiMapToggle.has-unread .uiMapCount { display: none; }
-  .rpg-v7-root.d-refresh .uiMapNotice:not(:empty) { margin-left: auto; padding-left: 19px; }
+  .rpg-v7-root.d-refresh .uiMapStatus { display: grid; align-items: center; justify-items: end; min-width: 0; margin-left: auto; }
+  .rpg-v7-root.d-refresh .uiMapStatus > * { grid-area: 1 / 1; margin-left: 0; }
+  .rpg-v7-root.d-refresh .uiMapNotice:not(:empty) { padding-left: 19px; }
   .rpg-v7-root.d-refresh .uiMapNotice:not(:empty)::before { width: 16px; height: 16px; }
+  .rpg-v7-root.d-refresh .uiMapToggle.has-unread .uiMapNotice { animation: vr-map-swap 6s ease-in-out infinite; }
+  .rpg-v7-root.d-refresh .uiMapToggle.has-unread .uiMapCount { animation: vr-map-swap 6s ease-in-out -3s infinite; }
+}
+@keyframes vr-map-swap { 0%, 45% { opacity: 1; } 52%, 93% { opacity: 0; } 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  @container rpg-card (max-width: 360px) {
+    .rpg-v7-root.d-refresh .uiMapToggle.has-unread .uiMapNotice { animation: none; }
+    .rpg-v7-root.d-refresh .uiMapToggle.has-unread .uiMapCount { animation: none; opacity: 0; }
+  }
 }
 
 /* ── L. 翻页纸角：放大折角与箭头，分页阅读时更容易看见（点按范围不变）── */
@@ -3716,8 +3733,10 @@
       <button type="button" class="uiMapToggle" aria-haspopup="dialog" aria-expanded="false">
         <span class="uiMapEmblem" aria-hidden="true">⌖</span>
         <span class="uiMapToggleTitle">伦敦地图</span>
-        <span class="uiMapCount">暂无事件</span>
-        <span class="uiMapNotice" role="status" aria-live="polite" aria-atomic="true"></span>
+        <span class="uiMapStatus">
+          <span class="uiMapCount">暂无事件</span>
+          <span class="uiMapNotice" role="status" aria-live="polite" aria-atomic="true"></span>
+        </span>
         <span class="uiMapToggleAction" aria-hidden="true">查看</span>
       </button>
     </section>
@@ -5135,6 +5154,8 @@ var NewCardSkills = (function () {
     // 招式配置与小游戏整备页共用同一份数据（同一个来源的 localStorage）：order＝排序、hidden＝战斗中不显示、
     // seen＝看过配置时已有的招式（小游戏用来判断新招）。招式代码是技能树节点的 skill。
     const LAYOUT_KEY = 'newcard.exploration.skillLayout.v1';
+    // 招式列的把手（拖动排序）。
+    const GRIP_SVG = '<svg viewBox="0 0 14 20" aria-hidden="true"><circle cx="4" cy="4" r="1.6"/><circle cx="10" cy="4" r="1.6"/><circle cx="4" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="4" cy="16" r="1.6"/><circle cx="10" cy="16" r="1.6"/></svg>';
     const tiers = ['', '一', '二', '三', '四', '五', '六'];
     const roman = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'];
     const branches = {A: '色谱专属', B: '通用技艺'};
@@ -5260,7 +5281,7 @@ var NewCardSkills = (function () {
     const detail = field('detail');
     if (!detail || !nodes.size) return;
     const item = inline && expanded ? catalogueItem(selectedSkill) : null;
-    // 放在那一列的最后（招式列的 ▲▼ 在名称后面，说明要排在整列下方）。
+    // 放在那一列的最后（招式列的把手在名称后面，说明要排在整列下方）。
     if (item) item.parentNode.append(detail);
     else root.querySelector('.skillCatalogue').before(detail);
     detail.hidden = inline && !item;
@@ -5366,14 +5387,12 @@ var NewCardSkills = (function () {
       if (fresh) element('span', 'skillLoadoutNew', '新', name).setAttribute('aria-label', '新学会');
       const cost = costOf(node);
       element('span', 'skillItemMeta', (cost ? cost + ' Cost · ' : '') + (node.branch === 'A' ? '专属' : '通用'), copy);
-      const move = element('span', 'skillLoadoutMove', undefined, row);
-      [[-1, '▲', '往前'], [1, '▼', '往后']].forEach(([step, mark, label]) => {
-        const arrow = element('button', '', mark, move);
-        arrow.type = 'button';
-        arrow.dataset.loadoutMove = String(step);
-        arrow.setAttribute('aria-label', node.name + label);
-        arrow.disabled = step < 0 ? index === 0 : index === rows.length - 1;
-      });
+      const grip = element('button', 'skillLoadoutGrip', undefined, row);
+      grip.type = 'button';
+      grip.dataset.loadoutGrip = '';
+      grip.setAttribute('aria-label', '第' + (index + 1) + '招' + node.name + '，拖动或按上下键调整顺序');
+      grip.disabled = rows.length < 2;
+      grip.innerHTML = GRIP_SVG;
     });
     placeDetail();
     if (focus) {
@@ -5382,16 +5401,90 @@ var NewCardSkills = (function () {
       target?.focus({preventScroll: true});
     }
   }
-  function moveSkill(skill, step) {
-    const layout = readLayout(), ids = orderedBattle(layout).map(node => node.skill), i = ids.indexOf(skill), j = i + step;
-    if (i < 0 || j < 0 || j >= ids.length) return;
+  // 把一招移到第 j 个位置（从 0 算起）；焦点回到同一招的把手。
+  function moveSkill(skill, j) {
+    const layout = readLayout(), ids = orderedBattle(layout).map(node => node.skill), i = ids.indexOf(skill);
+    if (i < 0 || j < 0 || j >= ids.length || i === j) return;
     ids.splice(j, 0, ids.splice(i, 1)[0]);
     // 其他色谱记过的顺序保留在后面。
     layout.order = ids.concat(layout.order.filter(id => !ids.includes(id)));
     markSeen(layout, ids);
     saveLayout(layout);
-    const row = '[data-loadout-skill="' + skill + '"] ';
-    renderLoadout({selector: row + '[data-loadout-move="' + step + '"]', fallback: row + '[data-loadout-move="' + (-step) + '"]'});
+    renderLoadout({selector: '[data-loadout-skill="' + skill + '"] [data-loadout-grip]'});
+  }
+
+  // ── 拖动排序（2026-12-03，取代 ▲▼）：按住把手拖到目标位置再放开；把手也可以用上下键移动。
+  //    写法与小游戏 dragLayoutRow 相同。拖到可见区域的上下缘时，列表自动卷动。
+  function scrollParent(el) {
+    for (let item = el.parentElement; item; item = item.parentElement) {
+      if (/auto|scroll|overlay/.test(view.getComputedStyle(item).overflowY) && item.scrollHeight > item.clientHeight) return item;
+    }
+    return document.scrollingElement;
+  }
+  // 列的底色是半透明的：拖动中的那一列叠上最近一层不透明的底色，才不会和下方的列叠在一起看不清。
+  function solidBackground(el) {
+    const own = view.getComputedStyle(el).backgroundColor;
+    for (let item = el.parentElement; item; item = item.parentElement) {
+      const color = view.getComputedStyle(item).backgroundColor, match = /rgba?\(([^)]*)\)/.exec(color), parts = match ? match[1].split(',') : [];
+      if (parts.length === 3 || (parts.length === 4 && parseFloat(parts[3]) === 1)) return 'linear-gradient(' + own + ',' + own + '),' + color;
+    }
+    return '';
+  }
+  // onDrop(to)：位置有变时才呼叫，to 是放开时的新位置（从 0 算起）。
+  function dragRow(event, grip, onDrop) {
+    const row = grip.closest('[data-loadout-skill]'), list = row.parentElement;
+    const rows = Array.from(list.children).filter(el => el.dataset.loadoutSkill), from = rows.indexOf(row);
+    if (from < 0 || rows.length < 2) return;
+    event.preventDefault();
+    grip.focus({preventScroll: true});
+    const scroller = scrollParent(list), page = scroller === document.scrollingElement;
+    const base = list.getBoundingClientRect().top;
+    const tops = rows.map(el => el.getBoundingClientRect().top - base), heights = rows.map(el => el.offsetHeight);
+    const height = heights[from], step = height + (parseFloat(view.getComputedStyle(list).rowGap) || 0);
+    const grab = event.clientY - base - tops[from], lowest = tops[rows.length - 1] + heights[rows.length - 1] - height;
+    const smooth = !view.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let y = event.clientY, to = from, frame = 0, done = false;
+    row.classList.add('is-dragging');
+    row.style.background = solidBackground(row);
+    if (smooth) rows.forEach(el => { if (el !== row) el.style.transition = 'transform .15s ease'; });
+    const move = e => { y = e.clientY; };
+    const drop = () => finish(true), cancel = () => finish(false);
+    grip.setPointerCapture?.(event.pointerId);
+    grip.addEventListener('pointermove', move);
+    grip.addEventListener('pointerup', drop);
+    grip.addEventListener('pointercancel', cancel);
+    grip.addEventListener('lostpointercapture', cancel);
+    function tick() {
+      frame = view.requestAnimationFrame(tick);
+      if (scroller) {
+        const box = page ? {top: 0, bottom: view.innerHeight} : scroller.getBoundingClientRect();
+        const top = Math.max(box.top, 0), bottom = Math.min(box.bottom, view.innerHeight), edge = Math.min(48, (bottom - top) / 4);
+        const speed = y < top + edge ? (y - top - edge) / edge : y > bottom - edge ? (y - bottom + edge) / edge : 0;
+        if (speed) scroller.scrollTop += Math.max(-1, Math.min(1, speed)) * 14;
+      }
+      const offset = Math.max(tops[0], Math.min(lowest, y - list.getBoundingClientRect().top - grab));
+      row.style.transform = 'translateY(' + (offset - tops[from]) + 'px)';
+      const center = offset + height / 2;
+      to = rows.reduce((n, el, i) => n + (i !== from && center > tops[i] + heights[i] / 2 ? 1 : 0), 0);
+      rows.forEach((el, i) => {
+        if (i === from) return;
+        const shift = i > from && i <= to ? -step : i < from && i >= to ? step : 0;
+        el.style.transform = shift ? 'translateY(' + shift + 'px)' : '';
+      });
+    }
+    function finish(commit) {
+      if (done) return;
+      done = true;
+      view.cancelAnimationFrame(frame);
+      grip.removeEventListener('pointermove', move);
+      grip.removeEventListener('pointerup', drop);
+      grip.removeEventListener('pointercancel', cancel);
+      grip.removeEventListener('lostpointercapture', cancel);
+      row.classList.remove('is-dragging');
+      rows.forEach(el => { el.style.transform = ''; el.style.transition = ''; el.style.background = ''; });
+      if (commit && to !== from && row.isConnected) onDrop(to);
+    }
+    tick();
   }
   function toggleSkill(skill, show) {
     const layout = readLayout(), i = layout.hidden.indexOf(skill);
@@ -5473,8 +5566,6 @@ var NewCardSkills = (function () {
     insideButton = summary.querySelector('.skillEntryInside');
     pageListen(insideButton, 'click', () => openPage(insideButton));
     pageListen(summary, 'click', event => {
-      const move = event.target.closest('[data-loadout-move]');
-      if (move) { moveSkill(move.closest('[data-loadout-skill]').dataset.loadoutSkill, Number(move.dataset.loadoutMove)); return; }
       if (event.target.closest('[data-overview="loadout-reset"]')) { resetLayout(); return; }
       const button = event.target.closest('[data-overview-select]');
       if (!button) return;
@@ -5489,6 +5580,25 @@ var NewCardSkills = (function () {
     pageListen(summary, 'change', event => {
       const box = event.target.closest('[data-loadout-toggle]');
       if (box) toggleSkill(box.dataset.loadoutToggle, box.checked);
+    });
+    pageListen(summary, 'pointerdown', event => {
+      const grip = event.target.closest('[data-loadout-grip]');
+      if (!grip || grip.disabled || event.button !== 0) return;
+      // 展开的说明先收起，列的高度才一致；用卷动补回，让把手留在手指下方。
+      if (expanded) {
+        const panel = root.querySelector('.panelArea'), before = grip.getBoundingClientRect().top;
+        expanded = false;
+        placeDetail();
+        panel.scrollTop += grip.getBoundingClientRect().top - before;
+      }
+      dragRow(event, grip, to => moveSkill(grip.closest('[data-loadout-skill]').dataset.loadoutSkill, to));
+    });
+    pageListen(summary, 'keydown', event => {
+      const grip = event.target.closest('[data-loadout-grip]'), step = {ArrowUp: -1, ArrowDown: 1}[event.key];
+      if (!grip || !step) return;
+      event.preventDefault();
+      const row = grip.closest('[data-loadout-skill]');
+      moveSkill(row.dataset.loadoutSkill, Array.from(row.parentElement.children).indexOf(row) + step);
     });
     // 小游戏整备页改了配置（同一来源的其他页面写入）时跟着更新。
     pageListen(view, 'storage', event => { if (event.key === LAYOUT_KEY || event.key === null) renderLoadout(); });
@@ -7156,7 +7266,7 @@ var NewCardAlbumData = (function () {
         }
 
 /* BEGIN_FRONTEND_SKILL_PROGRESS */
-        var SKILL_TREES = {"common": {"name": "通用技艺", "nodes": [{"id": "B.strike", "tier": 2, "name": "攻击", "kind": "主动", "skill": "strike", "start": true, "description": "2 Cost。对一名敌人造成 100% 攻击力的伤害。"}, {"id": "B.guard", "tier": 2, "name": "防御", "kind": "主动", "skill": "guard", "start": true, "description": "1 Cost。取得护盾，可叠加；每个玩家回合开始时，剩余护盾减半。"}, {"id": "B.recover", "tier": 2, "name": "回复", "kind": "主动", "skill": "recover", "start": true, "description": "1 Cost。恢复生命上限 8% 的体力。"}, {"id": "B.strike_plus", "tier": 2, "name": "精进攻击", "kind": "强化", "requires": ["B.strike"], "description": "强化「攻击」：伤害提高。（数值暂定；小游戏尚未实作）"}, {"id": "B.guard_plus", "tier": 2, "name": "精进防御", "kind": "强化", "requires": ["B.guard"], "description": "强化「防御」：取得的护盾提高。（数值暂定；小游戏尚未实作）"}, {"id": "B.recover_plus", "tier": 2, "name": "精进回复", "kind": "强化", "requires": ["B.recover"], "description": "强化「回复」：恢复量提高。（数值暂定；小游戏尚未实作）"}, {"id": "B.sight", "tier": 2, "name": "灵视", "kind": "被动", "description": "探索时，迷雾中看得见的范围扩大。（数值暂定；小游戏尚未实作）"}, {"id": "B.reserve", "tier": 3, "name": "蓄留", "kind": "被动", "requires": ["B.strike_plus"], "description": "回合结束时没用完的 Cost，保留 1 点到下回合，可以超过上限。青色另议。（小游戏尚未实作）"}, {"id": "B.rally", "tier": 3, "name": "应急", "kind": "被动", "requires": ["B.recover_plus"], "description": "每场战斗第一次生命降到 30% 以下时，取得护盾。（数值暂定；小游戏尚未实作）"}, {"id": "B.resist", "tier": 3, "name": "抗性", "kind": "被动", "requires": ["B.guard_plus"], "description": "受到的衰弱与持续伤害，回合数减少 1。（小游戏尚未实作）"}, {"id": "B.truedamage", "tier": 4, "name": "透劲", "kind": "被动", "requires": ["B.strike_plus"], "description": "造成的伤害中，一部分转为真实伤害，无视所有护盾。（比例与作用范围暂定；小游戏尚未实作）"}, {"id": "B.shieldkeep", "tier": 4, "name": "固守", "kind": "被动", "requires": ["B.resist"], "description": "玩家回合开始时，剩余护盾减少得较少。绿色另议。（数值暂定；小游戏尚未实作）"}, {"id": "B.intuition", "tier": 4, "name": "直觉", "kind": "被动", "requires": ["B.sight"], "description": "探索时可进入的事件次数 +1。（小游戏尚未实作）"}, {"id": "B.presence", "tier": 5, "name": "威压", "kind": "被动", "requires": ["B.truedamage"], "description": "战斗开始时，所有敌人衰弱 1 回合。（暂定；小游戏尚未实作）"}, {"id": "B.initiative", "tier": 5, "name": "先机", "kind": "被动", "requires": ["B.reserve"], "description": "每场战斗的第一回合 Cost +2。（暂定，效果待重新设计；小游戏尚未实作）"}, {"id": "B.truedamage_plus", "tier": 6, "name": "精进透劲", "kind": "强化", "requires": ["B.truedamage"], "description": "强化「透劲」：转为真实伤害的比例提高。（数值暂定；小游戏尚未实作）"}]}, "spectra": {"蓝": {"name": "蓝", "game": "blue", "shape": {"twist": 22, "note": "漩涡：每升一阶往顺时针多转，低阶是速度，高阶是难以捕捉"}, "nodes": [{"id": "blue.quick", "tier": 3, "name": "疾击", "kind": "主动", "skill": "blue_quick", "requires": ["B.strike"], "description": "1 Cost。对一名敌人造成 45% 攻击力的伤害，之后随机强化另一个付得起的蓝色招式一次（本回合有效）。被强化时，伤害增加 40% 攻击力。"}, {"id": "blue.evade", "tier": 3, "name": "虚步", "kind": "主动", "skill": "blue_evade", "requires": ["B.guard"], "description": "1 Cost，每回合一次。回避下一次敌方攻击的直接伤害。被强化时可回避 2 次。"}, {"id": "blue.flurry", "tier": 3, "name": "乱舞", "kind": "主动", "skill": "blue_flurry", "requires": ["blue.quick"], "description": "2 Cost。分 4 段攻击随机的敌人，每段 27% 攻击力，之后随机强化另一个付得起的蓝色招式一次。被强化时多 2 段。"}, {"id": "blue.lunge", "tier": 3, "name": "突刺", "kind": "主动", "skill": "blue_lunge", "requires": ["blue.quick"], "description": "2 Cost。对一名敌人造成 90% 攻击力的伤害。被强化时，这一次少 1 Cost。"}, {"id": "blue.quick_plus", "tier": 4, "name": "精进疾击", "kind": "强化", "requires": ["blue.quick"], "description": "强化「疾击」：伤害提高。（数值暂定；小游戏尚未实作）"}, {"id": "blue.gale", "tier": 4, "name": "疾风", "kind": "主动", "requires": ["blue.flurry"], "description": "乱舞的取舍版：Cost 较高，段数较多。（数值暂定；小游戏尚未实作）"}, {"id": "blue.shade", "tier": 4, "name": "穿影", "kind": "主动", "requires": ["blue.lunge"], "description": "突刺的取舍版：伤害较低，但无视护盾。（数值暂定；小游戏尚未实作）"}, {"id": "blue.converge", "tier": 4, "name": "收束", "kind": "主动", "requires": ["blue.flurry"], "description": "消耗这回合还没用掉的机变，每个机变让这一击追加伤害。（数值暂定；小游戏尚未实作）"}, {"id": "blue.counter", "tier": 4, "name": "反步", "kind": "被动", "requires": ["blue.evade"], "description": "虚步成长一：用虚步闪过攻击时，反击出手的敌人。（数值暂定；小游戏尚未实作）"}, {"id": "blue.seize", "tier": 5, "name": "乘隙", "kind": "被动", "requires": ["blue.counter"], "description": "虚步成长二：用虚步闪过攻击后，下个玩家回合开始时取得一次机变。（小游戏尚未实作）"}, {"id": "blue.phantom", "tier": 5, "name": "幻身", "kind": "主动", "requires": ["blue.counter"], "description": "虚步的取舍版：Cost 较高，但不限每回合一次。（数值暂定；小游戏尚未实作）"}, {"id": "blue.thousand", "tier": 5, "name": "千刃", "kind": "主动", "requires": ["blue.gale"], "description": "大招：多段攻击，段数或伤害随持有的机变增加。（暂定；小游戏尚未实作）"}, {"id": "blue.keep", "tier": 5, "name": "伏变", "kind": "被动", "requires": ["blue.converge"], "description": "没用掉的机变保留到下一个玩家回合。（小游戏尚未实作）"}, {"id": "blue.stack", "tier": 5, "name": "叠变", "kind": "被动", "requires": ["blue.keep"], "description": "同一招的机变可以叠加。（小游戏尚未实作）"}, {"id": "blue.formless", "tier": 6, "name": "无相", "kind": "主动", "requires": ["blue.thousand"], "description": "终结技。（效果待设计；小游戏尚未实作）"}, {"id": "blue.will", "tier": 6, "name": "随心", "kind": "被动", "requires": ["blue.stack"], "description": "机变不再随机，改由自己选择要强化的招式。（暂定；小游戏尚未实作）"}]}}};
+        var SKILL_TREES = {"common": {"name": "通用技艺", "nodes": [{"id": "B.strike", "tier": 2, "name": "攻击", "kind": "主动", "skill": "strike", "start": true, "description": "2 Cost。对一名敌人造成 100% 攻击力的伤害。"}, {"id": "B.guard", "tier": 2, "name": "防御", "kind": "主动", "skill": "guard", "start": true, "description": "1 Cost。取得护盾，可叠加；每个玩家回合开始时，剩余护盾减半。"}, {"id": "B.recover", "tier": 2, "name": "回复", "kind": "主动", "skill": "recover", "start": true, "description": "1 Cost。恢复生命上限 8% 的体力。"}, {"id": "B.strike_plus", "tier": 2, "name": "精进攻击", "kind": "强化", "requires": ["B.strike"], "description": "强化「攻击」：伤害提高。（数值暂定；小游戏尚未实作）"}, {"id": "B.guard_plus", "tier": 2, "name": "精进防御", "kind": "强化", "requires": ["B.guard"], "description": "强化「防御」：取得的护盾提高。（数值暂定；小游戏尚未实作）"}, {"id": "B.recover_plus", "tier": 2, "name": "精进回复", "kind": "强化", "requires": ["B.recover"], "description": "强化「回复」：恢复量提高。（数值暂定；小游戏尚未实作）"}, {"id": "B.sight", "tier": 2, "name": "灵视", "kind": "被动", "description": "探索时，迷雾中看得见的范围扩大。（数值暂定；小游戏尚未实作）"}, {"id": "B.reserve", "tier": 3, "name": "蓄留", "kind": "被动", "requires": ["B.strike_plus"], "description": "回合结束时没用完的 Cost，保留 1 点到下回合，可以超过上限。青色另议。（小游戏尚未实作）"}, {"id": "B.rally", "tier": 3, "name": "应急", "kind": "被动", "requires": ["B.recover_plus"], "description": "每场战斗第一次生命降到 30% 以下时，取得护盾。（数值暂定；小游戏尚未实作）"}, {"id": "B.resist", "tier": 3, "name": "抗性", "kind": "被动", "requires": ["B.guard_plus"], "description": "受到的衰弱与持续伤害，回合数减少 1。（小游戏尚未实作）"}, {"id": "B.truedamage", "tier": 4, "name": "透劲", "kind": "被动", "requires": ["B.strike_plus"], "description": "造成的伤害中，一部分转为真实伤害，无视所有护盾。（比例与作用范围暂定；小游戏尚未实作）"}, {"id": "B.shieldkeep", "tier": 4, "name": "固守", "kind": "被动", "requires": ["B.resist"], "description": "玩家回合开始时，剩余护盾减少得较少。绿色另议。（数值暂定；小游戏尚未实作）"}, {"id": "B.intuition", "tier": 4, "name": "直觉", "kind": "被动", "requires": ["B.sight"], "description": "探索时可进入的事件次数 +1。（小游戏尚未实作）"}, {"id": "B.presence", "tier": 5, "name": "威压", "kind": "被动", "requires": ["B.truedamage"], "description": "战斗开始时，所有敌人衰弱 1 回合。（暂定；小游戏尚未实作）"}, {"id": "B.initiative", "tier": 5, "name": "先机", "kind": "被动", "requires": ["B.reserve"], "description": "每场战斗的第一回合 Cost +2。（暂定，效果待重新设计；小游戏尚未实作）"}, {"id": "B.truedamage_plus", "tier": 6, "name": "精进透劲", "kind": "强化", "requires": ["B.truedamage"], "description": "强化「透劲」：转为真实伤害的比例提高。（数值暂定；小游戏尚未实作）"}]}, "spectra": {"蓝": {"name": "蓝", "game": "blue", "shape": {"twist": 22, "note": "漩涡：每升一阶往顺时针多转，低阶是速度，高阶是难以捕捉"}, "nodes": [{"id": "blue.quick", "tier": 3, "name": "疾击", "kind": "主动", "skill": "blue_quick", "requires": ["B.strike"], "description": "1 Cost。对一名敌人造成 45% 攻击力的伤害，之后随机强化另一个付得起的蓝色招式一次（本回合有效）。被强化时，伤害增加 40% 攻击力。"}, {"id": "blue.evade", "tier": 3, "name": "虚步", "kind": "主动", "skill": "blue_evade", "requires": ["B.guard"], "description": "1 Cost，每回合一次。回避下一次敌方攻击的直接伤害。被强化时随机带上一种效果：成功回避时反击出手的敌人，或下个玩家回合 Cost +1。"}, {"id": "blue.flurry", "tier": 3, "name": "乱舞", "kind": "主动", "skill": "blue_flurry", "requires": ["blue.quick"], "description": "2 Cost。分 4 段攻击随机的敌人，每段 27% 攻击力，之后随机强化另一个付得起的蓝色招式一次。被强化时多 2 段。"}, {"id": "blue.lunge", "tier": 3, "name": "突刺", "kind": "主动", "skill": "blue_lunge", "requires": ["blue.quick"], "description": "2 Cost。对一名敌人造成 90% 攻击力的伤害。被强化时，这一次少 1 Cost。"}, {"id": "blue.quick_plus", "tier": 4, "name": "精进疾击", "kind": "强化", "requires": ["blue.quick"], "description": "强化「疾击」：伤害提高。（数值暂定；小游戏尚未实作）"}, {"id": "blue.gale", "tier": 4, "name": "疾风", "kind": "主动", "requires": ["blue.flurry"], "description": "乱舞的取舍版：Cost 较高，段数较多。（数值暂定；小游戏尚未实作）"}, {"id": "blue.shade", "tier": 4, "name": "穿影", "kind": "主动", "requires": ["blue.lunge"], "description": "突刺的取舍版：伤害较低，但无视护盾。（数值暂定；小游戏尚未实作）"}, {"id": "blue.converge", "tier": 4, "name": "收束", "kind": "主动", "requires": ["blue.flurry"], "description": "消耗这回合还没用掉的机变，每个机变让这一击追加伤害。（数值暂定；小游戏尚未实作）"}, {"id": "blue.counter", "tier": 4, "name": "反步", "kind": "被动", "requires": ["blue.evade"], "description": "虚步成长一：用虚步闪过攻击时，反击出手的敌人。（数值暂定；小游戏尚未实作）"}, {"id": "blue.seize", "tier": 5, "name": "乘隙", "kind": "被动", "requires": ["blue.counter"], "description": "虚步成长二：用虚步闪过攻击后，下个玩家回合开始时取得一次机变。（小游戏尚未实作）"}, {"id": "blue.phantom", "tier": 5, "name": "幻身", "kind": "主动", "requires": ["blue.counter"], "description": "虚步的取舍版：Cost 较高，但不限每回合一次。（数值暂定；小游戏尚未实作）"}, {"id": "blue.thousand", "tier": 5, "name": "千刃", "kind": "主动", "requires": ["blue.gale"], "description": "大招：多段攻击，段数或伤害随持有的机变增加。（暂定；小游戏尚未实作）"}, {"id": "blue.keep", "tier": 5, "name": "伏变", "kind": "被动", "requires": ["blue.converge"], "description": "没用掉的机变保留到下一个玩家回合。（小游戏尚未实作）"}, {"id": "blue.stack", "tier": 5, "name": "叠变", "kind": "被动", "requires": ["blue.keep"], "description": "同一招的机变可以叠加。（小游戏尚未实作）"}, {"id": "blue.formless", "tier": 6, "name": "无相", "kind": "主动", "requires": ["blue.thousand"], "description": "终结技。（效果待设计；小游戏尚未实作）"}, {"id": "blue.will", "tier": 6, "name": "随心", "kind": "被动", "requires": ["blue.stack"], "description": "机变不再随机，改由自己选择要强化的招式。（暂定；小游戏尚未实作）"}]}}};
         /* 内置技能树与学习进度（2026-11-01）。
            树的内容在 skill-trees.json（建置时嵌入成 SKILL_TREES）：通用树 B 加上 MVU 玩家.色谱 对应的色谱树 A；阶梯读 玩家.技能阶梯。
            （玩家.阶梯 是剧情用的阶梯，由模型更新，前端不读；之后的「晋级」只改 技能阶梯，MVU 规则会让模型安排剧情跟上。）
@@ -7326,36 +7436,42 @@ var NewCardAlbumData = (function () {
             "西区": {
               "weight": 3,
               "scenes": { "street": 1, "woodland": 3, "factory": 0, "residential": 6 },
+              "streets": { "market": 4, "genteel": 5, "industrial": 0, "oldtown": 1 },
               "sizes": { "tiny": 2, "small": 6, "medium": 2, "large": 0 },
               "enemies": { "beast": 2, "ghost": 8, "undead": 0, "lich": 0, "drake": 0, "wyvern": 0, "dragon": 0, "giant": 0, "demon": 1 }
             },
             "西敏": {
               "weight": 0,
               "scenes": { "street": null, "woodland": null, "factory": null, "residential": null },
+              "streets": { "market": null, "genteel": null, "industrial": null, "oldtown": null },
               "sizes": { "tiny": null, "small": null, "medium": null, "large": null },
               "enemies": { "beast": null, "ghost": null, "undead": null, "lich": null, "drake": null, "wyvern": null, "dragon": null, "giant": null, "demon": null }
             },
             "北区": {
               "weight": 2,
               "scenes": { "street": 0, "woodland": 8, "factory": 0, "residential": 2 },
+              "streets": { "market": 1, "genteel": 5, "industrial": 0, "oldtown": 2 },
               "sizes": { "tiny": 0, "small": 2, "medium": 6, "large": 2 },
               "enemies": { "beast": 8, "ghost": 0, "undead": 0, "lich": 0, "drake": 0, "wyvern": 1, "dragon": 0, "giant": 3, "demon": 0 }
             },
             "城东": {
               "weight": 5,
               "scenes": { "street": 6, "woodland": 0, "factory": 3, "residential": 1 },
+              "streets": { "market": 2, "genteel": 0, "industrial": 3, "oldtown": 5 },
               "sizes": { "tiny": 5, "small": 4, "medium": 1, "large": 0 },
               "enemies": { "beast": 0, "ghost": 2, "undead": 8, "lich": 1, "drake": 0, "wyvern": 0, "dragon": 0, "giant": 0, "demon": 0 }
             },
             "南岸": {
               "weight": 3,
               "scenes": { "street": 2, "woodland": 0, "factory": 8, "residential": 0 },
+              "streets": { "market": 1, "genteel": 0, "industrial": 6, "oldtown": 2 },
               "sizes": { "tiny": 0, "small": 3, "medium": 5, "large": 2 },
               "enemies": { "beast": 0, "ghost": 0, "undead": 2, "lich": 0, "drake": 6, "wyvern": 0, "dragon": 0, "giant": 0, "demon": 2 }
             },
             "东南": {
               "weight": 2,
               "scenes": { "street": 0, "woodland": 4, "factory": 3, "residential": 3 },
+              "streets": { "market": 1, "genteel": 0, "industrial": 3, "oldtown": 3 },
               "sizes": { "tiny": 0, "small": 1, "medium": 3, "large": 6 },
               "enemies": { "beast": 0, "ghost": 0, "undead": 0, "lich": 0, "drake": 3, "wyvern": 0, "dragon": 1, "giant": 6, "demon": 0 }
             }
@@ -7608,11 +7724,12 @@ var NewCardAlbumData = (function () {
         function findMapEvent(id) {
             return mapEventState && mapEventState.events.find(function (event) { return event.id === id; }) || null;
         }
-        // 探索页的设定：场景与地图大小来自事件；敌人比重读目前规则表的该区（没填时探索页照预设抽）。
+        // 探索页的设定：场景与地图大小来自事件；敌人与街区风格比重读目前规则表的该区（没填时探索页照预设抽）。
         function mapExploreConfig(event) {
             var district = mapPlain(mapPlain(mapEventRules.districts) && mapEventRules.districts[event.area]) || {};
             var weights = mapPlain(district.enemies) || {};
-            return {scene: {locationType: MAP_SCENE_LOCATIONS[event.scene] || 'london', size: event.size}, enemyWeights: weights};
+            return {scene: {locationType: MAP_SCENE_LOCATIONS[event.scene] || 'london', size: event.size}, enemyWeights: weights,
+                streetWeights: mapPlain(district.streets) || {}};
         }
         // 探索与战斗的光影依事件的时间标签；天气沿用目前的 MVU 天气。
         function mapEnvironment(event) {
@@ -8093,7 +8210,7 @@ var NewCardAlbumData = (function () {
             var notice = root.querySelector('.uiMapNotice');
             if (notice.textContent !== noticeText) notice.textContent = noticeText;
             root.querySelector('.uiMapCount').textContent = countText;
-            // 窄版用：有新事件时收起事件数（见 CSS「窄版：封蜡缩小」）。
+            // 窄版用：有新事件时事件数与新事件轮流显示（见 CSS「窄版：封蜡缩小」）。
             root.querySelector('.uiMapToggle').classList.toggle('has-unread', !!unread);
             root.querySelector('.uiMapToggle').setAttribute('aria-label', '开启伦敦地图，' + countText + (unread ? '，' + noticeText : ''));
             var atlas = mapReadyAtlas();
@@ -10935,13 +11052,15 @@ var NewCardAlbumData = (function () {
             }).join('')};
         }
         // 正文里的横条。展开状态（aria-expanded）由 setSvOpen 直接改，不写进这段文字，开关时不必重排正文。
-        function svBarHtml(label, pillClass, canRetry) {
+        // canOpen 为 false（没有变量区域）时，浮层里没有更多内容，标题改成一般文字、不能点开；
+        // 浮层仍由「重新解析」打开，用来显示确认、等待与失败提示。
+        function svBarHtml(label, pillClass, canRetry, canOpen) {
             var title = '<svg class="svIcon" viewBox="0 0 20 20" aria-hidden="true">' + SV_ICON + '</svg>' +
                 '<span class="svName">变量更新</span><span class="svPill' + pillClass + '">' + label + '</span>';
             var retry = canRetry ? '<button type="button" class="svBtn svRetry" data-sv-action="ask" aria-label="重新解析"><svg viewBox="0 0 16 16" aria-hidden="true">' + SV_RETRY_ICON + '</svg><span class="svBtnText">重新解析</span></button>' : '';
             return '<div class="svEntry svBar" data-no-edge-turn><div class="svHead">' +
-                '<button type="button" class="svToggle" data-sv-action="toggle" aria-haspopup="dialog" aria-expanded="false">' + title +
-                '<span class="svArrow" aria-hidden="true"></span></button>' + retry +
+                (canOpen ? '<button type="button" class="svToggle" data-sv-action="toggle" aria-haspopup="dialog" aria-expanded="false">' + title +
+                    '<span class="svArrow" aria-hidden="true"></span></button>' : '<div class="svTitle">' + title + '</div>') + retry +
                 (canRetry ? '<span class="svBarWait" role="status">解析中</span>' : '') + '</div></div>';
         }
         // 横条与浮层的内容。没有可显示的东西时回传 null（生成中，或旧楼层又没有变量区域）。
@@ -10963,7 +11082,7 @@ var NewCardAlbumData = (function () {
             var label = text === null ? '未找到' : list ? (list.count ? list.count + ' 项' : '无变动') : (text ? '原文' : '无内容');
             var body = text === null ? '<p class="svEmpty">这一楼的原文里没有变量更新区域。</p>'
                 : '<div class="svBody">' + (list ? list.html : '<pre class="svRaw">' + escapeHtml(text || '（没有内容）') + '</pre>') + '</div>';
-            var bar = svBarHtml(label, text === null ? ' is-missing' : list ? '' : ' is-plain', canRetry);
+            var bar = svBarHtml(label, text === null ? ' is-missing' : list ? '' : ' is-plain', canRetry, text !== null);
             var html = '<div class="svHead"><div class="svTitle"><svg class="svIcon" viewBox="0 0 20 20" aria-hidden="true">' + SV_ICON + '</svg>' +
                 '<span class="svName">变量更新</span><span class="svPill' + (text === null ? ' is-missing' : list ? '' : ' is-plain') + '">' + label + '</span></div>' +
                 // 「增量校正」只在浮层标题列、「重新解析」旁边，有变量区域时才有。按下直接送出：MVU 会先在酒馆视窗询问校正重点（可取消）。
@@ -11236,7 +11355,8 @@ var NewCardAlbumData = (function () {
             listen(doc, 'keydown', function (event) {
                 if (event.key !== 'Escape' || !root.classList.contains('sv-open')) return;
                 setSvOpen(false);
-                var toggle = textEl().querySelector('.svBar .svToggle');
+                // 没有展开钮（未找到变量区域）时回到「重新解析」。
+                var toggle = textEl().querySelector('.svBar .svToggle') || textEl().querySelector('.svBar .svRetry');
                 if (toggle) toggle.focus({preventScroll: true});
             });
         }
@@ -11629,7 +11749,11 @@ var NewCardAlbumData = (function () {
                 return;
             }
             current.game = game;
-            game.connect({sendPrompt: deliverExploration});
+            // 保留成过场：小游戏存好后通知这里，下一轮关闭并回到正文卡片，和送出后一样（2026-12-03）。
+            // 地图事件在结算出现时已移除，整备页不能再出击这个事件。
+            game.connect({sendPrompt: deliverExploration, resultKept: function () {
+                current.host.setTimeout(function () { if (exploration === current) closeExploration(); }, 0);
+            }});
             var allies = explorationAllies();
             game.setUnlockedSupports(allies.ids, allies.reasons);
             game.setPrepNote(explorationNote(current.mapEvent));
@@ -11694,13 +11818,13 @@ var NewCardAlbumData = (function () {
             // 玩家的阶梯、色谱与已学技能（内置技能树）；读不到 MVU 玩家时清掉上次的技能清单。
             game.configure(skillLoadout());
             // 地图事件不指定敌人：清掉上次的遭遇，再设定场景、地图大小与该区的敌人比重；光影依事件的时间标签。
-            // 正文遭遇要先核对仍是同一楼同一版本，并清掉地图事件留下的敌人比重。
+            // 正文遭遇要先核对仍是同一楼同一版本，并清掉地图事件留下的敌人与街区风格比重。
             if (map) {
                 game.setSceneEnvironment(mapEnvironment(map));
                 result = game.setEncounter(null, {source: 'map', eventId: map.id});
                 if (result && result.ok && !game.configure(mapExploreConfig(map))) result = null;
             } else {
-                game.configure({enemyWeights: null});
+                game.configure({enemyWeights: null, streetWeights: null});
                 game.setSceneEnvironment(storyEnvironment());
                 result = game.useEncounter(current.record, {source: 'story', isCurrent: explorationCurrent});
             }
@@ -12593,10 +12717,10 @@ var NewCardAlbumData = (function () {
             setAlbum: setAlbum,
             loadAlbum: loadAlbum,
             refreshAlbum: refreshAlbum,
-            openSkillAtlas: function () { if (skillPresentation) skillPresentation.open(); },
-            closeSkillAtlas: function () { if (skillPresentation) skillPresentation.close(); },
             // 页签提示：setTabAlert('skills', true) 让技能页签闪烁，false 关闭。显示条件待定。
             setTabAlert: function (tab, on) { var button = root.querySelector('.tabRow [data-tab="' + tab + '"]'); if (!button) return false; button.toggleAttribute('data-alert', on !== false); return true; },
+            openSkillAtlas: function () { if (skillPresentation) skillPresentation.open(); },
+            closeSkillAtlas: function () { if (skillPresentation) skillPresentation.close(); },
             setSkillTree: setSkillTree,
             getSkillTree: function () { return skillTree ? JSON.parse(JSON.stringify(skillTree)) : null; },
             selectChar: selectChar,

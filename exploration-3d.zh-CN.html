@@ -26,8 +26,6 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;touch-action:man
 .enemy-line{display:flex;justify-content:space-evenly;align-items:flex-start;gap:16px;min-width:0}.enemy-card{position:relative;display:flex;flex-direction:column;align-items:center;flex:0 1 200px;max-width:200px;min-width:0;width:100%;padding:0 8px 5px;border:1px solid transparent;border-radius:7px;background:transparent;text-align:center}
 .enemy-card[aria-pressed=true]{border-color:#d9bd7c55;background:linear-gradient(0deg,#d9bd7c0d,transparent 70%);box-shadow:0 4px 0 -2px var(--gold)}.enemy-card.dead{opacity:.25;filter:grayscale(1)}
 .enemy-name{display:block;font:16px/24px var(--serif);color:#e5d7bf;letter-spacing:.05em}.enemy-meta{font-size:12px;line-height:18px;color:#a4b1a3}
-.intent{display:flex;align-items:center;justify-content:center;position:relative;width:100%;height:36px;flex:none;font-size:12px;line-height:1.35;border:1px solid #94765277;background:#463b30bb;border-radius:5px;padding:3px 5px;margin-bottom:6px;color:#edc397}
-.intent.support{color:#afd2ba;border-color:#718b7180;background:#2a4138bb}
 .stage .hp-label{justify-content:center;gap:5px;width:100%;font-size:12px;line-height:19px;color:#d5cfbe}.stage .hp-label b{font-size:12px}.stage .hp-track{display:block;width:100%;height:5px;margin-top:3px}.stage .hp-fill{display:block}
 .hero-status,.enemy-status{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;font-size:12px;line-height:17px;margin-top:7px;min-height:21px}.status-chip{border:1px solid #63826f77;background:#45655133;padding:0 5px;border-radius:3px;color:#bfd4ba}.status-chip.bad{color:var(--rose);border-color:#9e6b6088;background:#6a443d40}
 .combat-log{padding:5px 18px;background:#17282c;border-top:1px solid #63776938}.combat-log .journal{height:24px;max-height:24px}.combat-log .journal li{padding-top:3px;padding-bottom:3px}.combat-log .journal li:before{top:10px}
@@ -58,10 +56,10 @@ dialog{border:1px solid #677560;background:#20352f;color:var(--text);border-radi
 }
 @container game (max-width:680px){
   .topbar{margin-bottom:20px}.app[data-scene=battle]{padding-top:10px}.app[data-scene=battle] .topbar{padding-bottom:8px;margin-bottom:10px}.app[data-scene=battle] .brand-mark{width:26px;height:30px}.app[data-scene=battle] .brand-title{font-size:16px}.app[data-scene=battle] .run-heading{margin-bottom:10px}.app[data-scene=battle] .run-heading h1{font-size:20px}.app[data-scene=battle] .run-heading .eyebrow{font-size:12px}
-  .stage-top{padding:8px 12px}.stage-top h2{font-size:12px}.arena{grid-template-columns:minmax(80px,.85fr) minmax(0,1.8fr);gap:10px;min-height:0;padding:12px 10px 9px}.hero-row{padding:1px 0 3px;max-width:128px}.hero-row:before{height:32px;margin-bottom:4px}.enemy-line{gap:7px;justify-content:space-around}.enemy-card{max-width:130px;padding:0 2px 3px}.hero-art,.enemy-art{height:116px;margin-bottom:5px}.intent{height:32px;font-size:12px;line-height:1.3;padding:2px 3px;margin-bottom:4px}.hero-title,.enemy-name{font-size:13px;line-height:20px;letter-spacing:0}.hero-title small,.enemy-meta{font-size:12px;line-height:17px}.stage .hp-label,.stage .hp-label b{font-size:12px;line-height:17px}.stage .hp-label{gap:3px}.hero-status,.enemy-status{gap:3px;font-size:12px;line-height:16px;margin-top:5px;min-height:20px}.stage .status-chip{padding:0 3px}.combat-log{padding:4px 12px}.combat-log .journal{height:23px;max-height:23px}.combat-log .journal li{font-size:12px}
+  .stage-top{padding:8px 12px}.stage-top h2{font-size:12px}.arena{grid-template-columns:minmax(80px,.85fr) minmax(0,1.8fr);gap:10px;min-height:0;padding:12px 10px 9px}.hero-row{padding:1px 0 3px;max-width:128px}.hero-row:before{height:32px;margin-bottom:4px}.enemy-line{gap:7px;justify-content:space-around}.enemy-card{max-width:130px;padding:0 2px 3px}.hero-art,.enemy-art{height:116px;margin-bottom:5px}.hero-title,.enemy-name{font-size:13px;line-height:20px;letter-spacing:0}.hero-title small,.enemy-meta{font-size:12px;line-height:17px}.stage .hp-label,.stage .hp-label b{font-size:12px;line-height:17px}.stage .hp-label{gap:3px}.hero-status,.enemy-status{gap:3px;font-size:12px;line-height:16px;margin-top:5px;min-height:20px}.stage .status-chip{padding:0 3px}.combat-log{padding:4px 12px}.combat-log .journal{height:23px;max-height:23px}.combat-log .journal li{font-size:12px}
   .command-panel{grid-template-columns:minmax(0,1fr);grid-template-areas:"cost" "hand" "special" "pending" "controls" "support";gap:9px;padding:12px}.command-top{flex-direction:row;justify-content:space-between;align-items:center;gap:9px;margin:0}.cost-label{width:auto;min-width:92px;height:32px;flex-direction:row;gap:8px;border-width:1px;border-radius:20px;box-shadow:none;padding:3px 9px}.cost-label small{font-size:10px;letter-spacing:0}.cost-label b{font-size:17px}.cost-pips{width:51px;margin-right:auto;gap:3px}.hand-scroll-hint{display:block;font-size:12px;color:var(--muted)}.skill-button{flex-basis:116px;min-height:153px;padding:9px 8px 10px}.skill-glyph{width:29px;height:32px;margin:9px auto 5px}.skill-name{font-size:15px}.skill-price{width:23px;height:23px;font-size:12px}.skill-button small{font-size:12px;line-height:1.6;margin-top:5px}.pending-action{min-height:45px;font-size:12px;padding-top:7px}.pending-action small{line-height:1.5;margin-top:3px}.combat-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.combat-controls button{min-height:44px}.support-caption{font-size:12px;padding-top:7px}
 }
-@container game (max-width:360px){.arena{gap:7px;padding:10px 7px 8px}.hero-art,.enemy-art{height:106px}.enemy-line{gap:4px}.intent{font-size:12px}.hand-scroll-hint{font-size:12px}.cost-pips{width:39px}.command-panel{padding:10px}}
+@container game (max-width:360px){.arena{gap:7px;padding:10px 7px 8px}.hero-art,.enemy-art{height:106px}.enemy-line{gap:4px}.hand-scroll-hint{font-size:12px}.cost-pips{width:39px}.command-panel{padding:10px}}
 .tile.on-path{box-shadow:inset 0 0 0 2px #d7bb795e}.tile.destination{box-shadow:inset 0 0 0 3px var(--gold)}
 /* 依小游戏容器排版，嵌在宽浏览器中的窄栏也使用直式介面。 */
 .game-shell dialog{width:min(480px,calc(100cqi - 28px))}.game-shell .notice{max-width:calc(100cqi - 30px)}
@@ -85,7 +83,7 @@ dialog{border:1px solid #677560;background:#20352f;color:var(--text);border-radi
 @container game (max-width:360px){.explore-dock{gap:8px;grid-template-columns:minmax(0,1.8fr) minmax(98px,1fr)}.map-heading{gap:6px;padding:0 8px}.map-counters{gap:7px}.map-counters span{font-size:12px}.map-counters b{font-size:12px}.explore-panel-menu button{min-height:54px;font-size:12px}.explore-drawer .journal{max-height:210px}}
 /* 新学会的招式（强制打开配置时）：名字后的「新」字章。 */
 .skill-layout-new{display:inline-block;margin-left:6px;padding:0 5px;border-radius:3px;background:#9b3b2c;color:#fff4dc;font-size:11px;line-height:1.6;font-weight:700;letter-spacing:.05em;vertical-align:middle}
-.skill-layout-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}.skill-layout-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"show move" "facts facts" "desc desc";gap:2px 10px;align-items:center;padding:8px 0;border-bottom:1px solid #67756066}.skill-layout-row.is-hidden>:not(.skill-layout-move):not(.skill-layout-show){opacity:.45}.skill-layout-row.is-hidden .skill-layout-show b{opacity:.55;text-decoration:line-through}.skill-layout-show{grid-area:show;display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.skill-layout-show input{width:20px;height:20px;margin:0;accent-color:var(--gold,#c9a45c)}.skill-layout-cost{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 4px;border:1px solid currentColor;border-radius:4px;font-size:12px;opacity:.85}.game-shell .skill-layout-row .skill-facts{grid-area:facts;justify-content:flex-start;gap:4px;margin:0}.skill-layout-move{grid-area:move;display:flex;gap:4px}.skill-layout-move button{min-width:44px;min-height:44px;padding:0;font-size:14px}.skill-layout-desc{grid-area:desc;margin:4px 0 0;font-size:12px;line-height:1.6;opacity:.85}.hit-settings{margin-top:16px;padding-top:12px;border-top:1px solid #677560}.hit-settings h3{font-size:13px;font-weight:600;letter-spacing:.06em;margin:0 0 4px}.hit-option{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 0;font-size:13px;line-height:1.5;cursor:pointer}.hit-option input{flex:none;width:22px;height:22px;margin:0;accent-color:#c9a45c;cursor:pointer}.hit-option small{display:block;font-size:12px;line-height:1.5;opacity:.75}.motion-part{padding-left:22px}
+.skill-layout-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}.skill-layout-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"show move" "facts facts" "desc desc";gap:2px 10px;align-items:center;padding:8px 0;border-bottom:1px solid #67756066}.skill-layout-row.is-hidden>:not(.skill-layout-grip):not(.skill-layout-show){opacity:.45}.skill-layout-row.is-hidden .skill-layout-show b{opacity:.55;text-decoration:line-through}.skill-layout-show{grid-area:show;display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.skill-layout-show input{width:20px;height:20px;margin:0;accent-color:var(--gold,#c9a45c)}.skill-layout-cost{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 4px;border:1px solid currentColor;border-radius:4px;font-size:12px;opacity:.85}.game-shell .skill-layout-row .skill-facts{grid-area:facts;justify-content:flex-start;gap:4px;margin:0}.skill-layout-grip{grid-area:move;display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.skill-layout-grip svg{width:14px;height:20px;fill:currentColor;opacity:.8}.skill-layout-grip:disabled{opacity:.3;cursor:default}.skill-layout-row.is-dragging{position:relative;z-index:2;box-shadow:0 6px 18px #0006}.skill-layout-row.is-dragging .skill-layout-grip{cursor:grabbing}.skill-layout-desc{grid-area:desc;margin:4px 0 0;font-size:12px;line-height:1.6;opacity:.85}.hit-settings{margin-top:16px;padding-top:12px;border-top:1px solid #677560}.hit-settings h3{font-size:13px;font-weight:600;letter-spacing:.06em;margin:0 0 4px}.hit-option{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 0;font-size:13px;line-height:1.5;cursor:pointer}.hit-option input{flex:none;width:22px;height:22px;margin:0;accent-color:#c9a45c;cursor:pointer}.hit-option small{display:block;font-size:12px;line-height:1.5;opacity:.75}.motion-part{padding-left:22px}
 /* 探索遇敌→战斗的碎裂转场（只有画面；规则早已切到战斗）。副本是目前画面的复制，不可点、不可聚焦。 */
 .shatter-fx{position:fixed;inset:0;z-index:9500;overflow:hidden;pointer-events:auto;touch-action:none;contain:layout paint}
 .shatter-fx,.shatter-fx *{animation:none!important;transition:none!important}
@@ -453,8 +451,6 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell .hero-title small, .game-shell .enemy-meta { color: var(--text); }
 .game-shell .enemy-card { border-radius: var(--radius-xs); }
 .game-shell .enemy-card[aria-pressed="true"] { border-color: var(--gold); background: linear-gradient(0deg, var(--line-soft), transparent 75%); }
-.game-shell .intent { color: var(--rose); background: var(--paper); border-color: var(--line); border-radius: var(--radius-xs); }
-.game-shell .intent.support { color: var(--teal); background: var(--paper); border-color: var(--line); }
 .game-shell .stage .hp-label { color: var(--text); }
 .game-shell .status-chip { color: var(--teal); border-color: var(--line); background: var(--paper); border-radius: var(--radius-hair); }
 .game-shell .status-chip.bad { color: var(--rose); border-color: var(--line); background: var(--paper); }
@@ -816,16 +812,6 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell[data-theme="light"] :is(.hero-stage, .enemy-art)::before { background: radial-gradient(#5a3e1c66, transparent 70%); }
 .game-shell .stage :is(.hero-title b, .enemy-name) { text-shadow: 0 2px 4px var(--shade-80); }
 .game-shell[data-theme="light"] .stage :is(.hero-title b, .enemy-name) { text-shadow: 0 1px 2px #fff8e0; }
-/* Enemy intent reads as an arrow tag. */
-.game-shell .intent, .game-shell .intent.support {
-  width: fit-content; max-width: 100%; justify-content: flex-start; gap: 6px; margin-inline: auto; padding: 2px 16px 2px 4px;
-  border: 0; border-radius: 0; color: var(--cream-88); background: linear-gradient(90deg, var(--shade-80), var(--shade-53));
-  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);
-}
-.game-shell[data-theme="light"] :is(.intent, .intent.support) { color: var(--cream-88); background: linear-gradient(90deg, #3d2c1bee, #3d2c1bb0); }
-.game-shell .intent::before { content: "意图"; flex: none; padding: 0 6px; border-radius: var(--radius-xs); background: #8f2f28; color: var(--cream-88); font: 600 11px/1.6 var(--serif); }
-.game-shell .intent.support::before { background: #3f6a52; }
-.game-shell .enemy-card.dead .intent::before { display: none; }
 /* Hit points: a rounded bar with the number inside. */
 .game-shell .stage .hp-label { position: relative; z-index: 1; height: 14px; margin: 5px 0 -14px; line-height: 14px; font-size: 12px; color: var(--white); text-shadow: 0 1px 2px var(--black); }
 .game-shell .stage .hp-label :is(b, span) { font-size: 12px; color: inherit; }
@@ -905,8 +891,6 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
   .game-shell .stage-top h2, .game-shell .stage-top .turn-badge { font-size: 12px; }
   .game-shell .stage-top .turn-badge { gap: 9px; }
   .game-shell .stage-top .turn-badge::before { margin-left: 9px; }
-  .game-shell .intent::before { display: none; }
-  .game-shell .intent, .game-shell .intent.support { padding-left: 7px; }
   .game-shell .battle-steps ol { font-size: 12px; }
   .game-shell .battle-steps li { padding-right: 18px; gap: 4px; }
   .game-shell .battle-steps li::after { right: 5px; width: 8px; }
@@ -1186,7 +1170,6 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell #battle-view.bl {
   --bl-gap: 1cqw; --bl-bar-h: max(44px, 6.4cqw); --bl-dash-w: 38%; --bl-card-h: 24cqw;
   --bl-hp: var(--red-51); --bl-hp-low: #e7a23a; --bl-hp-bg: #1a0f0c;
-  --bl-intent-attack: #e05a48; --bl-intent-defense: #6fa0d8; --bl-intent-heal: #7fbf6a;
 }
 .game-shell #battle-view.bl[data-bl-mode="tall"] { --bl-gap: 6px; --bl-bar-h: 46px; --bl-card-h: max(164px, 28.5cqw); }
 
@@ -1324,25 +1307,7 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell #battle-view.bl .bl-kill svg { width: 100%; height: 100%; fill: currentColor; }
 .game-shell #battle-view.bl .enemy-card.bl-killable .bl-kill { display: block; }
 .game-shell #battle-view.bl .enemy-card.bl-killable .bl-hp { background: var(--white); filter: drop-shadow(0 0 .6cqw #ff6a5a) drop-shadow(0 0 .2cqw var(--white)); }
-/* 意图小图示。 */
-.game-shell #battle-view.bl .bl-intent {
-  display: inline-flex; align-items: center; gap: .3cqw; height: 2.3cqw; padding: 0 .7cqw 0 .5cqw; border-radius: 1.2cqw;
-  background: #0d0a08d9; box-shadow: inset 0 0 0 max(1px, .12cqw) #ffffff26; color: var(--cream-88);
-}
-.game-shell #battle-view.bl[data-bl-mode="tall"] .bl-intent { height: 4.6cqw; padding: 0 1.4cqw 0 1cqw; border-radius: 2.3cqw; gap: .6cqw; }
-.game-shell #battle-view.bl .bl-intent[hidden] { display: none; }
-.game-shell #battle-view.bl .bl-intent i { display: block; width: 1.6cqw; height: 1.6cqw; }
-.game-shell #battle-view.bl[data-bl-mode="tall"] .bl-intent i { width: 3cqw; height: 3cqw; }
-.game-shell #battle-view.bl .bl-intent svg { width: 100%; height: 100%; fill: currentColor; }
-.game-shell #battle-view.bl .bl-intent b { font: 700 max(12px, max(11px, 1.25cqw))/1 Georgia, serif; }
-.game-shell #battle-view.bl[data-bl-mode="tall"] .bl-hp b, .game-shell #battle-view.bl[data-bl-mode="tall"] .bl-intent b { font-size: max(12px, max(10px, 2.7cqw)); }
-.game-shell #battle-view.bl .bl-intent b:empty { display: none; }
-.game-shell #battle-view.bl .bl-intent[data-type="attack"] i { color: var(--bl-intent-attack); }
-.game-shell #battle-view.bl .bl-intent[data-type="defense"] i { color: var(--bl-intent-defense); }
-.game-shell #battle-view.bl .bl-intent[data-type="heal"] i { color: var(--bl-intent-heal); }
-.game-shell #battle-view.bl .bl-intent[data-type="dot"] i { color: #b98ad8; }
-.game-shell #battle-view.bl .bl-intent[data-type="idle"] i { color: #a8998a; }
-.game-shell #battle-view.bl .bl-intent[data-type="summon"] i { color: #9fc4b0; }
+.game-shell #battle-view.bl[data-bl-mode="tall"] .bl-hp b { font-size: max(12px, max(10px, 2.7cqw)); }
 /* 点击敌人后展开的详细资讯；右侧敌人往左展开。 */
 .game-shell #battle-view.bl .bl-detail {
   position: absolute; top: 0; left: calc(100% + .6cqw); z-index: 400; display: none; width: max(190px, 17cqw); padding: 8px 10px 9px;
@@ -1352,16 +1317,13 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell #battle-view.bl[data-bl-mode="tall"] .bl-detail { width: 44cqw; font-size: 12px; }
 .game-shell #battle-view.bl .enemy-card[data-bl-side="left"] .bl-detail { left: auto; right: calc(100% + .6cqw); }
 .game-shell #battle-view.bl .enemy-card.bl-open .bl-detail { display: flex; }
-.game-shell #battle-view.bl .bl-detail .intent { order: 5; margin: 4px 0 0; max-width: 100%; white-space: normal; }
 .game-shell #battle-view.bl .bl-detail .enemy-name { order: 1; font-size: 15px; text-align: left; }
 .game-shell #battle-view.bl .bl-detail .enemy-meta { order: 2; text-align: left; }
 .game-shell #battle-view.bl .bl-detail .hp-label { order: 3; margin: 5px 0 -14px; text-align: center; }
 .game-shell #battle-view.bl .bl-detail .hp-track { order: 4; width: 100%; }
 .game-shell #battle-view.bl .bl-detail .enemy-status { order: 6; justify-content: flex-start; }
-/* 血量已显示在敌人脚下的标签；资讯框改写意图的实际效果（battle-layout.js describeIntent）。 */
-.game-shell #battle-view.bl .bl-detail :is(.hp-label, .hp-track, .intent) { display: none; }
-.game-shell #battle-view.bl .bl-detail .bl-intent-desc { order: 5; margin: 4px 0 0; white-space: normal; font-size: 12px; line-height: 1.55; color: var(--cream-88, #e8dcc4); }
-.game-shell #battle-view.bl .bl-detail .bl-intent-desc[hidden] { display: none; }
+/* 血量已显示在敌人脚下的标签。 */
+.game-shell #battle-view.bl .bl-detail :is(.hp-label, .hp-track) { display: none; }
 .game-shell #battle-view.bl .bl-detail .enemy-status:empty { display: none; }
 /* 资讯面板：状态一行一个，图示＋说明（数字已写在说明里） */
 .game-shell #battle-view.bl .bl-detail .enemy-status { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 4px; margin-top: 6px; }
@@ -1381,14 +1343,6 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell #battle-view.bl #battle-health .hp-label :is(b, span) { font-size: 12px; color: inherit; }
 .game-shell #battle-view.bl #battle-health .hp-track { position: relative; height: 20px; margin: 0; padding: 2px; border-radius: var(--radius-xs); background: var(--black); box-shadow: inset 0 0 0 1px #d8c49a55; overflow: hidden; }
 .game-shell #battle-view.bl #battle-health .hp-fill { border-radius: var(--radius-xs); }
-.game-shell #battle-view.bl .bl-incoming {
-  position: absolute; top: 2px; bottom: 2px; z-index: 1;
-  background: repeating-linear-gradient(-45deg, #ff5a48f2 0 4px, #6a1610d9 4px 8px); box-shadow: inset 0 0 0 1px #ff8a7a;
-  animation: bl-blink 1.6s ease-in-out infinite;
-}
-.game-shell #battle-view.bl .bl-incoming[hidden], .game-shell #battle-view.bl .bl-incoming-label[hidden] { display: none; }
-.game-shell #battle-view.bl .bl-incoming-label { flex: none; color: #ff9a8a; font-size: 12px; white-space: nowrap; }
-.game-shell #battle-view.bl.bl-lethal .bl-incoming-label { color: var(--white); text-shadow: 0 0 6px #ff3b2b; }
 /* 状态标签（护盾、衰弱、持续伤害）最多占血条列 45%，过长时以省略号截断，不撑出画面。 */
 .game-shell #battle-view.bl #hero-status { flex: 0 1 auto; min-width: 0; max-width: 45%; display: flex; gap: 6px; margin: 0; overflow: hidden; }
 .game-shell #battle-view.bl #hero-status .status-chip { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1397,13 +1351,11 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell #battle-view.bl[data-bl-mode="wide"] .bl-player-bar .hero-info { gap: 1cqw; }
 .game-shell #battle-view.bl[data-bl-mode="wide"] #battle-health .hp-track { height: max(18px, 1.7cqw); }
 .game-shell #battle-view.bl[data-bl-mode="wide"] #battle-health .hp-label, .game-shell #battle-view.bl[data-bl-mode="wide"] #battle-health .hp-label :is(b, span) { font-size: max(12px, max(11px, 1cqw)); }
-.game-shell #battle-view.bl[data-bl-mode="wide"] .bl-incoming-label { font-size: max(12px, max(11px, 1cqw)); }
 .game-shell #battle-view.bl[data-bl-mode="wide"] .bl-player-bar .status-chip { font-size: max(12px, max(10px, 0.9cqw)); }
 /* 手机：血条在舞台下方独立一列。 */
 .game-shell #battle-view.bl[data-bl-mode="tall"] .bl-player-bar { margin-top: 0; padding: 0 10px; background: var(--brown-04); border-bottom: 1px solid #d8c49a33; }
 .game-shell #battle-view.bl[data-bl-mode="tall"] .bl-player-bar .hero-info { gap: 8px; }
 .game-shell #battle-view.bl[data-bl-mode="tall"] #battle-health .hp-track { height: 18px; }
-.game-shell #battle-view.bl[data-bl-mode="tall"] .bl-incoming-label { font-size: 12px; }
 
 /* ---------- 技能区：PC 一次 5 张、左右滑；手机两栏一次 4 张、上下滑；超出时边缘露出下一张 ---------- */
 .game-shell #battle-view.bl .skill-hand { display: block; min-width: 0; margin: 0; padding: 26px 0 12px 12px; overflow: visible; }
@@ -1573,7 +1525,7 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell[data-theme="light"] #battle-view.bl .spectrum-dashboard .spectrum-resource-details { background: color-mix(in srgb, var(--cream-95) 94%, var(--spectrum-accent)); }
 
 @media (prefers-reduced-motion: reduce) {
-  .game-shell #battle-view.bl :is(.bl-incoming, .bl-hp.is-preview .bl-hp-lost) { animation: none; }
+  .game-shell #battle-view.bl .bl-hp.is-preview .bl-hp-lost { animation: none; }
 }
 </style>
 <!-- END_EXPLORATION_PRESENTATION_BATTLE_LAYOUT_STYLE -->
@@ -2499,7 +2451,7 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
     <div class="run-heading"><div><div class="eyebrow" id="run-place"></div><h1 id="explore-title" hidden></h1></div></div>
     <div class="explore-layout">
       <div class="map-card">
-        <div class="map-heading"><span id="map-progress"></span><div class="map-counters"><span>击败 <b id="encounters-left" title="通关所需击败的敌人总数"></b></span><span>事件 <b id="event-budget"></b></span></div><button type="button" class="stop-walking" id="stop-walking" hidden>停下</button></div>
+        <div class="map-heading"><span id="map-progress"></span><div class="map-counters"><span><b id="encounters-left" title="已完成的战斗 / 通关所需的战斗次数"></b></span><span>事件 <b id="event-budget"></b></span></div><button type="button" class="stop-walking" id="stop-walking" hidden>停下</button></div>
         <div class="map-surround scene45-surround">
           <div class="map-coordinate-row" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span></div>
           <div class="map-grid-wrap"><div class="map-coordinate-column" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div><div class="board" id="board" role="group" aria-label="探索地图，点选已探索地面移动"></div></div>
@@ -2555,7 +2507,7 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
         </section>
         <div class="combat-log"><ol class="journal" id="battle-log" aria-label="战斗纪录"></ol></div>
       </section>
-      <div class="bl-player-bar" role="group" aria-label="玩家体力"><div class="hero-info"><div class="hero-title"><b>你的角色</b><small id="hero-profile"></small></div><div id="battle-health"></div><span class="bl-incoming-label" role="status" hidden></span><div class="hero-status" id="hero-status" role="status" aria-label="玩家状态"></div></div></div>
+      <div class="bl-player-bar" role="group" aria-label="玩家体力"><div class="hero-info"><div class="hero-title"><b>你的角色</b><small id="hero-profile"></small></div><div id="battle-health"></div><div class="hero-status" id="hero-status" role="status" aria-label="玩家状态"></div></div></div>
       <section id="cyan-formation" class="cyan-formation" aria-label="青色布局" hidden><h3>青之布局</h3><p id="cyan-flow"></p><div id="cyan-layouts"></div><p id="cyan-next" role="status"></p></section>
       <section class="command-panel" aria-labelledby="command-title">
         <h2 class="sr-only" id="command-title">选择行动</h2>
@@ -2691,7 +2643,8 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
       return report.ok&&map.floorCount===report.reachableCount&&Array.isArray(map.markers)&&map.markers.length<=7&&new Set(map.markers).size===map.markers.length&&map.markers.every(id=>report.reachable.includes(id));
     }catch{return false;}
   }
-  function generate(input,assets,seed){
+  // options.districtWeights：街区风格的比重（market／genteel／industrial／oldtown → 正数）；没有或全部无效时平均抽。
+  function generate(input,assets,seed,options){
     const spec=validate(input),random=rng(seed),pick=a=>a[Math.floor(random()*a.length)],int=(a,b)=>a+Math.floor(random()*(b-a+1));
     // 迷你只在自己的分支取乱数；其他规模的乱数顺序与加入迷你前相同，同一个种子仍产生同一张地图。
     // level 用于各规模的数量表（迷你在最前）；scale 保留原本 small=0、medium=1、large=2 的判断，迷你比照 small。
@@ -2708,7 +2661,8 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
     // 镜头朝北看，只有东西向街道北侧的房子露出店面；所以以东西向横街为主，
     // 南北向只用短街连接，横街之间留出够深的街廓给房子与它的高度。
     function londonStreets(){
-      map.district=pick(districts);
+      const dw=options&&options.districtWeights,weighted=dw?districts.filter(d=>Number.isFinite(dw[d])&&dw[d]>0).map(d=>[d,dw[d]]):[];
+      map.district=weighted.length?wpick(weighted):pick(districts);
       // 迷你：南端入口往北，中段折向另一侧再往北到底。路面一格宽，加人行道共三格。
       if(tiny){
         const x1=int(3,cols-4),x2=x1<cols/2?int(Math.ceil(cols/2),cols-4):int(3,Math.floor(cols/2)-1),y=int(6,rows-6);
@@ -2952,12 +2906,13 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
   // 遭遇格式的 scene 代码 → 地图类型（SceneMap 的 locationType）。residential 对应 residence，其余同名；street 是街区（london）。
   var SCENE_LOCATION={street:'london',woodland:'woodland',factory:'factory',residential:'residence'};
   var DIFFICULTIES={
-    patrol:{name:'巡查',description:'较少遭遇，适合熟悉探索',groupShift:[-1,-1],events:6,quota:2,groupSizes:[70,25,5,0],hp:.9,attack:.85},
-    standard:{name:'标准',description:'一般行动，可能遭遇复数敌人',groupShift:[0,0],events:7,quota:3,groupSizes:[40,30,18,12],hp:1,attack:1},
-    deep:{name:'深入',description:'更多遭遇，敌人更强',groupShift:[1,2],events:9,quota:3,groupSizes:[15,25,30,30],hp:1.15,attack:1.1}
+    patrol:{name:'巡查',description:'较少遭遇，适合熟悉探索',groupShift:[-1,-1],events:6,quota:2,groupSizes:[0,85,15,0],hp:.9,attack:.85},
+    standard:{name:'标准',description:'一般行动，可能遭遇复数敌人',groupShift:[0,0],events:7,quota:3,groupSizes:[0,60,25,15],hp:1,attack:1},
+    deep:{name:'深入',description:'更多遭遇，敌人更强',groupShift:[1,2],events:9,quota:3,groupSizes:[0,35,35,30],hp:1.15,attack:1.1}
   };
   // 遭遇组数（地图上的敌人格数）：地图大小决定基准范围，行动难度再整体位移（最少 1 组）；没有场景的 7×9 格子用 small。
   // 每格只数依难度的 groupSizes 加权（依序为 1–4 只）；上限 4 只：手机战斗画面超过 4 只会挤到看不清。
+  // 随机补敌不出现单独一只（1 只的权重为 0）；剧情指定的数量照指定。
   var GROUPS_BY_SIZE={tiny:[2,3],small:[3,4],medium:[4,6],large:[6,8]},MAX_GROUP_ENEMIES=4;
   function groupRange(config){
     var base=GROUPS_BY_SIZE[config.scene&&config.scene.size||'small'],shift=DIFFICULTIES[config.difficulty].groupShift;
@@ -3024,7 +2979,7 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     blue_quick:{name:'疾击',cost:1,target:'enemy',tags:['attack'],grantBoost:true,blueBoost:{scale:.4},effects:[{type:'damage',scale:.45}],icon:'strike',kind:'指定・机变'},
     blue_flurry:{name:'乱舞',cost:2,target:'randomEnemies',tags:['attack'],grantBoost:true,hits:4,blueBoost:{hits:2},effects:[{type:'damage',target:'randomEnemy',scale:.27}],icon:'pulse',kind:'随机・多段'},
     blue_lunge:{name:'突刺',cost:2,target:'enemy',tags:['attack'],blueBoost:{discount:1},effects:[{type:'damage',scale:.9}],icon:'pierce',kind:'指定攻击'},
-    blue_evade:{name:'虚步',cost:1,target:'self',tags:['defense'],onceRound:true,blueBoost:{amount:1},effects:[{type:'evade',target:'actor',amount:1}],icon:'ward',kind:'一次回避'},
+    blue_evade:{name:'虚步',cost:1,target:'self',tags:['defense'],onceRound:true,blueBoost:{variants:['counter','cost']},effects:[{type:'evade',target:'actor',amount:1}],icon:'ward',kind:'一次回避'},
     yellow_field:{name:'蚀雾领域',cost:3,target:'self',tags:['spell'],effects:[{type:'yellowField',target:'actor'}],icon:'pulse',kind:'持续场地'},
     yellow_deepen:{name:'加深侵蚀',cost:2,target:'enemy',tags:['spell'],effects:[{type:'dot',amount:12,turns:3}],icon:'pierce',kind:'单体叠层'},
     yellow_mark:{name:'汲取标记',cost:1,target:'enemy',tags:['spell'],effects:[{type:'yellowMark'}],icon:'aid',kind:'指定猎物'},
@@ -3046,6 +3001,9 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     purple_borrow_blade:{name:'借刃・追斩',cost:2,target:'enemy',tags:['attack'],effects:[{type:'damage',scale:.9}],icon:'strike',kind:'借用刃灵'}
   });
   var SPECTRUM_TRIAL={version:1,momentumMax:6,holdThreshold:3,holdScale:.2,spendScale:.3,breakScale:.5,harvestDamage:2};
+  // 虚步被机变强化时随机带上一种效果（抽中时决定），成功回避时发动一次：
+  // counter＝反击出手的敌人（攻击力 counterScale），cost＝下个玩家回合多 1 Cost（可超过上限）。
+  var BLUE_EVADE={counterScale:.4,costBonus:1,names:{counter:'反击',cost:'下回合 +1 Cost'}};
   var YELLOW_TRIAL={version:1,fieldPulses:3,fieldDamage:5,dotTurns:3,deepenBonus:8,siphonRate:.5,weakenTurns:1};
   var GREEN_TRIAL={version:1,shieldCapScale:1,reserveCapScale:1,recoveryScale:.08};
   var PURPLE_TRIAL={version:1,maxMembers:2,possessionTurns:2,bindReduction:.35,bladeScale:.6,ambushScale:1.2,borrowBonus:.8};
@@ -3139,13 +3097,6 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     }
     sp.ambush=null;cleanPurpleTargets(s);checkBattle(s);
   }
-  function purpleDefense(s,enemy){
-    if(!purpleState(s))return{bound:false,lethal:false};
-    var forecast=s;
-    if(s.battle.turn==='player'||purpleState(s).pending){forecast=clone(s);purplePrelude(forecast);}
-    var target=forecast.encounters.find(function(e){return e.id===s.battle.encounterId;}).enemies.find(function(e){return e.id===enemy.id;});
-    return{bound:!!(purpleState(forecast)&&purpleState(forecast).bound===enemy.id),lethal:target.hp===0};
-  }
   function isSpectrumTrial(config){return !!SPECTRA[config.spectrum].prototype;}
   function yellowState(s){return s.config.spectrum==='yellow'&&s.battle?s.battle.spectrum.yellow:null;}
   function greenState(s){return s.config.spectrum==='green'&&s.battle?s.battle.spectrum.green:null;}
@@ -3179,16 +3130,18 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
   // hp／attack 是试玩值。common：在可出现的范围内时，随机补敌的抽取权重加倍。summon：会唤起亡者（见 SUMMON）。
   // names：随机敌人（非剧情指定）的预设名称，依敌人编号固定挑一个；没有 names 时用 name。
   // 挑图看名称里的关键字（exploration-runtime/actors.json 的 keywords），每个预设名称都要对得到一张图。
+  // pace：每回合行动次数，依「敌人阶梯 − 玩家阶梯」分三格 [低于, 同阶, 高于]；1.5 表示每回合有一半机率行动 2 次。
+  // 每次行动都是完整的招式（不打折）。数值都是试作值。
   var SPECIES={
-    beast:{name:'魔化野兽',kind:'beast',ranks:[1,2,3,4],hp:1,attack:1.05,required:'bite',common:true,names:['魔狼','巨蝠','巨鼠','蛇','魔蜘','鸟妖']},
-    ghost:{name:'幽灵',kind:'spirit',ranks:[1,2,3],hp:.85,attack:.9,required:'touch',common:true},
-    undead:{name:'不死族',kind:'undead',ranks:[1,2],hp:1.15,attack:.9,required:'rend',common:true,names:['僵尸','骷髅兵','骷髅弓手']},
-    lich:{name:'巫妖',kind:'caster',ranks:[3,4],hp:.9,attack:1.1,required:'bolt',summon:true},
-    drake:{name:'地龙',kind:'drake',ranks:[2,3],hp:1.2,attack:1,required:'bite'},
-    wyvern:{name:'飞龙',kind:'dragon',ranks:[3,4],hp:1.1,attack:1.05,required:'breath'},
-    dragon:{name:'巨龙',kind:'dragon',ranks:[5,6],hp:1.25,attack:1.1,required:'breath'},
-    giant:{name:'巨人',kind:'giant',ranks:[2,3,4,5],hp:1.3,attack:1,required:'smash'},
-    demon:{name:'恶魔',kind:'demon',ranks:[3,4,5],hp:1.1,attack:1.1,required:'rend'}
+    beast:{name:'魔化野兽',kind:'beast',ranks:[1,2,3,4],pace:[1,2,2],hp:1,attack:1.05,required:'bite',common:true,names:['魔狼','巨蝠','巨鼠','蛇','魔蜘','鸟妖']},
+    ghost:{name:'幽灵',kind:'spirit',ranks:[1,2,3],pace:[1,1.5,2],hp:.85,attack:.9,required:'touch',common:true},
+    undead:{name:'不死族',kind:'undead',ranks:[1,2],pace:[1,1,1.5],hp:1.15,attack:.9,required:'rend',common:true,names:['僵尸','骷髅兵','骷髅弓手']},
+    lich:{name:'巫妖',kind:'caster',ranks:[3,4],pace:[1,1,1.5],hp:.9,attack:1.1,required:'bolt',summon:true},
+    drake:{name:'地龙',kind:'drake',ranks:[2,3],pace:[1,1.5,2],hp:1.2,attack:1,required:'bite'},
+    wyvern:{name:'飞龙',kind:'dragon',ranks:[3,4],pace:[1,2,2],hp:1.1,attack:1.05,required:'breath'},
+    dragon:{name:'巨龙',kind:'dragon',ranks:[5,6],pace:[1,1.5,2],hp:1.25,attack:1.1,required:'breath'},
+    giant:{name:'巨人',kind:'giant',ranks:[2,3,4,5],pace:[1,1,1.5],hp:1.3,attack:1,required:'smash'},
+    demon:{name:'恶魔',kind:'demon',ranks:[3,4,5],pace:[1,1.5,2],hp:1.1,attack:1.1,required:'rend'}
   };
   var COMMON_WEIGHT=2;
   // 巫妖的唤起亡者：召出比自己低两阶的不死族（不低于不死族最低阶）。场上存活敌人共用 MAX_GROUP_ENEMIES 上限，
@@ -3232,7 +3185,10 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
   // 撤退不记录、不送回正文：只有成功与失败有提示词。OUTCOMES 是引擎状态与旧存档可能出现的全部结果代码（含 retreat）。
   var OUTCOMES=['victory','defeat','retreat'];
   var RESULT_WORDS={victory:'成功',defeat:'失败'};
-  var PROMPT_WORDS={result:'遭遇结果',history:'历练',time:'时间',place:'地点',outcome:'结果',
+  var PROMPT_WORDS={result:'遭遇结果',history:'历练',time:'时间',place:'地点',scene:'场景',outcome:'结果',
+    // 本局地图类型（SceneMap 的 locationType）；室内地图写明「室内」，免得剧情写成户外。街道另附街区风格（SceneMap 的 district）。
+    scenes:{london:'街道',woodland:'林地',factory:'工厂（室内）',residence:'住宅（室内）'},
+    districts:{market:'商业街',genteel:'高级住宅区',industrial:'工业区',oldtown:'老城区'},of:'的',
     during:'在',within:'内',met:'遭遇了',times:'次',events:'事件',among:'其中',all:'全部',last:'最后一次',at:'在',
     span:{unspecified:'一段时间',days:'数日',weeks:'数周',months:'数个月'}};
   // 地图事件的时间与地点由宿主提供（例如 1889年10月15日 21:30、伦敦城东）；各最多 40 字，不合格的值当作没有。
@@ -3240,24 +3196,34 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     var text=function(v){return typeof v==='string'&&v.length<=40&&!/[\u0000-\u001f\u007f]/.test(v)?v.trim():'';};
     return{time:text(value&&value.time),place:text(value&&value.place)};
   }
+  // 场景的写法：map 是本局地图（{locationType, district}），例如「工厂（室内）」「街道（工业区）」；不认得时回传空字串。
+  function sceneText(map){
+    var W=PROMPT_WORDS,type=map&&map.locationType;
+    if(!has(W.scenes,type))return'';
+    return W.scenes[type]+(type==='london'&&has(W.districts,map.district)?'（'+W.districts[map.district]+'）':'');
+  }
   // 正文遭遇（context 为 null）：【遭遇结果】＋结果。前文已经写了这场战斗，只需要结果。
-  // 地图事件：【遭遇结果】＋时间、地点、结果各一行；没有的项目不写。
-  function resultText(outcome,context){
+  // 地图事件：【遭遇结果】＋时间、地点、场景、结果各一行；没有的项目不写。map 是本局地图（见 sceneText）。
+  function resultText(outcome,context,map){
     if(!has(RESULT_WORDS,outcome))throw new Error('Invalid result');
     var W=PROMPT_WORDS,lines=['【'+W.result+'】'];
     if(!context)return lines.concat(RESULT_WORDS[outcome]).join('\n');
     context=resultContext(context);
     if(context.time)lines.push(W.time+'：'+context.time);
     if(context.place)lines.push(W.place+'：'+context.place);
+    var scene=sceneText(map);
+    if(scene)lines.push(W.scene+'：'+scene);
     lines.push(W.outcome+'：'+RESULT_WORDS[outcome]);
     return lines.join('\n');
   }
   // 有保留的历练时，取代上面的结果，整则只送这一段（次数包含最后一次）：
   //   【历练】
-  //   在{时间}内遭遇了{N}次事件，其中{a}次成功、{b}次失败；最后一次在{地点}，{结果}
-  // 只有一种结果时写「全部成功」／「全部失败」；没有地点时写「最后一次{结果}」。旧存档的撤退纪录不计入、不列出。
-  // history 是之前保留的局（不含本局）；没有保留的局时回传空字串，改用 resultText。
-  function historyText(history,outcome,place){
+  //   在{时间}内遭遇了{N}次事件，其中{a}次成功、{b}次失败；最后一次在{地点}的{场景}，{结果}
+  // 只有一种结果时写「全部成功」／「全部失败」，最后一次不再重复结果：「；最后一次在{地点}的{场景}」，
+  // 地点与场景都没有时整段不写（2026-12-03）。有成有败时：没有地点时写「最后一次在{场景}，{结果}」；
+  // 没有场景时写「最后一次在{地点}，{结果}」；两者都没有时写「最后一次{结果}」。旧存档的撤退纪录不计入、不列出。
+  // history 是之前保留的局（不含本局）；map 是本局（最后一次）的地图；没有保留的局时回传空字串，改用 resultText。
+  function historyText(history,outcome,place,map){
     if(!history||!history.count)return'';
     if(!has(PROMPT_WORDS.span,history.timeSpan))throw new Error('Invalid history span');
     if(!has(RESULT_WORDS,outcome))throw new Error('Invalid result');
@@ -3267,7 +3233,10 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     var keys=['victory','defeat'].filter(function(key){return counts[key]>0;}),total=counts.victory+counts.defeat;
     var tail=keys.length===1?W.all+RESULT_WORDS[keys[0]]:W.among+keys.map(function(key){return counts[key]+W.times+RESULT_WORDS[key];}).join('、');
     place=resultContext({place:place}).place;
-    return'【'+W.history+'】\n'+W.during+W.span[history.timeSpan]+W.within+W.met+total+W.times+W.events+'，'+tail+'；'+W.last+(place?W.at+place+'，':'')+RESULT_WORDS[outcome];
+    var scene=sceneText(map),where=place&&scene?place+W.of+scene:place||scene;
+    var head='【'+W.history+'】\n'+W.during+W.span[history.timeSpan]+W.within+W.met+total+W.times+W.events+'，'+tail;
+    if(keys.length===1)return head+(where?'；'+W.last+W.at+where:'');
+    return head+'；'+W.last+(where?W.at+where+'，':'')+RESULT_WORDS[outcome];
   }
   function has(obj,key){return Object.prototype.hasOwnProperty.call(obj,key);}
   function clone(value){return JSON.parse(JSON.stringify(value));}
@@ -3321,6 +3290,11 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     if(has(input,'enemyWeights')&&input.enemyWeights&&typeof input.enemyWeights==='object'){
       var weights={};Object.keys(input.enemyWeights).forEach(function(id){var w=input.enemyWeights[id];if(has(SPECIES,id)&&Number.isFinite(w)&&w>0)weights[id]=w;});
       if(Object.keys(weights).length)config.enemyWeights=weights;
+    }
+    // 地图事件依分区带入街区风格比重（market／genteel／industrial／oldtown → 比重）；只留正数，全部无效时不设定，街区地图平均抽。
+    if(has(input,'streetWeights')&&input.streetWeights&&typeof input.streetWeights==='object'){
+      var streets={};['market','genteel','industrial','oldtown'].forEach(function(id){var w=input.streetWeights[id];if(Number.isFinite(w)&&w>0)streets[id]=w;});
+      if(Object.keys(streets).length)config.streetWeights=streets;
     }
     if(has(input,'enemyHPMultiplier'))config.enemyHPMultiplier=Number.isFinite(input.enemyHPMultiplier)?Math.round(Math.max(1,Math.min(10,input.enemyHPMultiplier))*4)/4:1;
     // battleOnly：单次遭遇战（不经地图）。由前端依来源与 mode 决定，需要有指定敌人才成立。
@@ -3467,7 +3441,7 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     if(config.battleOnly)return createBattle(config);
     var s=baseState(config,EVENTS_ENABLED?difficulty.quota:0);
     if(config.scene){
-      s.sceneMap=root.SceneMap.generate(config.scene,root.ExplorationSceneFootprints,config.seed);
+      s.sceneMap=root.SceneMap.generate(config.scene,root.ExplorationSceneFootprints,config.seed,{districtWeights:config.streetWeights});
       start=s.player.at=s.sceneMap.spawn;
       s.cells=s.sceneMap.cells.map(function(c){return{id:c.id,kind:c.active&&!c.blocked?'floor':'wall',seen:false};});
     }else{
@@ -3524,8 +3498,16 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     var options=enemy.skills.filter(function(id){var skill=ENEMY_SKILLS[id];if(skill.kind==='defense'&&enemy.lastSkill===id)return false;if(skill.kind==='summon')return canSummon(s,enemy,pending);return true;});
     return weighted(s,options,function(id){var kind=ENEMY_SKILLS[id].kind;return kind==='attack'?3:kind==='summon'?SUMMON.weight:1;});
   }
-  // 依序决定意图；先清空，让「本回合已决定召唤」只算到前面的敌人。
-  function chooseIntents(s,enemies){enemies.forEach(function(enemy){enemy.intent=null;});enemies.forEach(function(enemy){enemy.intent=chooseIntent(s,enemy);});}
+  // 本回合行动次数：pace 是整数时不抽乱数。
+  function actionCount(s,enemy){
+    var pace=SPECIES[enemy.species].pace,diff=enemy.tier-s.config.tier,value=pace[diff<0?0:diff===0?1:2],whole=Math.floor(value);
+    return value===whole?whole:whole+(random(s)<value-whole?1:0);
+  }
+  // 依序决定意图；先清空，让「本回合已决定召唤」只算到前面的敌人。意图不显示，只用来保存下一次行动。
+  function chooseIntents(s,enemies){
+    enemies.forEach(function(enemy){enemy.intent=null;});
+    enemies.forEach(function(enemy){enemy.intent=chooseIntent(s,enemy);enemy.actions=actionCount(s,enemy);});
+  }
   function effectTargets(s,context,effect){
     if(effect.target==='randomEnemy'){var alive=living(s);return alive.length?[pick(s,alive)]:[];}
     // 同伴支援的出手者是队友（supportActor），但「自己」指的是玩家。
@@ -3711,7 +3693,7 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     });
   }
   function beginBattle(s,e){
-    s.phase='battle';s.battle={encounterId:e.id,round:1,turn:'player',enemyIndex:0,used:{},attackUsed:false,spellUsed:false,support:{used:[],round:0},lastOwn:null};
+    s.phase='battle';s.battle={encounterId:e.id,round:1,turn:'player',enemyIndex:0,enemyStep:0,used:{},attackUsed:false,spellUsed:false,support:{used:[],round:0},lastOwn:null};
     if(isSpectrumTrial(s.config))s.battle.spectrum={momentum:0,evades:0,boosts:{}};
     if(s.config.spectrum==='yellow')s.battle.spectrum.yellow={version:YELLOW_TRIAL.version,fieldPulses:0,prey:null,pending:false};
     if(s.config.spectrum==='green')s.battle.spectrum.green={version:GREEN_TRIAL.version,shield:0,reserve:0};
@@ -3833,24 +3815,9 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
       return id!==source&&!!blueBoost(id)&&!hasBoost(s,id)&&!(skill.onceRound&&s.battle.used[id])&&skillCost(s,id,true)<=s.player.cost;
     });
     if(!pool.length)return;
-    var id=pick(s,pool);s.battle.spectrum.boosts[id]=true;
-    log(s,'机变强化「'+SKILLS[id].name+'」：本回合有效，使用一次消耗。');
-    report(events,{type:'spectrum',effect:'blueBoost',skill:id});
-  }
-  function enemyPreview(s,enemy){
-    var skill=ENEMY_SKILLS[enemy.intent],evades=s.battle&&s.battle.spectrum?s.battle.spectrum.evades:0,evaded=false;
-    if(!skill)return{damage:0,evaded:false};
-    var candidates=encounter(s).enemies.slice(s.battle.turn==='enemy'?s.battle.enemyIndex:0);
-    for(var i=0;i<candidates.length;i++){
-      var current=candidates[i],intent=ENEMY_SKILLS[current.intent];
-      if(current.hp>0&&intent&&intent.effects.some(function(effect){return effect.type==='damage';})){
-        if(current.id===enemy.id){evaded=evades>0;break;}if(evades>0)evades--;
-      }
-    }
-    var forecast=cyanForecast(s),forecastEnemy=forecast&&forecast.encounters.find(function(e){return e.id===s.battle.encounterId;}).enemies.find(function(e){return e.id===enemy.id;});
-    if(forecastEnemy&&forecastEnemy.hp===0)return{damage:0,evaded:false,layoutLethal:true};
-    var defense=purpleDefense(s,enemy);
-    return{damage:evaded||defense.lethal?0:skill.effects.filter(function(effect){return effect.type==='damage';}).reduce(function(sum,effect){return sum+Math.round(effectAmount(enemy,effect)*(defense.bound?1-PURPLE_TRIAL.bindReduction:1));},0),evaded:evaded,bound:defense.bound,summonLethal:defense.lethal};
+    var id=pick(s,pool),variants=blueBoost(id).variants,variant=variants?pick(s,variants):true;s.battle.spectrum.boosts[id]=variant;
+    log(s,'机变强化「'+SKILLS[id].name+'」'+(variants?'（'+BLUE_EVADE.names[variant]+'）':'')+'：本回合有效，使用一次消耗。');
+    report(events,{type:'spectrum',effect:'blueBoost',skill:id,variant:variants?variant:undefined});
   }
   function supportText(s,id,plan,acting){
     var hit=plan.effects.find(function(effect){return effect.type==='damage';}),each=hit?effectAmount(acting,hit):0,text='';
@@ -3877,7 +3844,10 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     if(hit)text=(skill.hits?'随机存活目标 '+plan.hits+' 段，每段 ':skill.target==='allEnemies'?'每名敌人 ':'')+effectAmount(acting,hit)+' 伤害'+(hit.pierce?'，无视护盾':'')+'。';
     else if(id==='guard')text='取得 '+amount+' 护盾，可叠加；每个玩家回合开始时剩余护盾减半。';
     else if(id==='recover')text='恢复 '+amount+' 体力。';
-    else if(id==='blue_evade')text='回避接下来 '+amount+' 次直接伤害；每回合一次。';
+    else if(id==='blue_evade'){
+      text='回避下一次敌方攻击的直接伤害；每回合一次。';
+      if(plan.boosted)text+=s.battle.spectrum.boosts.blue_evade==='counter'?'成功回避时反击出手的敌人，造成 '+effectAmount(s.player,{type:'damage',scale:BLUE_EVADE.counterScale})+' 伤害。':'成功回避时，下回合 Cost +'+BLUE_EVADE.costBonus+'（可超过上限）。';
+    }
     else if(id==='yellow_field')text='建立场地，接下来 '+YELLOW_TRIAL.fieldPulses+' 次敌方阶段前，每名存活敌人新增 '+YELLOW_TRIAL.fieldDamage+' 伤害 × '+YELLOW_TRIAL.dotTurns+' 次的侵蚀；当轮立即结算。不叠加场地。';
     else if(id==='yellow_deepen')text='新增 '+amount+' 伤害 × '+YELLOW_TRIAL.dotTurns+' 次的独立侵蚀；目标已有侵蚀时，新层额外 ＋'+YELLOW_TRIAL.deepenBonus+' 伤害。无视护盾。';
     else if(id==='yellow_mark')text='标记一名猎物，本场受到侵蚀或催化的实际伤害有 '+(YELLOW_TRIAL.siphonRate*100)+'% 回复自身体力（无条件舍去）。转移标记会取代旧目标。';
@@ -3989,7 +3959,10 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     }else s.battle.lastOwn=action.skill;
     s.actions++;log(s,'你使用了'+skill.name+'（'+info.cost+' Cost）。');
     var spectrum=s.battle.spectrum,killsBefore=s.kills;
-    if(spectrum){spectrum.momentum-=info.spend;if(info.boosted)delete spectrum.boosts[action.skill];}
+    if(spectrum){
+      spectrum.momentum-=info.spend;
+      if(info.boosted){if(action.skill==='blue_evade')spectrum.evadeBonus=spectrum.boosts.blue_evade;delete spectrum.boosts[action.skill];}
+    }
     if(info.greenSpend){
       p.shield-=info.greenSpend.shield;spectrum.green.shield=0;spectrum.green.reserve=0;
       log(s,'尽绽消耗 '+info.greenSpend.shield+' 绿盾与 '+info.greenSpend.reserve+' 恢复储备。');
@@ -4016,12 +3989,16 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     if(yellowState(s))yellowState(s).pending=true;
     if(purpleState(s))purpleState(s).pending=true;
     if(!yellowState(s)&&living(s).some(function(enemy){return dotEntries(enemy).length;}))s.battle.dotPending=true;
-    s.battle.turn='enemy';s.battle.enemyIndex=0;log(s,'敌人开始行动。');return true;
+    s.battle.turn='enemy';s.battle.enemyIndex=0;s.battle.enemyStep=0;log(s,'敌人开始行动。');return true;
   }
   function nextPlayerTurn(s,events){
     var p=s.player,b=s.battle;b.turn='player';b.round++;b.used={};b.attackUsed=false;b.spellUsed=false;b.enemyIndex=0;
     s.totalRounds++;p.cost=cyanRun(s)?Math.min(p.costMax,p.cost+CYAN_TRIAL.recovery):p.costMax;var greenShield=greenState(s)?greenState(s).shield:0;p.shield=greenShield+keptShield(p.shield-greenShield);
-    if(b.spectrum){b.spectrum.evades=0;b.spectrum.boosts={};}
+    b.enemyStep=0;
+    if(b.spectrum){
+      b.spectrum.evades=0;b.spectrum.boosts={};delete b.spectrum.evadeBonus;
+      if(b.spectrum.costBonus){p.cost+=b.spectrum.costBonus;log(s,'虚步的机变：本回合 Cost +'+b.spectrum.costBonus+'。');delete b.spectrum.costBonus;}
+    }
     if(purpleState(s)){
       purpleState(s).spent=[];
       purpleRun(s).members.forEach(function(member){if(member.form==='possessed'){
@@ -4037,30 +4014,52 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     }
     chooseIntents(s,living(s));
   }
+  // 虚步强化（反击）：在敌方阶段里独立一步，画面上是玩家的一次出手。
+  function counterStep(s,events){
+    var sp=s.battle.spectrum,target=living(s).find(function(enemy){return enemy.id===sp.counter;});delete sp.counter;
+    if(!target)return;
+    report(events,{type:'action',actor:'player',skill:'blue_quick',targets:[target.id]});
+    log(s,'虚步反击 '+enemyLabel(s,target)+'。');
+    applyEffects(s,{actor:s.player,target:target,targets:[target]},[{type:'damage',scale:BLUE_EVADE.counterScale}],events);
+    checkBattle(s);
+  }
+  // 敌方阶段一步一个行动。enemyStep：目前这名敌人本回合已行动几次；行动次数（actions）用完才换下一名。
   function advanceEnemy(s,events){
     if(s.phase!=='battle'||s.battle.turn!=='enemy')return false;
     if(cyanState(s)&&cyanState(s).pending){cyanPrelude(s,events);return true;}
     if(yellowState(s)&&yellowState(s).pending){yellowPrelude(s,events);return true;}
     if(purpleState(s)&&purpleState(s).pending){purplePrelude(s,events);return true;}
     if(s.battle.dotPending){dotPrelude(s,events);return true;}
-    var e=encounter(s),b=s.battle;
+    if(s.battle.spectrum&&has(s.battle.spectrum,'counter')){counterStep(s,events);return true;}
+    var e=encounter(s),b=s.battle,step=b.enemyStep||0;
     // 本回合才被唤起的亡者还没有意图，下一回合才行动。
-    while(b.enemyIndex<e.enemies.length&&(e.enemies[b.enemyIndex].hp<=0||e.enemies[b.enemyIndex].intent===null))b.enemyIndex++;
+    while(b.enemyIndex<e.enemies.length&&(e.enemies[b.enemyIndex].hp<=0||e.enemies[b.enemyIndex].intent===null)){b.enemyIndex++;step=0;}
+    b.enemyStep=step;
     if(b.enemyIndex>=e.enemies.length){nextPlayerTurn(s,events);return true;}
-    var enemy=e.enemies[b.enemyIndex],id=enemy.intent,skill=ENEMY_SKILLS[id];
+    var enemy=e.enemies[b.enemyIndex],id=enemy.intent,skill=ENEMY_SKILLS[id],total=enemy.actions||1,sp=b.spectrum;
     report(events,{type:'action',actor:enemy.id,skill:id,targets:skill.kind==='defense'||skill.kind==='summon'?[enemy.id]:['player']});
-    enemy.shield=keptShield(enemy.shield);log(s,enemyLabel(s,enemy)+' 使用'+skill.name+'。');
+    // 护盾在每回合第一次行动时减半；同一回合的第二次行动不再减。
+    if(step===0)enemy.shield=keptShield(enemy.shield);
+    log(s,enemyLabel(s,enemy)+' 使用'+skill.name+'。');
     if(has(enemy,'summonCooldown')){
       if(id==='summon'){
         if(canSummon(s,enemy,0)){var raised=summonedEnemy(s,e,enemy);e.enemies.push(raised);log(s,enemyLabel(s,raised)+' 加入战斗。');report(events,{type:'summon',actor:enemy.id,enemy:raised.id});}
         enemy.summonCooldown=SUMMON.cooldown;
       }else if(enemy.summonCooldown>0)enemy.summonCooldown--;
     }
-    var evaded=enemyPreview(s,enemy).evaded;
-    if(evaded){b.spectrum.evades--;log(s,'虚步避开 '+enemyLabel(s,enemy)+' 的直接伤害；附加状态仍会生效。');report(events,{type:'spectrum',effect:'evade',enemy:enemy.id});}
+    var evaded=!!(sp&&sp.evades>0&&skill.effects.some(function(effect){return effect.type==='damage';}));
+    if(evaded){
+      sp.evades--;log(s,'虚步避开 '+enemyLabel(s,enemy)+' 的直接伤害；附加状态仍会生效。');report(events,{type:'spectrum',effect:'evade',enemy:enemy.id});
+      if(sp.evadeBonus==='counter')sp.counter=enemy.id;
+      if(sp.evadeBonus==='cost')sp.costBonus=BLUE_EVADE.costBonus;
+      delete sp.evadeBonus;
+    }
     applyEffects(s,{actor:enemy,target:s.player,evaded:evaded,bound:!!(purpleState(s)&&purpleState(s).bound===enemy.id)},skill.effects,events);
-    enemy.lastSkill=id;if(enemy.weak>0)enemy.weak--;b.enemyIndex++;
+    enemy.lastSkill=id;if(enemy.weak>0)enemy.weak--;
+    if(step+1<total){b.enemyStep=step+1;enemy.intent=chooseIntent(s,enemy);}
+    else{b.enemyIndex++;b.enemyStep=0;}
     if(s.player.hp<=0){finish(s,'defeat');return true;}
+    if(sp&&has(sp,'counter'))return true;
     if(!e.enemies.slice(b.enemyIndex).some(function(x){return x.hp>0&&x.intent!==null;}))nextPlayerTurn(s,events);
     return true;
   }
@@ -4086,7 +4085,7 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
       if(entryReason(snapshotConfig))return false;
       if(!finite(s.rng,0,4294967295)||!Array.isArray(s.cells)||!validScene(s)||s.cells.length!==dimensions(s).cols*dimensions(s).rows)return false;
       var p=s.player,d=DIFFICULTIES[s.config.difficulty],solo=s.config.battleOnly===true;
-      if(!p||!finite(p.at,0,s.cells.length-1)||!finite(p.maxHP,20,1000)||!finite(p.hp,0,p.maxHP)||!finite(p.attack,3,1000)||!finite(p.costMax,s.config.spectrum==='cyan'?CYAN_TRIAL.costMax:2,s.config.spectrum==='cyan'?CYAN_TRIAL.costMax+12:12)||!finite(p.cost,0,p.costMax)||!finite(p.shield,0,10000)||!finite(p.openingShield,0,1000)||!finite(p.weak,0,10)||!validDots(p))return false;
+      if(!p||!finite(p.at,0,s.cells.length-1)||!finite(p.maxHP,20,1000)||!finite(p.hp,0,p.maxHP)||!finite(p.attack,3,1000)||!finite(p.costMax,s.config.spectrum==='cyan'?CYAN_TRIAL.costMax:2,s.config.spectrum==='cyan'?CYAN_TRIAL.costMax+12:12)||!finite(p.cost,0,p.costMax+(s.config.spectrum==='blue'?BLUE_EVADE.costBonus:0))||!finite(p.shield,0,10000)||!finite(p.openingShield,0,1000)||!finite(p.weak,0,10)||!validDots(p))return false;
       if(!p.uses||!Object.keys(SKILLS).every(function(id){return!SKILLS[id].charges||finite(p.uses[id],0,SKILLS[id].charges);}))return false;
       // 单次遭遇战只有一组遭遇、没有事件额度。
       if(!(s.eventLimit===d.quota||s.eventLimit===0)||!finite(s.eventRemaining,0,s.eventLimit)||!Array.isArray(s.encounters)||(solo?s.eventLimit!==0||s.encounters.length!==1:!finite(s.encounters.length,groupRange(s.config)[0],groupRange(s.config)[1])))return false;
@@ -4125,6 +4124,7 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
           if(!finite(enemy.maxHP,1,20000)||!finite(enemy.hp,0,enemy.maxHP)||!finite(enemy.attack,1,1000)||!finite(enemy.shield,0,10000)||!finite(enemy.weak,0,10)||!validDots(enemy))return false;
           if(!Array.isArray(enemy.skills)||!enemy.skills.includes(sp.required)||enemy.skills.length>4||!enemy.skills.every(function(id){return CLASSES[sp.kind].pool.includes(id);}))return false;
           if(enemy.intent!==null&&!enemy.skills.includes(enemy.intent))return false;
+          if(has(enemy,'actions')&&!finite(enemy.actions,1,2))return false;
           return enemy.lastSkill===null||enemy.skills.includes(enemy.lastSkill);
         }))return false;
         return e.cleared===e.enemies.every(function(enemy){return enemy.hp===0;});
@@ -4166,13 +4166,19 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
         // 旧存档没有同伴支援、上一招与持续伤害待结算栏位；有的话才检查。
         if(has(b,'support')&&(!b.support||!Array.isArray(b.support.used)||new Set(b.support.used).size!==b.support.used.length||!b.support.used.every(function(id){return has(SKILLS,id)&&SKILLS[id].perBattle&&s.config.supports.includes(SKILLS[id].support);})||!finite(b.support.round,0,b.round)))return false;
         if(has(b,'lastOwn')&&b.lastOwn!==null&&!(has(SKILLS,b.lastOwn)&&!SKILLS[b.lastOwn].support))return false;
+        if(has(b,'enemyStep')&&(!finite(b.enemyStep,0,1)||(b.enemyStep>0&&b.turn!=='enemy')))return false;
         if(has(b,'dotPending')&&(typeof b.dotPending!=='boolean'||(b.dotPending&&(b.turn!=='enemy'||b.enemyIndex!==0))))return false;
         // 刚被唤起的亡者在敌方阶段结束、选出下一回合意图之前没有意图。
         if(!e.enemies.every(function(enemy){return enemy.intent!==null||(enemy.summoned===true&&(b.turn==='enemy'||enemy.hp===0));}))return false;
         if(isSpectrumTrial(s.config)){
           var sp=b.spectrum;
-          if(!sp||!finite(sp.momentum,0,SPECTRUM_TRIAL.momentumMax)||!finite(sp.evades,0,2)||!sp.boosts||Array.isArray(sp.boosts)||typeof sp.boosts!=='object')return false;
-          if(!Object.keys(sp.boosts).every(function(id){return playerSkills(s.config).includes(id)&&!!blueBoost(id)&&sp.boosts[id]===true&&!(SKILLS[id].onceRound&&b.used[id]);}))return false;
+          if(!sp||!finite(sp.momentum,0,SPECTRUM_TRIAL.momentumMax)||!finite(sp.evades,0,1)||!sp.boosts||Array.isArray(sp.boosts)||typeof sp.boosts!=='object')return false;
+          if(!Object.keys(sp.boosts).every(function(id){var boost=blueBoost(id);return playerSkills(s.config).includes(id)&&!!boost&&(boost.variants?boost.variants.includes(sp.boosts[id]):sp.boosts[id]===true)&&!(SKILLS[id].onceRound&&b.used[id]);}))return false;
+          // 虚步强化：evadeBonus＝已打出、还没回避；counter／costBonus＝已回避、等待结算（只在敌方阶段）。
+          if(s.config.spectrum!=='blue'&&['evadeBonus','counter','costBonus'].some(function(key){return has(sp,key);}))return false;
+          if(has(sp,'evadeBonus')&&(!blueBoost('blue_evade').variants.includes(sp.evadeBonus)||sp.evades!==1||!b.used.blue_evade))return false;
+          if(has(sp,'counter')&&(b.turn!=='enemy'||!e.enemies.some(function(enemy){return enemy.id===sp.counter;})))return false;
+          if(has(sp,'costBonus')&&(b.turn!=='enemy'||sp.costBonus!==BLUE_EVADE.costBonus))return false;
           if(s.config.spectrum==='red'&&(sp.evades!==0||Object.keys(sp.boosts).length))return false;
           if(s.config.spectrum==='blue'&&sp.momentum!==0)return false;
           if(s.config.spectrum==='yellow'){
@@ -4214,9 +4220,9 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
       return true;
     }catch(_){return false;}
   }
-  root.ExplorationRules={VERSION:VERSION,CONFIG:CONFIG,SUMMON:SUMMON,enemyLabel:enemyLabel,SHIELD_KEEP:SHIELD_KEEP,eventsEnabled:function(){return EVENTS_ENABLED;},setEventsEnabled:setEventsEnabled,DIFFICULTIES:DIFFICULTIES,GROUPS_BY_SIZE:GROUPS_BY_SIZE,MAX_GROUP_ENEMIES:MAX_GROUP_ENEMIES,groupRange:function(config){return groupRange(normalize(config));},SPECTRA:SPECTRA,SUPPORTS:SUPPORTS,SKILLS:SKILLS,ENEMY_SKILLS:ENEMY_SKILLS,CLASSES:CLASSES,SPECIES:SPECIES,EVENTS:EVENTS,OUTCOMES:OUTCOMES,RESULT_WORDS:RESULT_WORDS,PROMPT_WORDS:PROMPT_WORDS,resultContext:resultContext,resultText:resultText,historyText:historyText,
+  root.ExplorationRules={VERSION:VERSION,CONFIG:CONFIG,SUMMON:SUMMON,enemyLabel:enemyLabel,SHIELD_KEEP:SHIELD_KEEP,eventsEnabled:function(){return EVENTS_ENABLED;},setEventsEnabled:setEventsEnabled,DIFFICULTIES:DIFFICULTIES,GROUPS_BY_SIZE:GROUPS_BY_SIZE,MAX_GROUP_ENEMIES:MAX_GROUP_ENEMIES,groupRange:function(config){return groupRange(normalize(config));},SPECTRA:SPECTRA,SUPPORTS:SUPPORTS,SKILLS:SKILLS,ENEMY_SKILLS:ENEMY_SKILLS,CLASSES:CLASSES,SPECIES:SPECIES,EVENTS:EVENTS,OUTCOMES:OUTCOMES,RESULT_WORDS:RESULT_WORDS,PROMPT_WORDS:PROMPT_WORDS,resultContext:resultContext,sceneText:sceneText,resultText:resultText,historyText:historyText,
     CYAN_TRIAL:CYAN_TRIAL,CYAN_LAYOUTS:CYAN_LAYOUTS,cyanRun:cyanRun,cyanState:cyanState,cyanVisibleSkills:cyanVisibleSkills,cyanUpkeep:cyanUpkeep,cyanRefund:cyanRefund,cyanForecast:cyanForecast,
-    SPECTRUM_TRIAL:SPECTRUM_TRIAL,YELLOW_TRIAL:YELLOW_TRIAL,GREEN_TRIAL:GREEN_TRIAL,greenCaps:greenCaps,PURPLE_TRIAL:PURPLE_TRIAL,PURPLE_MEMBERS:PURPLE_MEMBERS,purpleMember:purpleMember,purpleReady:purpleReady,purpleTarget:purpleTarget,purpleVisibleSkills:purpleVisibleSkills,assignPurpleTarget:assignPurpleTarget,skillPlan:skillPlan,describeSkill:describeSkill,hasBoost:hasBoost,enemyPreview:enemyPreview,
+    SPECTRUM_TRIAL:SPECTRUM_TRIAL,YELLOW_TRIAL:YELLOW_TRIAL,GREEN_TRIAL:GREEN_TRIAL,greenCaps:greenCaps,PURPLE_TRIAL:PURPLE_TRIAL,PURPLE_MEMBERS:PURPLE_MEMBERS,purpleMember:purpleMember,purpleReady:purpleReady,purpleTarget:purpleTarget,purpleVisibleSkills:purpleVisibleSkills,assignPurpleTarget:assignPurpleTarget,skillPlan:skillPlan,describeSkill:describeSkill,hasBoost:hasBoost,BLUE_EVADE:BLUE_EVADE,actionCount:actionCount,
     clone:clone,normalize:normalize,create:create,playerStats:playerStats,playerSkills:playerSkills,commandGroups:commandGroups,entryReason:entryReason,effectAmount:effectAmount,dotSummary:dotSummary,dimensions:dimensions,coord:coord,adjacent:adjacent,neighbors:neighbors,reachable:reachable,tileView:tileView,encounter:encounter,living:living,
     planMove:planMove,interact:interact,chooseEvent:chooseEvent,skillCost:skillCost,inspectAction:inspectAction,act:act,endTurn:endTurn,advanceEnemy:advanceEnemy,retreat:retreat,validSnapshot:validSnapshot,battlePlan:battlePlan,MAX_BATTLE_ENEMIES:MAX_BATTLE_ENEMIES,SCENE_LOCATION:SCENE_LOCATION};
 })(typeof window!=='undefined'?window:globalThis);
@@ -6348,7 +6354,7 @@ window.ExplorationResourceIcons = {"momentum":"./assets/ui/resource/red-buff4.we
   'use strict';
   var mapOverride = false;
   function setMapOverride(value) { mapOverride = value === true; }
-  var generationVersion = '63e2da8cce88d4be16c367aa4f73a358ef0574018b01e1aeca21986fd9e9fa5a';
+  var generationVersion = 'e9047039c6852f19c75bf30dd50ae86aeca98c51ca59ce8e21e2bf8be5944bee';
   function copy(value) { return JSON.parse(JSON.stringify(value)); }
   function accepted(state, meta) {
     var a = meta && meta.accepted;
@@ -6484,7 +6490,8 @@ window.BattleSceneKeys = {"street":"london","woodland":"woodland","factory":"fac
 <!-- END_EXPLORATION_PRESENTATION_BATTLE_SCENES -->
 <!-- BEGIN_EXPLORATION_PRESENTATION_BATTLE_LAYOUT -->
 <script id="exploration-battle-layout">
-/* 战斗画面版面：站位、预估伤害、预计承受、敌人资讯开关、技能分页与仪表板常态大小。
+/* 战斗画面版面：站位、预估伤害、敌人资讯开关、技能分页与仪表板常态大小。
+   敌人的意图与预计承受不显示：玩家靠经验判断要不要防御。
    只读取规则与状态，不写回战局；由 exploration-ui 的 renderBattle 在取得引导虚线终点前呼叫 update()。
    结构（血条列、目标圈、标签、资讯框）写在主档标记里，样式见 battle-layout.css。 */
 (function(){
@@ -6500,7 +6507,7 @@ window.BattleSceneKeys = {"street":"london","woodland":"woodland","factory":"fac
       [[45,72,.92],[63,75,.94],[81,72,.92],[54,54,.76],[72,53,.76]],
       [[44,72,.9],[61,75,.92],[78,72,.9],[52,53,.74],[69,51,.72],[87,54,.74]]
     ],
-    // 手机标签直排（血量在上、意图在下），约占舞台宽 15%、高 13%：同排间距至少 16，前排脚底不低于 82。
+    // 手机标签直排，约占舞台宽 15%、高 13%：同排间距至少 16，前排脚底不低于 82。
     tall:[
       [[68,74,1.06]],
       [[54,69,.96],[82,78,1.02]],
@@ -6513,13 +6520,6 @@ window.BattleSceneKeys = {"street":"london","woodland":"woodland","factory":"fac
   // 备案：true 时不分飞行与地面，一律照示意图列阵（前 3 名地面、其后空中）。
   var LIMIT={wide:5,tall:4},TALL_MAX=680;
   var ICONS={
-    attack:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12.6 1.6 14.4 3.4 7 10.8 5.2 9z"/><path d="M3.2 9.6 6.4 12.8 5.3 13.9 4.1 12.7 2.4 14.4 1.6 13.6 3.3 11.9 2.1 10.7z"/></svg>',
-    defense:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 13.5 3.5V8c0 3.2-2.4 5.4-5.5 6.5C4.9 13.4 2.5 11.2 2.5 8V3.5z"/></svg>',
-    heal:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.4 2h3.2v4.4H14v3.2H9.6V14H6.4V9.6H2V6.4h4.4z"/></svg>',
-    dot:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5C10.8 5.4 12.5 8 12.5 10.2A4.5 4.5 0 0 1 3.5 10.2C3.5 8 5.2 5.4 8 1.5z"/></svg>',
-    idle:'<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="4" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="12" cy="8" r="1.4"/></svg>',
-    // 唤起亡者：骷髅加上方的加号。
-    summon:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 .6h2v1.7h1.7v2H9V6H7V4.3H5.3v-2H7z"/><path d="M8 6.4c2.8 0 4.7 1.7 4.7 4 0 1.3-.6 2.3-1.6 2.9V15H9.6v-1H8.9v1H7.1v-1h-.7v1H4.9v-1.7c-1-.6-1.6-1.6-1.6-2.9 0-2.3 1.9-4 4.7-4zm-2 2.9a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm4 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2z"/></svg>',
     skull:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6c3.4 0 5.8 2.3 5.8 5.4 0 1.8-.8 3.1-2 3.9v2.3H10v-1.4H9v1.4H7v-1.4H6v1.4H4.2v-2.3c-1.2-.8-2-2.1-2-3.9 0-3.1 2.4-5.4 5.8-5.4zM5.6 6.2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm4.8 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>'
   };
 
@@ -6575,24 +6575,6 @@ window.BattleSceneKeys = {"street":"london","woodland":"woodland","factory":"fac
       }
       if(openEnemy&&event.target.closest('.stage')){openEnemy=null;apply();}
     }
-    // 资讯框写出意图的实际效果；数字取自规则（伤害用预览，与实际结算一致）。
-    function describeIntent(node,s,enemy){
-      var detail=node.querySelector('.bl-detail');if(!detail)return;
-      var box=detail.querySelector('.bl-intent-desc');
-      if(!box){box=document.createElement('p');box.className='bl-intent-desc';detail.appendChild(box);}
-      var skill=R.ENEMY_SKILLS[enemy.intent],preview=skill?R.enemyPreview(s,enemy):null,parts=[],hit=false;
-      if(!skill||preview.layoutLethal||preview.summonLethal){box.hidden=true;return;}
-      if(skill.kind==='summon'){box.hidden=false;box.textContent=skill.name+'：召出 1 名不死族';return;}
-      skill.effects.forEach(function(effect){
-        var amount=R.effectAmount(enemy,effect);
-        if(effect.type==='damage'){if(!hit)parts.push(preview.evaded?'虚步回避':preview.damage+' 伤害');hit=true;}
-        else if(effect.type==='heal')parts.push('回复 '+amount+' 体力');
-        else if(effect.type==='shield')parts.push('护盾 +'+amount);
-        else if(effect.type==='weaken')parts.push('衰弱 '+effect.turns+' 回合（伤害 −40%）');
-        else if(effect.type==='dot')parts.push('持续伤害 '+amount+' ×'+effect.turns+' 次');
-      });
-      box.hidden=false;box.textContent=skill.name+'：'+parts.join('，');
-    }
     // 手机：敌人资讯框固定在舞台左下（主角那一侧），不盖住其他敌人的标签，也不超出舞台。
     function placeDetail(node,open,stage){
       var d=node.querySelector('.bl-detail');if(!d)return;
@@ -6613,19 +6595,6 @@ window.BattleSceneKeys = {"street":"london","woodland":"woodland","factory":"fac
     if(typeof ResizeObserver==='function'){observer=new ResizeObserver(schedule);observer.observe(view);}
     else window.addEventListener('resize',schedule);
 
-    function intentOf(s,enemy){
-      var skill=R.ENEMY_SKILLS[enemy.intent];
-      if(!skill)return{type:'idle',value:'',damage:0};
-      if(skill.kind==='summon')return{type:'summon',value:'',damage:0};
-      if(skill.effects.some(function(e){return e.type==='damage';})){
-        var p=R.enemyPreview(s,enemy);
-        return{type:p.evaded||p.layoutLethal||p.summonLethal?'idle':'attack',value:p.layoutLethal||p.summonLethal?'×':String(p.damage),damage:p.damage||0};
-      }
-      if(skill.effects.some(function(e){return e.type==='heal';}))return{type:'heal',value:'',damage:0};
-      var shield=skill.effects[0];
-      if(shield&&shield.type==='shield')return{type:'defense',value:String(Math.round(enemy.attack*shield.scale+shield.amount)),damage:0};
-      return{type:skill.effects.some(function(e){return e.type==='dot';})?'dot':'defense',value:'',damage:0};
-    }
     // 在复本上试算一次，与实际结算相同；只读取结果，不写回战局。
     function simulate(s,action){
       try{
@@ -6671,7 +6640,7 @@ window.BattleSceneKeys = {"street":"london","woodland":"woodland","factory":"fac
       var stage=view.querySelector('.stage'),art=sceneImage(s);
       stage.classList.toggle('bl-scene',!!art);
       stage.style.backgroundImage=art?'url("'+art+'")':'';
-      var fc=forecast(s,ctx),incoming=0,place=formation(e.enemies,mode);
+      var fc=forecast(s,ctx),place=formation(e.enemies,mode);
       e.enemies.forEach(function(enemy,index){
         var node=ctx.nodes.get(enemy.id);if(!node)return;
         var slot=place[index],dead=enemy.hp<=0;
@@ -6680,13 +6649,8 @@ window.BattleSceneKeys = {"street":"london","woodland":"woodland","factory":"fac
         node.style.setProperty('--bl-z',Math.round(slot[1]));
         node.dataset.blSide=slot[0]>=60?'left':'right';
         var open=openEnemy===enemy.id&&!dead;node.classList.toggle('bl-open',open);node.setAttribute('aria-expanded',String(open));
-        if(open)describeIntent(node,s,enemy);
         placeDetail(node,open,stage);
         var kill=node.querySelector('.bl-kill');if(kill&&!kill.firstChild)kill.innerHTML=ICONS.skull;
-        var intent=dead?{type:'idle',value:'',damage:0}:intentOf(s,enemy);
-        if(!dead&&s.battle.turn==='player')incoming+=intent.damage;
-        var ic=node.querySelector('.bl-intent');ic.dataset.type=intent.type;ic.hidden=dead;
-        ic.querySelector('i').innerHTML=ICONS[intent.type];ic.querySelector('b').textContent=intent.value;
         var hp=node.querySelector('.bl-hp'),after=Object.prototype.hasOwnProperty.call(fc.preview,enemy.id)?fc.preview[enemy.id]:null;
         hp.style.setProperty('--bl-now',(enemy.hp/enemy.maxHP*100).toFixed(1)+'%');
         hp.style.setProperty('--bl-after',((after===null?enemy.hp:after)/enemy.maxHP*100).toFixed(1)+'%');
@@ -6706,17 +6670,6 @@ window.BattleSceneKeys = {"street":"london","woodland":"woodland","factory":"fac
         }
         marks.hidden=!html;
       });
-      // 玩家血条末端的斜纹段：本回合所有敌人意图伤害的加总。
-      var p=s.player,track=view.querySelector('#battle-health .hp-track'),label=view.querySelector('.bl-incoming-label');
-      if(track){
-        var stripe=track.querySelector('.bl-incoming');
-        if(!stripe){stripe=document.createElement('i');stripe.className='bl-incoming';track.appendChild(stripe);}
-        var shown=Math.min(incoming,p.hp);
-        stripe.style.left=((p.hp-shown)/p.maxHP*100).toFixed(2)+'%';stripe.style.width=(shown/p.maxHP*100).toFixed(2)+'%';
-        stripe.hidden=!shown;
-      }
-      label.textContent=incoming?'预计承受 '+incoming:'';label.hidden=!incoming;
-      view.classList.toggle('bl-lethal',!!incoming&&incoming>=p.hp+p.shield);
       // 技能区：一次显示固定张数，超出时边缘露出下一张的一部分。
       view.querySelector('#skill-hand').classList.toggle('bl-more',hand.querySelectorAll(':scope > .skill-card').length>LIMIT[mode]);
       // 红色：选到不支援投入的技能时，原版会隐藏投入列；这里改放灰暗、不可按、没有文字的同尺寸空位，仪表板不伸缩。
@@ -9941,9 +9894,10 @@ window.SceneEnvironment=(()=>{
     if(button)button.focus({preventScroll:true});
   }
   function renderExplore(){
-    var s=state,p=s.player,totalEnemies=s.encounters.reduce(function(sum,e){return sum+e.enemies.length;},0);
+    // 右上角计数：已完成的战斗 / 通关需要的战斗次数（2026-12-03 起以遭遇计，不再算敌人数）。
+    var s=state,p=s.player,clearedBattles=s.encounters.filter(function(e){return e.cleared;}).length;
     $('explore-title').textContent=s.config.title;$('explore-title').hidden=!s.config.title;$('world-health').innerHTML=hpHTML(p,'你的体力');
-    $('encounters-left').textContent=s.kills+' / '+totalEnemies;
+    $('encounters-left').textContent=clearedBattles+' / '+s.encounters.length;
     $('event-budget').textContent=s.eventRemaining+' / '+s.eventLimit;$('event-budget').parentElement.hidden=s.eventLimit===0;var evShown=eventsShown();$('legend-event').hidden=!evShown;
     renderBoard();
     var standing=R.tileView(s,p.at);
@@ -9964,18 +9918,6 @@ window.SceneEnvironment=(()=>{
     renderExplorePanels();
   }
   function skillDescription(id,source,unboosted){return R.describeSkill(source||state,{skill:id,target:selectedEnemy,spend:id===selectedSkill?selectedSpend:0,unboosted:!!unboosted});}
-  function intentDescription(enemy,source){
-    var skill=R.ENEMY_SKILLS[enemy.intent];if(!skill)return'尚未交战';
-    if(skill.kind==='summon')return skill.name+' · 召出 1 名不死族';
-    var hit=skill.effects.find(function(effect){return effect.type==='damage';}),extra='';
-    if(skill.effects.some(function(e){return e.type==='weaken';}))extra=' · 衰弱';
-    if(skill.effects.some(function(e){return e.type==='dot';}))extra=' · 持续伤害';
-    if(skill.effects.some(function(e){return e.type==='heal';}))extra=' · 恢复';
-    var preview=R.enemyPreview(source||state,enemy);
-    if(preview.layoutLethal)return'布局将先击败';
-    if(hit)return preview.summonLethal?'召唤攻击将先击败':skill.name+' '+preview.damage+(preview.evaded?'（虚步回避）':preview.bound?'（拘束）':'')+extra;
-    var shield=skill.effects[0];return skill.name+' · 护盾 '+Math.round(enemy.attack*shield.scale+shield.amount);
-  }
   // 状态只显示图示与一个数字；说明文字只在敌人资讯面板显示（样式决定），也放在 aria-label 与 title。
   function statusIcon(kind,tone,value,label,attrs){
     return'<span class="status-icon'+(tone?' '+tone:'')+'" data-status="'+kind+'"'+(attrs||'')+' role="img" aria-label="'+esc(label)+'" title="'+esc(label)+'"><svg aria-hidden="true"><use href="#st-'+kind+'"/></svg>'+(value===''?'':'<b>'+value+'</b>')+'<span class="status-text" aria-hidden="true">'+esc(label)+'</span></span>';
@@ -10023,7 +9965,7 @@ window.SceneEnvironment=(()=>{
     return statusIcon('dot','bad',summary.damage,label,' data-dot-status');
   }
   // 技能卡常态只显示数字；完整说明由卡上的「i」翻面查看。数字直接取自规则产生的说明文字，两者不会不一致。
-  var FACT_PATTERN=/(\d+) 段，每段 (\d+) 伤害|(\d+) 伤害 × (\d+) 次|(\d+) 伤害|取得 (\d+) (普通护盾|绿盾|护盾)|(?:恢复|回复|本次回复) (\d+) 体力|取得 (\d+) 烈势|返还 (\d+) Cost|每轮支付 (\d+) Cost|回避接下来 (\d+) 次|直接伤害降低 (\d+)%|(\d+)% 回复|本局剩 (\d+) 次/g;
+  var FACT_PATTERN=/(\d+) 段，每段 (\d+) 伤害|(\d+) 伤害 × (\d+) 次|(\d+) 伤害|取得 (\d+) (普通护盾|绿盾|护盾)|(?:恢复|回复|本次回复) (\d+) 体力|取得 (\d+) 烈势|返还 (\d+) Cost|每轮支付 (\d+) Cost|回避下(一)次|直接伤害降低 (\d+)%|(\d+)% 回复|本局剩 (\d+) 次|下回合 Cost \+(\d+)/g;
   // base：未强化时的说明。有传时，和它不同的数字标成机变强化。
   function skillFacts(text,base){
     var facts=factList(text),before=base?factList(base):null;
@@ -10034,7 +9976,7 @@ window.SceneEnvironment=(()=>{
     while((m=FACT_PATTERN.exec(text))&&facts.length<3){
       var fact=m[1]?{damage:true,text:m[2]+' ×'+m[1]+' 伤害'}:m[3]?{damage:true,text:m[3]+' ×'+m[4]+' 侵蚀'}:m[5]?{damage:true,text:(all&&!facts.length?'全体 ':'')+m[5]+' 伤害'}:
         m[6]?{text:'+'+m[6]+' '+m[7]}:m[8]?{text:'+'+m[8]+' 体力'}:m[9]?(m[9]==='0'?null:{text:'+'+m[9]+' 烈势'}):m[10]?{text:'+'+m[10]+' Cost'}:m[11]?{text:'维持 '+m[11]+' Cost'}:
-        m[12]?{text:'回避 '+m[12]+' 次'}:m[13]?{text:'伤害 −'+m[13]+'%'}:m[14]?{text:'汲取 '+m[14]+'%'}:m[15]?{text:'剩 '+m[15]+' 次'}:null;
+        m[12]?{text:'回避 1 次'}:m[13]?{text:'伤害 −'+m[13]+'%'}:m[14]?{text:'汲取 '+m[14]+'%'}:m[15]?{text:'剩 '+m[15]+' 次'}:m[16]?{text:'下回合 +'+m[16]+' Cost'}:null;
       if(fact&&!facts.some(function(f){return f.text===fact.text;}))facts.push(fact);
     }
     return facts;
@@ -10112,8 +10054,8 @@ window.SceneEnvironment=(()=>{
       resources.push({id:'harvest',name:'赤痕',value:'<b>'+s.spectrumRun.redHarvest+'</b>',detail:'<div class="resource-heading"><span>赤痕</span><small>本局</small></div><p class="resource-note">每次强攻 ＋'+(s.spectrumRun.redHarvest*R.SPECTRUM_TRIAL.harvestDamage)+' 伤害。收割直接击杀取得；同局跨场保留，新局归零。</p>'});
     }else if(color==='blue'){
       var boosts=Object.keys(sp.boosts);
-      resources.push({id:'evade',name:'虚步',value:'<b>'+sp.evades+'</b><small> 次</small>',detail:'<div class="resource-heading"><span>虚步</span><small>本轮</small></div><p class="resource-note">回避接下来 '+sp.evades+' 次敌方直接攻击。持续伤害与招式附加状态仍生效；敌方阶段结束清除。</p>'});
-      resources.push({id:'boost',name:'机变',value:'<b>'+boosts.length+'</b><small> 招</small>',detail:'<div class="resource-heading"><span>机变</span><small>本回合</small></div><div class="boost-list">'+(boosts.length?boosts.map(function(id){return'<span class="boost-token" title="'+esc(skillDescription(id,s))+'">✦ '+esc(R.SKILLS[id].name)+'</span>';}).join(''):'<small class="resource-note">尚未获得机变</small>')+'</div><p class="resource-note">强化显示在对应技能卡上；使用一次或结束玩家回合时清除。</p>'});
+      resources.push({id:'evade',name:'虚步',value:'<b>'+sp.evades+'</b><small> 次</small>',detail:'<div class="resource-heading"><span>虚步</span><small>本轮</small></div><p class="resource-note">'+(sp.evades?'回避下一次敌方直接攻击'+(sp.evadeBonus?'；成功时'+(sp.evadeBonus==='counter'?'反击出手的敌人':'下回合 Cost +'+R.BLUE_EVADE.costBonus):'')+'。':'目前没有回避。')+(sp.costBonus?'已回避：下回合 Cost +'+sp.costBonus+'。':'')+'持续伤害与招式附加状态仍生效；敌方阶段结束清除。</p>'});
+      resources.push({id:'boost',name:'机变',value:'<b>'+boosts.length+'</b><small> 招</small>',detail:'<div class="resource-heading"><span>机变</span><small>本回合</small></div><div class="boost-list">'+(boosts.length?boosts.map(function(id){return'<span class="boost-token" title="'+esc(skillDescription(id,s))+'">✦ '+esc(R.SKILLS[id].name)+(sp.boosts[id]===true?'':'・'+esc(R.BLUE_EVADE.names[sp.boosts[id]]))+'</span>';}).join(''):'<small class="resource-note">尚未获得机变</small>')+'</div><p class="resource-note">强化显示在对应技能卡上；使用一次或结束玩家回合时清除。</p>'});
     }else if(color==='green'){
       var g=sp.green,caps=R.greenCaps(s);
       resources.push({id:'green-shield',name:'绿盾',value:'<b>'+g.shield+'</b><small> / '+caps.shield+'</small>',detail:'<div class="resource-heading"><span>绿盾</span><small>本场</small></div><p class="resource-note">跨回合累积；普通护盾先承伤，之后才扣绿盾。棘甲击偏重绿盾加成，尽绽会全部消耗。普通护盾不参与加权；战后清除。</p>'});
@@ -10184,7 +10126,7 @@ window.SceneEnvironment=(()=>{
     renderCyanFormation(s);
     presentation.bind('player',$('player-portrait'),'player');
     e.enemies.forEach(function(enemy,index){
-      var dead=enemy.hp<=0,skill=R.ENEMY_SKILLS[enemy.intent],labels=(enemy.weak>0?' · 衰弱 '+enemy.weak:'')+(enemy.shield>0?' · 护盾 '+enemy.shield:'');
+      var dead=enemy.hp<=0,labels=(enemy.weak>0?' · 衰弱 '+enemy.weak:'')+(enemy.shield>0?' · 护盾 '+enemy.shield:'');
       var statuses=(enemy.shield>0?statusIcon('shield','',enemy.shield,'护盾 '+enemy.shield):'')+weakStatus(enemy.weak);
       statuses+=dotStatus(enemy);
       if(s.config.spectrum==='purple'&&b.spectrum.purple.bound===enemy.id){statuses+=statusIcon('bound','spectrum','','拘束：直接伤害 −35%');labels+=' · 拘束';}
@@ -10194,15 +10136,14 @@ window.SceneEnvironment=(()=>{
       var node=enemyNodes.get(enemy.id);
       if(!node){
         node=document.createElement('button');node.type='button';node.className='enemy-card';node.dataset.enemy=enemy.id;
-        node.innerHTML='<span class="bl-detail"><span class="intent"></span><span class="enemy-name"></span><span class="enemy-meta"></span><span class="hp-label"></span><span class="hp-track"><span class="hp-fill enemy"></span></span><span class="enemy-status"></span></span>'+
+        node.innerHTML='<span class="bl-detail"><span class="enemy-name"></span><span class="enemy-meta"></span><span class="hp-label"></span><span class="hp-track"><span class="hp-fill enemy"></span></span><span class="enemy-status"></span></span>'+
           '<span class="enemy-art combat-portrait" aria-hidden="true"><span class="portrait-surface">'+art('portrait-'+enemy.species,'portrait-fallback')+'</span></span><span class="bl-ring" aria-hidden="true"></span>'+
-          '<span class="bl-tags" aria-hidden="true"><span class="bl-kill"></span><span class="bl-hp"><span class="bl-hp-in"><i class="bl-hp-fill"></i><i class="bl-hp-lost"></i></span><b></b></span><span class="bl-intent"><i></i><b></b></span></span>';
+          '<span class="bl-tags" aria-hidden="true"><span class="bl-kill"></span><span class="bl-hp"><span class="bl-hp-in"><i class="bl-hp-fill"></i><i class="bl-hp-lost"></i></span><b></b></span></span>';
         enemyNodes.set(enemy.id,node);
       }
       if(line.children[index]!==node)line.insertBefore(node,line.children[index]||null);
       node.classList.toggle('dead',dead);node.disabled=dead||Boolean(combatVisual);node.setAttribute('aria-pressed',String(selectedEnemy===enemy.id));
-      node.setAttribute('aria-label',R.enemyLabel(s,enemy)+'，'+tierText(enemy.tier)+'，体力 '+enemy.hp+' / '+enemy.maxHP+(dead?'，已击败':'，意图 '+intentDescription(enemy,s))+labels);
-      node.querySelector('.intent').textContent=dead?'已击败':intentDescription(enemy,s);node.querySelector('.intent').classList.toggle('support',Boolean(skill&&skill.kind==='defense'));
+      node.setAttribute('aria-label',R.enemyLabel(s,enemy)+'，'+tierText(enemy.tier)+'，体力 '+enemy.hp+' / '+enemy.maxHP+(dead?'，已击败':'')+labels);
       node.querySelector('.enemy-name').textContent=R.enemyLabel(s,enemy);node.querySelector('.enemy-meta').textContent=tierText(enemy.tier)+' · '+R.CLASSES[enemy.kind].name;
       node.querySelector('.hp-label').textContent=enemy.hp+' / '+enemy.maxHP;node.querySelector('.hp-fill').style.width=Math.round(enemy.hp/enemy.maxHP*100)+'%';
       node.querySelector('.enemy-status').innerHTML=statuses;
@@ -10218,7 +10159,7 @@ window.SceneEnvironment=(()=>{
     var commands=R.commandGroups(s.config),ownSkills=s.config.spectrum==='cyan'?R.cyanVisibleSkills(s):s.config.spectrum==='purple'?R.purpleVisibleSkills(s):commands.skills;
     uiRoot.querySelector('.command-panel').classList.toggle('has-spectrum',!!sp);
     $('spectrum-guide').hidden=!sp;
-    $('spectrum-guide-copy').textContent=red?'烈势上限 6；投入后仍有 3 点，攻击追加 20% 攻击力。每点投入追加 30% 攻击力；强攻不再产势。破障每点额外摧毁 50% 攻击力的护盾。收割击杀取得赤痕：每层让往后每次强攻追加 2 伤害。烈势战后清除，赤痕同局跨场保留、新局归零。':'疾击与乱舞在整招结算后，从蓝色招式中抽一次机变，避开自己、已强化、本回合已用的限次招式，以及剩余 Cost 付不起的招式。疾击＋40% 攻击力、乱舞＋2 段、突刺少 1 Cost、虚步多避一次。强化不叠加，使用一次或结束玩家回合清除。虚步只避直接伤害，附加状态仍生效；敌方阶段结束清除。';
+    $('spectrum-guide-copy').textContent=red?'烈势上限 6；投入后仍有 3 点，攻击追加 20% 攻击力。每点投入追加 30% 攻击力；强攻不再产势。破障每点额外摧毁 50% 攻击力的护盾。收割击杀取得赤痕：每层让往后每次强攻追加 2 伤害。烈势战后清除，赤痕同局跨场保留、新局归零。':'疾击与乱舞在整招结算后，从蓝色招式中抽一次机变，避开自己、已强化、本回合已用的限次招式，以及剩余 Cost 付不起的招式。疾击＋40% 攻击力、乱舞＋2 段、突刺少 1 Cost；虚步随机带上「反击」或「下回合 +1 Cost」，成功回避时发动。强化不叠加，使用一次或结束玩家回合清除。虚步只避一次直接伤害，附加状态仍生效；敌方阶段结束清除。';
     if(s.config.spectrum==='yellow')$('spectrum-guide-copy').textContent='蚀雾持续 3 次敌方阶段，先对每名存活敌人加 5 伤害 × 3 次的侵蚀，再结算所有敌人的侵蚀，最后敌人才行动。各层独立到期、无视护盾；加深新增 12 × 3，目标已有侵蚀时改为 20 × 3。汲取只从一名猎物受到的实际侵蚀／催化伤害回复 50% 体力（无条件舍去），不回 Cost、不计过量伤害。催化消耗每层一次未来伤害，并使存活目标下次行动直接伤害降低 40%；不取消行动或附加状态。场地与标记只限本场，回复的生命可带入后续战斗。';
     $('skill-buttons').innerHTML=layoutSkills(ownSkills).map(function(id){return renderSkill(id,s);}).join('');
     if(s.config.spectrum==='green')$('spectrum-guide-copy').textContent='积翠障取得可跨回合累积的绿盾；普通护盾先承伤，每个玩家回合开始时剩余减半，绿盾只因承伤或尽绽消耗。盈生先回复体力，过量部分变成恢复储备；B 回复、支援及储备自动回血不产生储备。玩家回合开始先结算持续伤害并检查死亡，存活时每轮最多消耗生命上限 8% 的储备补血，满血不消耗。棘甲击＝90% 攻击力＋35% 绿盾＋15% 储备；繁生击＝80% 攻击力＋15% 绿盾＋50% 储备，两招都保留防护。尽绽消耗全部绿盾与储备，造成 100% 攻击力＋80% 绿盾＋120% 储备的伤害。三招都受衰弱影响，普通护盾不参与加权。本版两项防护各以上限生命为容量，战后清除，已回复体力可跨场保留。';
@@ -10246,11 +10187,11 @@ window.SceneEnvironment=(()=>{
     $('cost-preview').textContent=ready?(info.refund?'＋'+info.refund:'−'+info.cost)+' → '+(p.cost-info.cost+(info.refund||0)):combatVisual?'行动中':'暂不可用';
     $('cost-preview').setAttribute('aria-label',ready?(info.refund?'返还 '+info.refund:'消耗 '+info.cost)+' Cost，剩余 '+(p.cost-info.cost+(info.refund||0)):$('cost-preview').textContent);
     $('cost-pips').classList.toggle('large-reserve',s.config.spectrum==='cyan');
-    $('cost-pips').innerHTML=Array.from({length:p.costMax},function(_,i){return'<i class="cost-pip'+(i<p.cost?' filled':'')+(ready&&i>=p.cost-info.cost&&i<p.cost?' will-spend':'')+'"></i>';}).join('');
+    $('cost-pips').innerHTML=Array.from({length:Math.max(p.costMax,p.cost)},function(_,i){return'<i class="cost-pip'+(i<p.cost?' filled':'')+(ready&&i>=p.cost-info.cost&&i<p.cost?' will-spend':'')+'"></i>';}).join('');
     // 施放环：上弧画本色主资源，下弧画 Cost；只影响画面。
     var run=b.spectrum||{},color=s.config.spectrum,pips=null;
     if(color==='red')pips={value:run.momentum||0,max:R.SPECTRUM_TRIAL.momentumMax,spend:selectedSpend,type:'blade'};
-    else if(color==='blue')pips={value:run.evades||0,max:2,type:'card'};
+    else if(color==='blue')pips={value:run.evades||0,max:1,type:'card'};
     else if(color==='yellow'&&run.yellow)pips={value:run.yellow.fieldPulses,max:R.YELLOW_TRIAL.fieldPulses,type:'drop'};
     else if(color==='green'&&run.green)pips={value:run.green.shield,max:R.greenCaps(s).shield,type:'leaf'};
     else if(color==='purple'&&s.spectrumRun&&s.spectrumRun.purple)pips={value:s.spectrumRun.purple.members.length,max:R.PURPLE_TRIAL.maxMembers,type:'star'};
@@ -10273,13 +10214,14 @@ window.SceneEnvironment=(()=>{
     $('event-budget-note').textContent='进入时已使用 1 次额度，离开不退还。本局还可进入 '+state.eventRemaining+' 次事件。';
     if(!$('event-dialog').open)$('event-dialog').showModal();
   }
-  // 撤退没有提示词。地图事件：有保留的历练时只送历练（含本局），否则送本局的时间、地点与结果；正文遭遇只送结果。
+  // 撤退没有提示词。地图事件：有保留的历练时只送历练（含本局），否则送本局的时间、地点、场景与结果；正文遭遇只送结果。
   function resultPrompt(history){
     var outcome=P.outcome(state,meta);
     if(outcome==='retreat')return'';
     if(meta.source!=='map')return R.resultText(outcome,null);
     var context=R.resultContext(meta.context);
-    return R.historyText(history,outcome,context.place)||R.resultText(outcome,context);
+    var map=state.sceneMap||state.config.scene;
+    return R.historyText(history,outcome,context.place,map)||R.resultText(outcome,context,map);
   }
   function resultPayload(){
     if(!state||state.phase!=='ended'||!meta)return null;
@@ -10329,7 +10271,7 @@ window.SceneEnvironment=(()=>{
     ensureExitFlow();
     var result=exitPreview(),connected=bridge&&typeof bridge.sendPrompt==='function',unresolved=P.unresolved(state,meta);
     $('result-title').textContent={victory:'区域已肃清',defeat:'行动失败',retreat:'已撤离'}[result.outcome];
-    $('result-copy').textContent={victory:'敌人已全部击败。',defeat:'体力耗尽，行动失败。',retreat:'中途撤离，本次不记录。'}[result.outcome];
+    $('result-copy').textContent={victory:'敌人已全数清除。',defeat:'体力耗尽，行动失败。',retreat:'中途撤离，本次不记录。'}[result.outcome];
     $('result-stats').innerHTML='<span>清除遭遇<b>'+result.encountersCleared+' / '+result.totalEncounters+'</b></span><span>击败敌人<b>'+result.defeated+'</b></span>'+(eventsShown()||result.eventsEntered>0?'<span>进入事件<b>'+result.eventsEntered+'</b></span>':'')+'<span>战斗总回合<b>'+result.rounds+'</b></span>';
     $('result-prompt').value=result.prompt;
     $('result-history').hidden=!result.history.count;
@@ -10966,6 +10908,8 @@ window.SceneEnvironment=(()=>{
     if($('history-dialog').open)$('history-dialog').close();
     stopEnemy();deliveryError='';manualCopy=false;clearTimeout(noticeTimer);$('notice').hidden=true;refresh();
     if(keep)announce('已保留这次历练，目前共 '+savedRuns.length+' 次。');
+    // 保留成过场后，这个地图事件已结算、不能再出击：通知宿主（正文卡片）关闭小游戏，和送出后一样（2026-12-03）。
+    if(keep&&bridge&&typeof bridge.resultKept==='function'){try{bridge.resultKept(R.clone(lastResult));}catch(_){}}
     return true;
   }
   function finishDelivery(){
@@ -11044,22 +10988,97 @@ window.SceneEnvironment=(()=>{
         '<label class="skill-layout-show"><input type="checkbox" data-layout-toggle="'+esc(id)+'"'+(hidden?'':' checked')+(only?' disabled':'')+'>'+
         '<span class="skill-layout-cost" aria-label="'+cost+' Cost">'+cost+'</span><b>'+esc(skill.name)+'</b>'+(fresh?'<span class="skill-layout-new" aria-label="新学会">新</span>':'')+'</label>'+
         (text?skillFacts(text):'')+
-        '<span class="skill-layout-move"><button type="button" data-layout-move="-1" aria-label="'+esc(skill.name)+'往前"'+(index?'':' disabled')+'>▲</button>'+
-        '<button type="button" data-layout-move="1" aria-label="'+esc(skill.name)+'往后"'+(index<ids.length-1?'':' disabled')+'>▼</button></span>'+
+        '<button type="button" class="skill-layout-grip" data-layout-grip aria-label="第'+(index+1)+'招'+esc(skill.name)+'，拖动或按上下键调整顺序"'+(ids.length>1?'':' disabled')+'>'+LAYOUT_GRIP_SVG+'</button>'+
         (text?'<p class="skill-layout-desc">'+esc(text)+'</p>':'')+'</li>';
     }).join('');
   }
   // 改完立刻重画；下一场战斗开始时套用。focus：重画后把焦点放回同一个控制项。
   function applySkillLayout(focus){
     renderSkillLayout();
-    if(focus){var target=$('skill-layout-list').querySelector(focus.selector);if(target&&target.disabled)target=$('skill-layout-list').querySelector(focus.fallback);if(target)target.focus();}
+    if(focus){var target=$('skill-layout-list').querySelector(focus.selector);if(target&&target.disabled&&focus.fallback)target=$('skill-layout-list').querySelector(focus.fallback);if(target)target.focus();}
   }
-  function moveSkillLayout(id,step){
-    var ids=orderedSkills(R.commandGroups(config).skills),i=ids.indexOf(id),j=i+step;if(i<0||j<0||j>=ids.length)return;
+  // 把一招移到第 j 个位置（从 0 算起）；焦点回到同一招的把手。
+  function moveSkillLayout(id,j){
+    var ids=orderedSkills(R.commandGroups(config).skills),i=ids.indexOf(id);if(i<0||j<0||j>=ids.length||i===j)return;
     ids.splice(j,0,ids.splice(i,1)[0]);
     // 其他色谱记过的顺序保留在后面。
     skillLayout.order=ids.concat(skillLayout.order.filter(function(x){return ids.indexOf(x)<0;}));saveSkillLayout();
-    var row='[data-layout-skill="'+id+'"] ';applySkillLayout({selector:row+'[data-layout-move="'+step+'"]',fallback:row+'[data-layout-move="'+(-step)+'"]'});
+    applySkillLayout({selector:'[data-layout-skill="'+id+'"] [data-layout-grip]'});
+  }
+  // 拖动排序（2026-12-03，取代 ▲▼）：按住把手拖到目标位置再放开；把手也可以用上下键移动。
+  // 写法与正文前端 skills.js 的 dragRow 相同。拖到对话框可见区域的上下缘时，列表自动卷动。
+  var LAYOUT_GRIP_SVG='<svg viewBox="0 0 14 20" aria-hidden="true"><circle cx="4" cy="4" r="1.6"/><circle cx="10" cy="4" r="1.6"/><circle cx="4" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="4" cy="16" r="1.6"/><circle cx="10" cy="16" r="1.6"/></svg>';
+  function layoutScrollParent(el){
+    for(var item=el.parentElement;item;item=item.parentElement){if(/auto|scroll|overlay/.test(getComputedStyle(item).overflowY)&&item.scrollHeight>item.clientHeight)return item;}
+    return document.scrollingElement;
+  }
+  // 列的底色是透明或半透明时，拖动中的那一列叠上最近一层不透明的底色（对话框、面板的日间／夜间色），才不会和下方的列叠在一起看不清。
+  function layoutRowBackground(el){
+    var own=getComputedStyle(el).backgroundColor;
+    for(var item=el.parentElement;item;item=item.parentElement){
+      var c=getComputedStyle(item).backgroundColor,m=/rgba?\(([^)]*)\)/.exec(c),parts=m?m[1].split(','):[];
+      if(parts.length===3||(parts.length===4&&parseFloat(parts[3])===1))return'linear-gradient('+own+','+own+'),'+c;
+    }
+    return'';
+  }
+  function dragLayoutRow(event,grip){
+    var row=grip.closest('[data-layout-skill]'),list=row.parentElement;
+    var rows=Array.prototype.filter.call(list.children,function(el){return el.hasAttribute('data-layout-skill');}),from=rows.indexOf(row);
+    if(from<0||rows.length<2)return;
+    event.preventDefault();grip.focus({preventScroll:true});
+    var scroller=layoutScrollParent(list),page=scroller===document.scrollingElement;
+    var base=list.getBoundingClientRect().top;
+    var tops=rows.map(function(el){return el.getBoundingClientRect().top-base;}),heights=rows.map(function(el){return el.offsetHeight;});
+    var height=heights[from],step=height+(parseFloat(getComputedStyle(list).rowGap)||0);
+    var grab=event.clientY-base-tops[from],lowest=tops[rows.length-1]+heights[rows.length-1]-height;
+    var smooth=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var y=event.clientY,to=from,frame=0,done=false;
+    row.classList.add('is-dragging');row.style.background=layoutRowBackground(row);
+    if(smooth)rows.forEach(function(el){if(el!==row)el.style.transition='transform .15s ease';});
+    function move(e){y=e.clientY;}
+    function drop(){finish(true);}
+    function cancel(){finish(false);}
+    if(grip.setPointerCapture)grip.setPointerCapture(event.pointerId);
+    grip.addEventListener('pointermove',move);grip.addEventListener('pointerup',drop);grip.addEventListener('pointercancel',cancel);grip.addEventListener('lostpointercapture',cancel);
+    function tick(){
+      frame=requestAnimationFrame(tick);
+      if(scroller){
+        var box=page?{top:0,bottom:innerHeight}:scroller.getBoundingClientRect();
+        var top=Math.max(box.top,0),bottom=Math.min(box.bottom,innerHeight),edge=Math.min(48,(bottom-top)/4);
+        var speed=y<top+edge?(y-top-edge)/edge:y>bottom-edge?(y-bottom+edge)/edge:0;
+        if(speed)scroller.scrollTop+=Math.max(-1,Math.min(1,speed))*14;
+      }
+      var offset=Math.max(tops[0],Math.min(lowest,y-list.getBoundingClientRect().top-grab));
+      row.style.transform='translateY('+(offset-tops[from])+'px)';
+      var center=offset+height/2;
+      to=rows.reduce(function(n,el,i){return n+(i!==from&&center>tops[i]+heights[i]/2?1:0);},0);
+      rows.forEach(function(el,i){
+        if(i===from)return;
+        var shift=i>from&&i<=to?-step:i<from&&i>=to?step:0;
+        el.style.transform=shift?'translateY('+shift+'px)':'';
+      });
+    }
+    function finish(commit){
+      if(done)return;done=true;
+      cancelAnimationFrame(frame);
+      grip.removeEventListener('pointermove',move);grip.removeEventListener('pointerup',drop);grip.removeEventListener('pointercancel',cancel);grip.removeEventListener('lostpointercapture',cancel);
+      row.classList.remove('is-dragging');
+      rows.forEach(function(el){el.style.transform='';el.style.transition='';el.style.background='';});
+      if(commit&&to!==from&&row.isConnected&&!disposed)moveSkillLayout(row.getAttribute('data-layout-skill'),to);
+    }
+    tick();
+  }
+  function pointerSkillLayout(event){
+    if(disposed||event.button!==0)return;
+    var grip=event.target.closest&&event.target.closest('[data-layout-grip]');if(!grip||grip.disabled)return;
+    dragLayoutRow(event,grip);
+  }
+  function keySkillLayout(event){
+    var grip=event.target.closest&&event.target.closest('[data-layout-grip]'),step={ArrowUp:-1,ArrowDown:1}[event.key];
+    if(disposed||!grip||!step)return;
+    event.preventDefault();event.stopPropagation();
+    var row=grip.closest('[data-layout-skill]');
+    moveSkillLayout(row.getAttribute('data-layout-skill'),Array.prototype.indexOf.call(row.parentElement.children,row)+step);
   }
   function changeSkillLayout(event){
     var t=event.target;if(disposed||!t.matches||!t.matches('[data-layout-toggle]'))return;
@@ -11124,7 +11143,6 @@ window.SceneEnvironment=(()=>{
     if(b.id==='skill-layout-button'){openSkillLayout();return;}
     if(b.id==='close-skill-layout'){$('skill-layout-dialog').close();return;}
     if(b.id==='reset-skill-layout'){skillLayout={order:[],hidden:[],seen:skillLayout.seen};saveSkillLayout();applySkillLayout({selector:'[data-layout-toggle]'});return;}
-    if(b.hasAttribute('data-layout-move')){moveSkillLayout(b.closest('[data-layout-skill]').getAttribute('data-layout-skill'),Number(b.getAttribute('data-layout-move')));return;}
     if(b.hasAttribute('data-retreat')){openRetreat();return;}
     if(b.id==='cancel-retreat'){cancelExit();return;}
     // 重新挑战：放弃本局并回到整备（2026-10-06），保留同一地图编号；可先调整同行再出击。
@@ -11210,7 +11228,7 @@ window.SceneEnvironment=(()=>{
   function pagehide(){pageSuspended=true;cancelTransition();cancelWalking();stopEnemy();cancelCombatVisual();if(state&&!P.accepted(state,meta))discardAttempt(false);syncPresentation();save();}
   function pageshow(){if(!disposed){pageSuspended=false;refresh();}}
   function visibility(){if(document.hidden){cancelTransition();cancelWalking();stopEnemy();}syncPresentation();if(!document.hidden)scheduleEnemy();}
-  uiRoot.addEventListener('click',onClick);uiRoot.addEventListener('change',changeHistoryTime);uiRoot.addEventListener('change',changeHitSettings);uiRoot.addEventListener('change',changeMotionSettings);uiRoot.addEventListener('change',changeSkillLayout);document.addEventListener('keydown',onKey);document.addEventListener('keyup',onKeyUp);window.addEventListener('blur',stopKeyRepeat);document.addEventListener('close',onMusicClose,true);document.addEventListener('pointerdown',noteInput,true);document.addEventListener('keydown',noteInput,true);
+  uiRoot.addEventListener('click',onClick);uiRoot.addEventListener('change',changeHistoryTime);uiRoot.addEventListener('change',changeHitSettings);uiRoot.addEventListener('change',changeMotionSettings);uiRoot.addEventListener('change',changeSkillLayout);$('skill-layout-list').addEventListener('pointerdown',pointerSkillLayout);$('skill-layout-list').addEventListener('keydown',keySkillLayout);document.addEventListener('keydown',onKey);document.addEventListener('keyup',onKeyUp);window.addEventListener('blur',stopKeyRepeat);document.addEventListener('close',onMusicClose,true);document.addEventListener('pointerdown',noteInput,true);document.addEventListener('keydown',noteInput,true);
   $('companion-portraits').addEventListener('scroll',scheduleCompanionControls,{passive:true});
   $('companion-rail').addEventListener('pointerdown',onCompanionPointerDown,{passive:true});
   if(typeof ResizeObserver==='function'){companionObserver=new ResizeObserver(scheduleCompanionControls);companionObserver.observe($('companion-portraits'));}
@@ -11327,7 +11345,7 @@ window.SceneEnvironment=(()=>{
       $('companion-portraits').removeEventListener('scroll',scheduleCompanionControls);
       $('companion-rail').removeEventListener('pointerdown',onCompanionPointerDown);
       window.removeEventListener('resize',scheduleCompanionControls);
-      uiRoot.removeEventListener('click',onClick);uiRoot.removeEventListener('change',changeHistoryTime);uiRoot.removeEventListener('change',changeHitSettings);uiRoot.removeEventListener('change',changeMotionSettings);uiRoot.removeEventListener('change',changeSkillLayout);document.removeEventListener('keydown',onKey);document.removeEventListener('keyup',onKeyUp);window.removeEventListener('blur',stopKeyRepeat);stopKeyRepeat();document.removeEventListener('close',onMusicClose,true);document.removeEventListener('pointerdown',noteInput,true);document.removeEventListener('keydown',noteInput,true);
+      uiRoot.removeEventListener('click',onClick);uiRoot.removeEventListener('change',changeHistoryTime);uiRoot.removeEventListener('change',changeHitSettings);uiRoot.removeEventListener('change',changeMotionSettings);uiRoot.removeEventListener('change',changeSkillLayout);$('skill-layout-list').removeEventListener('pointerdown',pointerSkillLayout);$('skill-layout-list').removeEventListener('keydown',keySkillLayout);document.removeEventListener('keydown',onKey);document.removeEventListener('keyup',onKeyUp);window.removeEventListener('blur',stopKeyRepeat);stopKeyRepeat();document.removeEventListener('close',onMusicClose,true);document.removeEventListener('pointerdown',noteInput,true);document.removeEventListener('keydown',noteInput,true);
       document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',pagehide);window.removeEventListener('pageshow',pageshow);
       ['help-dialog','skill-layout-dialog','retreat-dialog','event-dialog','history-dialog'].forEach(function(id){$(id).removeEventListener('close',onModalClose);if($(id).open)$(id).close();});
       $('retreat-dialog').removeEventListener('cancel',onRetreatCancel);
