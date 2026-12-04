@@ -29,6 +29,9 @@
 # 素材（資料夾內都是主檔用到的檔案）
 !/assets/
 !/scene/
+# 書角與銘牌改用 assets/ui/polish/ 的新版（2026-12-05），舊圖留在本機
+/assets/ui/refresh/corner-guard-19139962.webp
+/assets/ui/refresh/plate-484ec70c.webp
 # 待機動畫改用圖集（idle-atlas.webp），原本的 idle.webp 不上傳
 /assets/actors/*/idle.webp
 # 戰鬥立繪與背景改用 WebP（2026-11-14），原本的 PNG 不上傳

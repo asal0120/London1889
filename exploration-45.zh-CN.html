@@ -1819,6 +1819,8 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
   --vr-corner-guard-bl: url("./exploration-runtime/journal-materials/corner-guard-bl.webp");
   --vr-corner-guard-br: url("./exploration-runtime/journal-materials/corner-guard-br.webp");
   --vr-spine-band: url("./exploration-runtime/journal-materials/spine-band.png");
+  --vr-mp-leather: url("./exploration-runtime/journal-materials/mp-leather.webp");
+  --vr-mp-paper-cotton: url("./exploration-runtime/journal-materials/mp-paper-cotton.webp");
   --vr-tape: url("./exploration-runtime/journal-materials/tape.webp");
   --vr-plate: url("./exploration-runtime/journal-materials/plate.webp");
   --vr-rivet: url("./exploration-runtime/journal-materials/rivet.webp");
@@ -1835,12 +1837,13 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell .app:is([data-scene="prep"], [data-scene="ended"]) {
   background-image:
     var(--vr-corner-guard), var(--vr-corner-guard-tr), var(--vr-corner-guard-bl), var(--vr-corner-guard-br),
-    var(--leather-grain), radial-gradient(ellipse at 15% 0, var(--cream-66a12), transparent 62%), linear-gradient(115deg, var(--cover-hi), var(--cover-mid) 28%, var(--cover-lo));
-  background-size: 34px 34px, 34px 34px, 34px 34px, 34px 34px, 128px 128px, 100% 100%, 100% 100%;
+    var(--vr-mp-leather), radial-gradient(ellipse at 15% 0, var(--cream-66a12), transparent 62%), linear-gradient(115deg, var(--cover-hi), var(--cover-mid) 28%, var(--cover-lo));
+  background-size: 40px 40px, 40px 40px, 40px 40px, 40px 40px, 192px 192px, 100% 100%, 100% 100%;
   background-position: 0 0, 100% 0, 0 100%, 100% 100%, 0 0, 0 0, 0 0;
   background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat, no-repeat, no-repeat;
   background-blend-mode: normal, normal, normal, normal, soft-light, normal, normal;
 }
+
 .game-shell .app:is([data-scene="prep"], [data-scene="ended"])::before {
   width: 24px;
   background:
@@ -1848,87 +1851,192 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
     var(--vr-spine-band) 0 62% / 100% 12px no-repeat, var(--vr-spine-band) 0 85% / 100% 12px no-repeat,
     linear-gradient(90deg, var(--shade-20), var(--cream-76a09) 4px, var(--shade-27) 9px, transparent);
 }
+
 /* 页首纸条加纸胶带 */
-.game-shell .app:is([data-scene="prep"], [data-scene="ended"]) .brand-mark { position: relative; }
-.game-shell .app:is([data-scene="prep"], [data-scene="ended"]) .brand > div::after {
-  content: ""; position: absolute; top: -9px; right: 22px; width: 54px; height: 16px; pointer-events: none;
-  background: var(--vr-tape) center / 100% 100% no-repeat; transform: rotate(4deg);
+.game-shell .app:is([data-scene="prep"], [data-scene="ended"]) .brand-mark {
+  position: relative;
+}
+
+.game-shell .app:is([data-scene="prep"], [data-scene="ended"]) .brand>div::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  right: 22px;
+  width: 54px;
+  height: 16px;
+  pointer-events: none;
+  background: var(--vr-tape) center / 100% 100% no-repeat;
+  transform: rotate(4deg);
 }
 
 /* ── 纸页：改用日间纸色的变量，原有规则自动套用；再叠上正文前端的纸张晕边 ── */
 .game-shell .app:is([data-scene="prep"], [data-scene="ended"]) :is(.dossier, .loadout, .result-story) {
-  --paper: var(--cream-86); --paper-raised: #e8d8b5; --panel: #dfcea9; --panel2: #d4bd95;
-  --control: #e8d8b5; --control-hover: #dfc9a0; --selected: #dbc69b;
-  --text: #3f2c1a; --strong: #2a1d12; --muted: #6f5739;
-  --gold: #7a5320; --rose: #9a3624; --line: #88653166; --line-soft: #88653130;
-  --focus: var(--brown-27); --shadow: #190d0366;
-  color-scheme: light; color: var(--text);
+  --paper: var(--cream-86);
+  --paper-raised: #e8d8b5;
+  --panel: #dfcea9;
+  --panel2: #d4bd95;
+  --control: #e8d8b5;
+  --control-hover: #dfc9a0;
+  --selected: #dbc69b;
+  --text: #3f2c1a;
+  --strong: #2a1d12;
+  --muted: #6f5739;
+  --gold: #7a5320;
+  --rose: #9a3624;
+  --line: #88653166;
+  --line-soft: #88653130;
+  --focus: var(--brown-27);
+  --shadow: #190d0366;
+  color-scheme: light;
+  color: var(--text);
   border-color: var(--brown-29a33);
   background-color: var(--paper);
-  background-image: var(--vr-edge-light), var(--paper-grain);
-  background-size: 100% 100%, auto; background-repeat: no-repeat, repeat; background-blend-mode: normal, soft-light;
+  background-image: var(--vr-edge-light), var(--vr-mp-paper-cotton);
+  background-size: 100% 100%, 240px 240px;
+  background-repeat: no-repeat, repeat;
+  background-blend-mode: normal, soft-light;
   box-shadow: 0 1px 0 var(--veil-25) inset, 0 4px 12px var(--shade-47);
 }
+
 /* 右侧的整备卡与结算的决定区用较深的纸（索引卡） */
-.game-shell .app:is([data-scene="prep"], [data-scene="ended"]) :is(.loadout, .result-story) { --paper: #e6d3a8; }
+.game-shell .app:is([data-scene="prep"], [data-scene="ended"]) :is(.loadout, .result-story) {
+  --paper: #e6d3a8;
+}
 
 /* ── 出击准备 ─────────────────────────────────── */
 /* 原本的镀金画框（深色用）隐藏，改用双线标题 */
-.game-shell .app[data-scene="prep"] .loadout > .prep-frame { visibility: hidden; } /* 不用 display:none：画框程式依画布尺寸绘制，尺寸为 0 会出错 */
-.game-shell .app[data-scene="prep"] .loadout:has(> .prep-frame) { border-color: var(--brown-29a33); }
-.game-shell .app[data-scene="prep"] .loadout .section-head { border-bottom: 3px double var(--line) !important; }
-.game-shell .app[data-scene="prep"] .loadout .section-head h2 { color: var(--rose); }
-.game-shell .app[data-scene="prep"] .loadout .loadout-stats span + span { border-left: 1px dashed var(--line); }
-.game-shell .app[data-scene="prep"] .loadout .loadout-stats span { flex: 1; }
+.game-shell .app[data-scene="prep"] .loadout>.prep-frame {
+  visibility: hidden;
+}
+
+/* 不用 display:none：画框程式依画布尺寸绘制，尺寸为 0 会出错 */
+.game-shell .app[data-scene="prep"] .loadout:has(> .prep-frame) {
+  border-color: var(--brown-29a33);
+}
+
+.game-shell .app[data-scene="prep"] .loadout .section-head {
+  border-bottom: 3px double var(--line) !important;
+}
+
+.game-shell .app[data-scene="prep"] .loadout .section-head h2 {
+  color: var(--rose);
+}
+
+.game-shell .app[data-scene="prep"] .loadout .loadout-stats span+span {
+  border-left: 1px dashed var(--line);
+}
+
+.game-shell .app[data-scene="prep"] .loadout .loadout-stats span {
+  flex: 1;
+}
+
 /* 队友：相纸，选中时红框；封蜡勾选维持原样 */
 .game-shell .app[data-scene="prep"] .loadout .support-seal,
 .game-shell[data-theme] .app[data-scene="prep"] .loadout .support-seal {
-  padding: 4px 4px 0; border-radius: var(--radius-hair); background: var(--cream-90); box-shadow: 1px 2px 4px #28190a59;
+  padding: 4px 4px 0;
+  border-radius: var(--radius-hair);
+  background: var(--cream-90);
+  box-shadow: 1px 2px 4px #28190a59;
 }
-.game-shell .app[data-scene="prep"] .loadout .support-option:nth-child(odd) .support-seal { transform: rotate(-2deg); }
-.game-shell .app[data-scene="prep"] .loadout .support-option:nth-child(even) .support-seal { transform: rotate(1.5deg); }
-.game-shell .app[data-scene="prep"] .loadout .support-seal > *,
-.game-shell[data-theme] .app[data-scene="prep"] .loadout .support-seal > * { border-radius: 0; background: #e6dac0; filter: grayscale(.85) sepia(.15) opacity(.8); }
-.game-shell[data-theme] .app[data-scene="prep"] .loadout .support-option[aria-pressed="true"] .support-seal { background: var(--cream-90); box-shadow: 0 0 0 2px var(--rose), 1px 3px 6px #28190a66; }
-.game-shell[data-theme] .app[data-scene="prep"] .loadout .support-option[aria-pressed="true"] .support-seal > * { filter: sepia(.1); }
-.game-shell .app[data-scene="prep"] .loadout .support-option[aria-pressed="true"] .support-copy b { color: var(--rose); }
-/* 原本左侧的卷宗已改为封面（prep-cover.css） */
-.game-shell .app[data-scene="prep"] .prep-hint { color: var(--muted); }
 
-/* ── 黄铜铭牌按钮（确认出击、结算选项）──────────── */
-/* 铭牌图用九宫格（同正文地图列）：四角雕花与双线边框固定大小，只拉长中间，手机撑满整列时不会被压扁。 */
+.game-shell .app[data-scene="prep"] .loadout .support-option:nth-child(odd) .support-seal {
+  transform: rotate(-2deg);
+}
+
+.game-shell .app[data-scene="prep"] .loadout .support-option:nth-child(even) .support-seal {
+  transform: rotate(1.5deg);
+}
+
+.game-shell .app[data-scene="prep"] .loadout .support-seal>*,
+.game-shell[data-theme] .app[data-scene="prep"] .loadout .support-seal>* {
+  border-radius: 0;
+  background: #e6dac0;
+  filter: grayscale(.85) sepia(.15) opacity(.8);
+}
+
+.game-shell[data-theme] .app[data-scene="prep"] .loadout .support-option[aria-pressed="true"] .support-seal {
+  background: var(--cream-90);
+  box-shadow: 0 0 0 2px var(--rose), 1px 3px 6px #28190a66;
+}
+
+.game-shell[data-theme] .app[data-scene="prep"] .loadout .support-option[aria-pressed="true"] .support-seal>* {
+  filter: sepia(.1);
+}
+
+.game-shell .app[data-scene="prep"] .loadout .support-option[aria-pressed="true"] .support-copy b {
+  color: var(--rose);
+}
+
+/* 原本左侧的卷宗已改为封面（prep-cover.css） */
+.game-shell .app[data-scene="prep"] .prep-hint {
+  color: var(--muted);
+}
+
+/* ── 黄铜铭牌按钮（确认出击、结算选项；已改用 M3 皮革嵌铜双线，角钉内置于九宫格） ── */
 .game-shell .app[data-scene="prep"] #start-button,
 .game-shell .app[data-scene="ended"] .result-story :is(.primary, .secondary) {
-  -webkit-mask: none; mask: none; border: 0; border-radius: var(--radius-xs);
+  -webkit-mask: none;
+  mask: none;
+  border: 0;
+  border-radius: var(--radius-xs);
   border-image: var(--vr-plate) 24 fill / 12px stretch;
-  color: #f6e2ae; text-shadow: 0 1px 0 var(--shade-73); letter-spacing: .12em;
-  background:
-    var(--vr-rivet) 5px 5px / 6px 6px no-repeat, var(--vr-rivet) calc(100% - 5px) 5px / 6px 6px no-repeat,
-    var(--vr-rivet) 5px calc(100% - 5px) / 6px 6px no-repeat, var(--vr-rivet) calc(100% - 5px) calc(100% - 5px) / 6px 6px no-repeat;
-  box-shadow: 0 2px 4px var(--shade-40);
+  color: #f6e4ba;
+  text-shadow: 0 1px 2px rgba(10, 5, 1, .78);
+  letter-spacing: .12em;
+  background: none;
+  box-shadow: 0 3px 8px var(--shade-40);
 }
+
 .game-shell .app[data-scene="prep"] #start-button:hover:not(:disabled),
 .game-shell .app[data-scene="ended"] .result-story :is(.primary, .secondary):hover:not(:disabled) {
-  background:
-    var(--vr-rivet) 5px 5px / 6px 6px no-repeat, var(--vr-rivet) calc(100% - 5px) 5px / 6px 6px no-repeat,
-    var(--vr-rivet) 5px calc(100% - 5px) / 6px 6px no-repeat, var(--vr-rivet) calc(100% - 5px) calc(100% - 5px) / 6px 6px no-repeat;
-  filter: brightness(1.12);
+  background: none;
+  filter: brightness(1.10);
 }
-.game-shell .app[data-scene="prep"] #start-button { padding-inline: 30px; }
-.game-shell .app[data-scene="ended"] .result-story :is(.primary, .secondary) { min-height: 44px; padding: 10px 20px; }
+
+.game-shell .app[data-scene="prep"] #start-button {
+  padding-inline: 30px;
+}
+
+.game-shell .app[data-scene="ended"] .result-story :is(.primary, .secondary) {
+  min-height: 44px;
+  padding: 10px 20px;
+}
 
 /* ── 行动结算 ─────────────────────────────────── */
 /* 顶端印记改为封蜡 */
 .game-shell .app[data-scene="ended"] .result-symbol {
-  color: transparent; border: 0; border-radius: 0; padding: 0; box-shadow: none;
-  background: var(--vr-wax) center / contain no-repeat; transform: rotate(-8deg); filter: drop-shadow(0 2px 2px var(--shade-40));
+  color: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+  background: var(--vr-wax) center / contain no-repeat;
+  transform: rotate(-8deg);
+  filter: drop-shadow(0 2px 2px var(--shade-40));
 }
-.game-shell .app[data-scene="ended"] .result-stats { border-top: 3px double var(--line); }
-.game-shell .app[data-scene="ended"] .result-stats > span + span { border-left: 1px dashed var(--line); }
-.game-shell .app[data-scene="ended"] .result-stats b { color: var(--rose); }
+
+.game-shell .app[data-scene="ended"] .result-stats {
+  border-top: 3px double var(--line);
+}
+
+.game-shell .app[data-scene="ended"] .result-stats>span+span {
+  border-left: 1px dashed var(--line);
+}
+
+.game-shell .app[data-scene="ended"] .result-stats b {
+  color: var(--rose);
+}
+
 .game-shell .app[data-scene="ended"] .result-story h2,
-.game-shell .app[data-scene="ended"] #exit-flow h3 { color: var(--rose); }
-.game-shell .app[data-scene="ended"] .result-story :is(select, textarea) { border-color: var(--line); background: #fff8e640; color: var(--text); }
+.game-shell .app[data-scene="ended"] #exit-flow h3 {
+  color: var(--rose);
+}
+
+.game-shell .app[data-scene="ended"] .result-story :is(select, textarea) {
+  border-color: var(--line);
+  background: #fff8e640;
+  color: var(--text);
+}
 </style>
 <!-- END_EXPLORATION_PRESENTATION_JOURNAL_SKIN_STYLE -->
 <!-- BEGIN_EXPLORATION_PRESENTATION_PREP_COVER_STYLE -->

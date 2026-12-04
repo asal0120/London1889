@@ -1819,6 +1819,8 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
   --vr-corner-guard-bl: url("./exploration-runtime/journal-materials/corner-guard-bl.webp");
   --vr-corner-guard-br: url("./exploration-runtime/journal-materials/corner-guard-br.webp");
   --vr-spine-band: url("./exploration-runtime/journal-materials/spine-band.png");
+  --vr-mp-leather: url("./exploration-runtime/journal-materials/mp-leather.webp");
+  --vr-mp-paper-cotton: url("./exploration-runtime/journal-materials/mp-paper-cotton.webp");
   --vr-tape: url("./exploration-runtime/journal-materials/tape.webp");
   --vr-plate: url("./exploration-runtime/journal-materials/plate.webp");
   --vr-rivet: url("./exploration-runtime/journal-materials/rivet.webp");
@@ -1835,8 +1837,8 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell .app:is([data-scene="prep"], [data-scene="ended"]) {
   background-image:
     var(--vr-corner-guard), var(--vr-corner-guard-tr), var(--vr-corner-guard-bl), var(--vr-corner-guard-br),
-    var(--leather-grain), radial-gradient(ellipse at 15% 0, var(--cream-66a12), transparent 62%), linear-gradient(115deg, var(--cover-hi), var(--cover-mid) 28%, var(--cover-lo));
-  background-size: 34px 34px, 34px 34px, 34px 34px, 34px 34px, 128px 128px, 100% 100%, 100% 100%;
+    var(--vr-mp-leather), radial-gradient(ellipse at 15% 0, var(--cream-66a12), transparent 62%), linear-gradient(115deg, var(--cover-hi), var(--cover-mid) 28%, var(--cover-lo));
+  background-size: 40px 40px, 40px 40px, 40px 40px, 40px 40px, 192px 192px, 100% 100%, 100% 100%;
   background-position: 0 0, 100% 0, 0 100%, 100% 100%, 0 0, 0 0, 0 0;
   background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat, no-repeat, no-repeat;
   background-blend-mode: normal, normal, normal, normal, soft-light, normal, normal;
@@ -1865,8 +1867,8 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
   color-scheme: light; color: var(--text);
   border-color: var(--brown-29a33);
   background-color: var(--paper);
-  background-image: var(--vr-edge-light), var(--paper-grain);
-  background-size: 100% 100%, auto; background-repeat: no-repeat, repeat; background-blend-mode: normal, soft-light;
+  background-image: var(--vr-edge-light), var(--vr-mp-paper-cotton);
+  background-size: 100% 100%, 240px 240px; background-repeat: no-repeat, repeat; background-blend-mode: normal, soft-light;
   box-shadow: 0 1px 0 var(--veil-25) inset, 0 4px 12px var(--shade-47);
 }
 /* 右侧的整备卡与结算的决定区用较深的纸（索引卡） */
@@ -1895,24 +1897,19 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 /* 原本左侧的卷宗已改为封面（prep-cover.css） */
 .game-shell .app[data-scene="prep"] .prep-hint { color: var(--muted); }
 
-/* ── 黄铜铭牌按钮（确认出击、结算选项）──────────── */
-/* 铭牌图用九宫格（同正文地图列）：四角雕花与双线边框固定大小，只拉长中间，手机撑满整列时不会被压扁。 */
+/* ── 黄铜铭牌按钮（确认出击、结算选项；已改用 M3 皮革嵌铜双线，角钉内置于九宫格） ── */
 .game-shell .app[data-scene="prep"] #start-button,
 .game-shell .app[data-scene="ended"] .result-story :is(.primary, .secondary) {
   -webkit-mask: none; mask: none; border: 0; border-radius: var(--radius-xs);
   border-image: var(--vr-plate) 24 fill / 12px stretch;
-  color: #f6e2ae; text-shadow: 0 1px 0 var(--shade-73); letter-spacing: .12em;
-  background:
-    var(--vr-rivet) 5px 5px / 6px 6px no-repeat, var(--vr-rivet) calc(100% - 5px) 5px / 6px 6px no-repeat,
-    var(--vr-rivet) 5px calc(100% - 5px) / 6px 6px no-repeat, var(--vr-rivet) calc(100% - 5px) calc(100% - 5px) / 6px 6px no-repeat;
-  box-shadow: 0 2px 4px var(--shade-40);
+  color: #f6e4ba; text-shadow: 0 1px 2px rgba(10, 5, 1, .78); letter-spacing: .12em;
+  background: none;
+  box-shadow: 0 3px 8px var(--shade-40);
 }
 .game-shell .app[data-scene="prep"] #start-button:hover:not(:disabled),
 .game-shell .app[data-scene="ended"] .result-story :is(.primary, .secondary):hover:not(:disabled) {
-  background:
-    var(--vr-rivet) 5px 5px / 6px 6px no-repeat, var(--vr-rivet) calc(100% - 5px) 5px / 6px 6px no-repeat,
-    var(--vr-rivet) 5px calc(100% - 5px) / 6px 6px no-repeat, var(--vr-rivet) calc(100% - 5px) calc(100% - 5px) / 6px 6px no-repeat;
-  filter: brightness(1.12);
+  background: none;
+  filter: brightness(1.10);
 }
 .game-shell .app[data-scene="prep"] #start-button { padding-inline: 30px; }
 .game-shell .app[data-scene="ended"] .result-story :is(.primary, .secondary) { min-height: 44px; padding: 10px 20px; }
