@@ -744,9 +744,9 @@
 .rpg-v7-root .tabRow button:hover:not([aria-pressed="true"]) {
     background: linear-gradient(180deg, var(--tab-hover-hi), var(--tab-hover-lo));
 }
-/* 手机与中间宽度都用 18px（高度 44px 不变）；卡片宽 700px 以上在 refresh.css 放大到 22px。 */
+/* 手机与中间宽度都用 16px（高度 44px 不变）；卡片宽 700px 以上在 refresh.css 放大到 22px。 */
 .rpg-v7-root .tabRow button .cn {
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 700;
     letter-spacing: .06em;
     line-height: 1.2;
@@ -2643,7 +2643,7 @@
 .rpg-v7-root .uiMapToggleAction span { font-size: 20px; }
 @container rpg-card (max-width: 560px) {
   .rpg-v7-root .uiMapToggle { gap: 6px; padding-inline: 9px 4px; }
-  .rpg-v7-root .uiMapToggleTitle { font-size: 13px; letter-spacing: 0; }
+  .rpg-v7-root .uiMapToggleTitle { font-size: 15px; letter-spacing: 0; }
   .rpg-v7-root .uiMapEmblem { font-size: 25px; }
   .rpg-v7-root .uiMapToggleAction { font-size: 12px; gap: 0; padding-inline: 8px; }
   .rpg-v7-root .uiMapNotice:not(:empty) { padding-inline: 5px; }
@@ -2979,7 +2979,8 @@
   box-shadow: 0 2px 4px var(--shade-35);
 }
 .rpg-v7-root.d-refresh .uiMapZone { overflow: hidden; }
-.rpg-v7-root.d-refresh .uiMapToggle { color: #f2dca6; text-shadow: 0 1px 0 var(--shade-60); padding: 4px 8px 4px 12px; gap: 8px; min-width: 0; }
+/* 右侧内距 12px：「查看」不贴在铭牌内侧的金框上（金框约 9px 宽）。 */
+.rpg-v7-root.d-refresh .uiMapToggle { color: #f2dca6; text-shadow: 0 1px 0 var(--shade-60); padding: 4px 12px; gap: 8px; min-width: 0; }
 .rpg-v7-root.d-refresh .uiMapEmblem {
   flex: 0 0 24px; width: 24px; height: 24px; font-size: 0; opacity: 1; margin-left: 0;
   background: var(--vr-compass) center / contain no-repeat;
@@ -3092,11 +3093,11 @@
 /* 窄版：封蜡缩小；两者并排放不下，「查看」会被挤出底板。
    有新事件时两者叠在同一位置，各停约 3 秒轮流淡入淡出；位置宽度取较宽的一个，切换时「查看」不移动。
    只改透明度、不改文字，萤幕阅读器不会重复报读。看完（或没有新事件）时只有事件数。
-   新事件右侧不留内距，两段文字的字尾对齐。减少动态时不轮流，只显示新事件。 */
+   两段文字的字尾对齐，都和「查看」相距 10px（外框右侧 5px＋间距 5px）。减少动态时不轮流，只显示新事件。 */
 @container rpg-card (max-width: 360px) {
-  .rpg-v7-root.d-refresh .uiMapToggle { gap: 5px; padding-inline: 8px 6px; }
+  .rpg-v7-root.d-refresh .uiMapToggle { gap: 5px; padding-inline: 8px 12px; }
   .rpg-v7-root.d-refresh .uiMapToggleTitle { letter-spacing: .02em; }
-  .rpg-v7-root.d-refresh .uiMapStatus { display: grid; align-items: center; justify-items: end; min-width: 0; margin-left: auto; }
+  .rpg-v7-root.d-refresh .uiMapStatus { display: grid; align-items: center; justify-items: end; min-width: 0; margin-left: auto; padding-right: 5px; }
   .rpg-v7-root.d-refresh .uiMapStatus > * { grid-area: 1 / 1; margin-left: 0; }
   .rpg-v7-root.d-refresh .uiMapNotice:not(:empty) { padding-inline: 19px 0; }
   .rpg-v7-root.d-refresh .uiMapNotice:not(:empty)::before { width: 16px; height: 16px; }
@@ -3174,9 +3175,9 @@
   .rpg-v7-root.d-refresh .tabRow button { min-height: 52px; }
   .rpg-v7-root.d-refresh .tabRow button .cn { font-size: 22px; }
   .rpg-v7-root.d-refresh .tabRow button .en { font-size: 11px; }
-  .rpg-v7-root.d-refresh .uiMapToggle { gap: 12px; padding-inline: 16px 10px; }
+  .rpg-v7-root.d-refresh .uiMapToggle { gap: 12px; padding-inline: 16px; }
   .rpg-v7-root.d-refresh .uiMapEmblem { flex-basis: 30px; width: 30px; height: 30px; }
-  .rpg-v7-root.d-refresh .uiMapToggleTitle { font-size: 18px; }
+  .rpg-v7-root.d-refresh .uiMapToggleTitle { font-size: 22px; }
   .rpg-v7-root.d-refresh .uiMapCount,
   .rpg-v7-root.d-refresh .uiMapNotice:not(:empty) { font-size: 14px; }
   .rpg-v7-root.d-refresh .uiMapNotice:not(:empty) { padding-left: 28px; }
