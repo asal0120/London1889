@@ -715,7 +715,7 @@
     padding: 1px 2px 3px;
     margin-top: -1px;
 }
-/* 手机隐藏英文并缩小基准宽；空间不足时在页签列内横滑。
+/* 手机缩小基准宽；空间不足时在页签列内横滑。
    维持单列及可点击高度，避免新增技能入口后出现 5+1 折行。
 
    页签移到面板下方后，书签的方向不用改：
@@ -744,13 +744,17 @@
 .rpg-v7-root .tabRow button:hover:not([aria-pressed="true"]) {
     background: linear-gradient(180deg, var(--tab-hover-hi), var(--tab-hover-lo));
 }
+/* 手机与中间宽度都用 18px（高度 44px 不变）；卡片宽 700px 以上在 refresh.css 放大到 22px。 */
 .rpg-v7-root .tabRow button .cn {
-    font-size: 14px;
+    font-size: 18px;
     font-weight: 700;
     letter-spacing: .06em;
     line-height: 1.2;
 }
+/* 英文副标在所有宽度都隐藏（2026-12-09），让中文标签放大。
+   要恢复时删掉这里的 display: none；各宽度的副标字级规则都还在。 */
 .rpg-v7-root .tabRow button .en {
+    display: none;
     font-family: var(--sans);
     font-size: 10px;
     letter-spacing: .1em;
@@ -1381,10 +1385,6 @@
     .rpg-v7-root .text-display.show-drop-cap > p:first-child::first-letter { font-size: 2.8em; }
     .rpg-v7-root .partyStrip { grid-auto-columns: minmax(86px, 1fr); }
     .rpg-v7-root .tabRow button { flex-basis: 44px; min-width: 44px; }
-    .rpg-v7-root .tabRow button .cn { font-size: 13px; }
-    /* 窄萤幕下藏掉英文小标：中文只要 28px，但 ACTIONS/STORAGE 展开约 40px，
-       是它们在撑宽页签、逼出多余的折行。中文已足够辨识，英文属装饰。 */
-    .rpg-v7-root .tabRow button .en { display: none; }
     .rpg-v7-root .timeText { font-size: 12.5px; }
 }
 
@@ -3092,13 +3092,13 @@
 /* 窄版：封蜡缩小；两者并排放不下，「查看」会被挤出底板。
    有新事件时两者叠在同一位置，各停约 3 秒轮流淡入淡出；位置宽度取较宽的一个，切换时「查看」不移动。
    只改透明度、不改文字，萤幕阅读器不会重复报读。看完（或没有新事件）时只有事件数。
-   减少动态时不轮流，只显示新事件。 */
+   新事件右侧不留内距，两段文字的字尾对齐。减少动态时不轮流，只显示新事件。 */
 @container rpg-card (max-width: 360px) {
   .rpg-v7-root.d-refresh .uiMapToggle { gap: 5px; padding-inline: 8px 6px; }
   .rpg-v7-root.d-refresh .uiMapToggleTitle { letter-spacing: .02em; }
   .rpg-v7-root.d-refresh .uiMapStatus { display: grid; align-items: center; justify-items: end; min-width: 0; margin-left: auto; }
   .rpg-v7-root.d-refresh .uiMapStatus > * { grid-area: 1 / 1; margin-left: 0; }
-  .rpg-v7-root.d-refresh .uiMapNotice:not(:empty) { padding-left: 19px; }
+  .rpg-v7-root.d-refresh .uiMapNotice:not(:empty) { padding-inline: 19px 0; }
   .rpg-v7-root.d-refresh .uiMapNotice:not(:empty)::before { width: 16px; height: 16px; }
   .rpg-v7-root.d-refresh .uiMapToggle.has-unread .uiMapNotice { animation: vr-map-swap 6s ease-in-out infinite; }
   .rpg-v7-root.d-refresh .uiMapToggle.has-unread .uiMapCount { animation: vr-map-swap 6s ease-in-out -3s infinite; }
@@ -3169,9 +3169,10 @@
   .rpg-v7-root.d-refresh .ctrlRow .nc-music-controls .music-toggle { width: 46px; min-width: 46px; height: 38px; min-height: 38px; font-size: 18px; }
   .rpg-v7-root.d-refresh .ctrlRow .nc-music-controls .music-open { width: 34px; min-width: 34px; height: 38px; min-height: 38px; }
   .rpg-v7-root.d-refresh .ctrlRow .nc-music-controls .music-open svg { width: 16px; height: 16px; }
-  /* 页签与地图列一起放大；地图列高度不变（--ui-map-reserved 依它计算），只放大文字与图示。 */
+  /* 页签与地图列一起放大；地图列高度不变（--ui-map-reserved 依它计算），只放大文字与图示。
+     英文副标已全部隐藏（见主档 .tabRow button .en），中文放大到 22px，页签高度仍是 52px。 */
   .rpg-v7-root.d-refresh .tabRow button { min-height: 52px; }
-  .rpg-v7-root.d-refresh .tabRow button .cn { font-size: 16px; }
+  .rpg-v7-root.d-refresh .tabRow button .cn { font-size: 22px; }
   .rpg-v7-root.d-refresh .tabRow button .en { font-size: 11px; }
   .rpg-v7-root.d-refresh .uiMapToggle { gap: 12px; padding-inline: 16px 10px; }
   .rpg-v7-root.d-refresh .uiMapEmblem { flex-basis: 30px; width: 30px; height: 30px; }
@@ -9020,7 +9021,7 @@ var NewCardAlbumData = (function () {
         function syncMapNotice() {
             var count = mapEvents.length, unread = mapUnreadIds().length;
             var countText = count ? count + ' 个事件' : '暂无事件';
-            var noticeText = unread ? unread + ' 则新事件' : '';
+            var noticeText = unread ? unread + ' 个新事件' : '';
             var notice = root.querySelector('.uiMapNotice');
             if (notice.textContent !== noticeText) notice.textContent = noticeText;
             root.querySelector('.uiMapCount').textContent = countText;
