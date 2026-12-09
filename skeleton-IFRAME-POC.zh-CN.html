@@ -4224,6 +4224,18 @@
   outline-offset: 4px;
 }
 
+/* ── 8b. 暗色正文纸纹（与状态面板同用无云斑棉纸，与浅色共用滑杆视觉对齐） ─ */
+/* 原本暗色正文沿用旧版 SVG 杂讯拉伸（--dp-noise-scale: 1），在深底上易出现粗粒云斑并
+   把底色拉灰；改用现成 --vr-mp-paper-cotton-dark 无缝平铺并校准对比，使共用「纸纹浓度」
+   在浅色与暗色模式下的视觉份量一致、不拉亮深色底面。 */
+.rpg-v7-root.d-paper-proposal.d-refresh:not(.light-mode).tex-local .pageWrap::before {
+  background-image: var(--vr-mp-paper-cotton-dark);
+  background-size: 240px 240px;
+  mix-blend-mode: soft-light;
+  filter: contrast(3.5);
+  opacity: var(--texOpacity, .34);
+}
+
 /* ── 9. 正文纸页四角内框角饰（P2 古典书版星菱折角 SVG） ──────────── */
 .rpg-v7-root.d-paper-proposal.d-refresh .dPaperEdges {
   --dp-corner-size: 24px;
