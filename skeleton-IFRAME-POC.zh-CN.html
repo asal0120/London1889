@@ -5606,7 +5606,8 @@ var NewCardAmbience = (function ambienceModule() {
       if (Number.isFinite(saved.volume) && saved.volume >= 0 && saved.volume <= 1) volume = saved.volume;
     } catch (_) {}
     function state() {
-      var requested = !disposed && !suspended && enabled && volume > 0 && !host.document.hidden && weather === 'rain';
+      // 切到其他分页时照常播放（2026-12-10，使用者要求声音设定一致，同背景音乐）；只有页面进入返回快取时暂停。
+      var requested = !disposed && !suspended && enabled && volume > 0 && weather === 'rain';
       return {enabled, volume, weather, source: copy(rain), owner, clients: clients.size,
         requested, ready: requested && Boolean(rain.src), disposed, lastError, playbackImplemented: true,
         playing: Boolean(node) && Boolean(audioContext) && audioContext.state === 'running' || Boolean(element) && !element.paused};
@@ -5755,7 +5756,6 @@ var NewCardAmbience = (function ambienceModule() {
       stopNode(); stopElement();
       if (audioContext) { audioContext.onstatechange = null; audioContext.close().catch(() => {}); audioContext = null; }
       UNLOCK.forEach(type => host.document.removeEventListener(type, unlock, true));
-      host.document.removeEventListener('visibilitychange', notify);
       host.removeEventListener('pagehide', pagehide);
       host.removeEventListener('pageshow', pageshow);
       if (host[KEY] === service) delete host[KEY];
@@ -5765,7 +5765,6 @@ var NewCardAmbience = (function ambienceModule() {
     // Browsers start sound only after a click or key press, in the top page or in a card.
     var UNLOCK = ['pointerdown', 'keydown', 'touchend'];
     UNLOCK.forEach(type => host.document.addEventListener(type, unlock, true));
-    host.document.addEventListener('visibilitychange', notify);
     host.addEventListener('pagehide', pagehide);
     host.addEventListener('pageshow', pageshow);
     var service = {
