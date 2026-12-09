@@ -5711,6 +5711,14 @@ var NewCardAmbience = (function ambienceModule() {
       } catch (error) { lastError = String(error); }
     }
     function notify() { sync(); var value = state(); for (var listener of listeners) deliver(listener, value); }
+    // Owner = the client with the highest floor; on a tie, the one attached last.
+    // With no clients left, the weather stays as it was for the next card.
+    function elect() {
+      var best = null;
+      clients.forEach((client, key) => { if (best === null || client.floor >= clients.get(best).floor) best = key; });
+      owner = best;
+      if (owner !== null) weather = clients.get(owner).weather;
+    }
     function configure(input, base) {
       if (disposed || !input || typeof input !== 'object' || Array.isArray(input)) return false;
       var nextEnabled = enabled, nextVolume = volume, nextRain = rain;
@@ -5765,20 +5773,18 @@ var NewCardAmbience = (function ambienceModule() {
         if (cleanupTimer !== null) host.clearTimeout(cleanupTimer);
         cleanupTimer = null;
         var id = ++serial, closed = false, subscriptions = new Set();
-        // The latest mount owns the current environment. Old cards may update their
-        // stored weather but cannot take ownership back merely by refreshing.
-        clients.set(id, {weather}); owner = id; notify();
+        // 天气以楼层编号最大的卡片为准（2026-12-10，同留声机的亲密曲目）：载入脚本先挂最新楼层、再往回挂旧楼层，
+        // 原本「最后挂上的卡片」为准时，重新进入聊天后会改由最旧的那一楼决定天气。
+        // 新卡片先沿用目前的天气；送出楼层编号前不抢走已有楼层的卡片。都没有楼层编号时，最后挂上的为准。
+        clients.set(id, {weather, floor: -1}); elect(); notify();
         function release() {
           if (closed) return;
           closed = true; view.removeEventListener('pagehide', onHide);
           if (view !== host) UNLOCK.forEach(type => view.document.removeEventListener(type, unlock, true));
           for (var listener of subscriptions) listeners.delete(listener);
           subscriptions.clear(); clients.delete(id);
-          if (owner === id) {
-            owner = [...clients.keys()].pop() || null;
-            // Keep the last environment through a brief unmount/remount gap.
-            if (owner !== null) weather = clients.get(owner).weather;
-          }
+          // Keep the last environment through a brief unmount/remount gap.
+          elect();
           notify();
           if (!clients.size && !disposed) cleanupTimer = host.setTimeout(dispose, 180);
         }
@@ -5789,10 +5795,14 @@ var NewCardAmbience = (function ambienceModule() {
           configure: input => !closed && configure(input, view.document.baseURI),
           setEnvironment(input) {
             if (closed || disposed || !input || typeof input !== 'object' || Array.isArray(input) || !own(input, 'weather') ||
-                (input.weather !== null && (typeof input.weather !== 'string' || !/^[a-z][a-z0-9_-]{0,39}$/.test(input.weather)))) return false;
-            if (clients.get(id).weather === input.weather) return true;
-            clients.get(id).weather = input.weather;
-            if (owner === id) { weather = input.weather; notify(); }
+                (input.weather !== null && (typeof input.weather !== 'string' || !/^[a-z][a-z0-9_-]{0,39}$/.test(input.weather))) ||
+                (own(input, 'messageId') && input.messageId !== null && !Number.isInteger(input.messageId))) return false;
+            var client = clients.get(id), floor = own(input, 'messageId') && input.messageId !== null ? input.messageId : client.floor;
+            if (client.weather === input.weather && client.floor === floor) return true;
+            client.weather = input.weather; client.floor = floor;
+            var before = owner, previous = weather;
+            elect();
+            if (owner !== before || weather !== previous) notify();
             return true;
           },
           state,
@@ -10572,7 +10582,10 @@ var NewCardAlbumData = (function () {
                 setHud(place, sky, time.时, time.分, now.天气);
                 setMapArea(where.区域 || null);
                 // 环境音目前只有雨声；其他天气（晴、阴、雾、雪）不播放。
-                if (ambience) ambience.setEnvironment({weather: /雨/.test(String(now.天气 || '')) ? 'rain' : null});
+                // 有多楼卡片时以楼层编号最大的为准，所以一并送出这张卡片的楼层。
+                var floor = typeof context.getCurrentMessageId === 'function' ? context.getCurrentMessageId() : context.messageId;
+                if (ambience) ambience.setEnvironment({weather: /雨/.test(String(now.天气 || '')) ? 'rain' : null,
+                    messageId: Number.isInteger(floor) ? floor : null});
             }
             // 相簿的人物名单跟着「认识」更新。
             if (albumDialog) renderAlbum();
