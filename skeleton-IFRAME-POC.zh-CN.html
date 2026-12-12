@@ -2321,6 +2321,7 @@
   border-radius: var(--radius-round); background: var(--status-rule); color: var(--brass); font-size: 13px; transition: width .2s, height .2s;
 }
 .rpg-v7-root.d-material-ui .ncAlbumFace img { display: block; width: 100%; height: 100%; border-radius: var(--radius-round); object-fit: cover; object-position: 50% 10%; }
+.rpg-v7-root.d-material-ui .ncAlbumFace img[hidden] { display: none; }
 .rpg-v7-root.d-material-ui .ncAlbumNav button[aria-pressed="true"] { color: var(--nc-d, var(--card-fg)); }
 .rpg-v7-root.d-material-ui.light-mode .ncAlbumNav button[aria-pressed="true"] { color: var(--nc-l, var(--card-fg)); }
 .rpg-v7-root.d-material-ui .ncAlbumNav button[aria-pressed="true"] .ncAlbumFace { width: 52px; height: 64px; background: linear-gradient(150deg, var(--gilt-hi), var(--gilt) 50%, var(--gilt-lo)); }
@@ -5085,6 +5086,7 @@ var NewCardMusic = (function musicModule() {
                 notice = '「' + title + '」读取逾时，已改回原本的音乐。'; notify(); return;
             }
             pending = false; wanted = false; audio.pause(); error = '音乐读取逾时，请稍后再按播放。'; notify();
+            noteLoadFailure(true);
         }
         // 自动播放开始时，亲密场景进行中就直接播亲密场景曲目。
         function playAuto() {
@@ -5233,7 +5235,40 @@ var NewCardMusic = (function musicModule() {
                 restoreMain(resumeAt ? resumeAt.playing : wanted);
                 notice = '亲密场景曲目无法载入，已改回原本的音乐。'; notify(); return;
             }
-            pending = false; wanted = false; audio.pause(); error = '这首音乐无法载入，请选择其他曲目。'; notify(); }
+            var stopped = wanted;
+            pending = false; wanted = false; audio.pause(); error = '这首音乐无法载入，请选择其他曲目。'; notify();
+            noteLoadFailure(stopped);
+        }
+        // 读不到而停下的曲目（2026-12-13，同卡片的图片重试）：网路恢复、画面回到前景，或停下后 10／30／90 秒各重新读一次，
+        // 从主要来源开始。原本在播放就接着播，玩家按过暂停就只重新读、不播放；玩家换了曲目就不再处理。
+        // 定时的三次用完后只等网路恢复或回到前景，读到文件时重新计算。玩家在这时按播放，立刻重新读（见 service.play）。
+        var RETRY_DELAYS = [10000, 30000, 90000], retryAt = null, retryTimer = null, retryRound = 0, lastRetry = 0;
+        function noteLoadFailure(resume) {
+            if (disposed) return;
+            retryAt = {id: current, epoch: epoch, resume: resume};
+            scheduleRetry();
+        }
+        function scheduleRetry() {
+            if (disposed || !retryAt || retryTimer !== null || retryRound >= RETRY_DELAYS.length) return;
+            retryTimer = host.setTimeout(function () { retryTimer = null; retryLoad(); }, RETRY_DELAYS[retryRound++]);
+        }
+        function retryLoad() {
+            if (disposed || !retryAt) return;
+            if (retryAt.id !== current || retryAt.epoch !== epoch || wanted) { retryAt = null; return; }
+            // 系统说目前没有网路时不浪费次数，等 online 事件。
+            if (host.navigator && host.navigator.onLine === false) return;
+            var track = find(current), resume = retryAt.resume && !userPaused;
+            retryAt = null; lastRetry = Date.now();
+            if (!track) return;
+            track.useFallback = false;
+            choose(current, resume, false);
+        }
+        function retryChance() {
+            if (disposed || !retryAt || Date.now() - lastRetry < 5000) return;
+            if (retryTimer !== null) { host.clearTimeout(retryTimer); retryTimer = null; }
+            retryLoad();
+        }
+        function loadedRetry() { retryRound = 0; }
         function modeTo(value) {
             if (!['sequence', 'repeat-one', 'shuffle'].includes(value)) return;
             mode = value; modeChosen = true; audio.loop = mode === 'repeat-one'; bag = []; saveSettings(); notify();
@@ -5248,13 +5283,17 @@ var NewCardMusic = (function musicModule() {
             audio.removeEventListener('ended', ended); audio.removeEventListener('error', failed);
             audio.removeEventListener('waiting', waiting); audio.removeEventListener('stalled', waiting); clearStall();
             host.removeEventListener('pagehide', suspend); host.document.removeEventListener('visibilitychange', resumeVisible);
+            host.removeEventListener('online', retryChance); audio.removeEventListener('loadedmetadata', loadedRetry);
+            if (retryTimer !== null) host.clearTimeout(retryTimer);
             if (cleanupTimer !== null) host.clearTimeout(cleanupTimer);
             if (host[KEY] === service) delete host[KEY];
         }
         function suspend(event) { if (event.persisted) pause(); else dispose(); }
         // 只处理「背景中播完、下一首没能开始」；玩家按的暂停、静音或被系统暂停都不会自己恢复。
         function resumeVisible() {
-            if (disposed || host.document.hidden || !hiddenEnd) return;
+            if (disposed || host.document.hidden) return;
+            retryChance();
+            if (!hiddenEnd) return;
             hiddenEnd = false;
             if (userPaused || audio.muted || !audio.paused) return;
             disarmUnlock();
@@ -5267,12 +5306,18 @@ var NewCardMusic = (function musicModule() {
         audio.addEventListener('ended', ended); audio.addEventListener('error', failed); host.addEventListener('pagehide', suspend);
         audio.addEventListener('waiting', waiting); audio.addEventListener('stalled', waiting);
         host.document.addEventListener('visibilitychange', resumeVisible);
+        host.addEventListener('online', retryChance); audio.addEventListener('loadedmetadata', loadedRetry);
         tracks = normalized(initialTracks);
         if (!tracks.length) tracks = DEFAULTS.map(function (track) { return Object.assign({}, track); });
         var service = {
             state: state, choose: choose, next: next, seek: seek, setMode: modeTo,
             // 玩家按的播放／暂停。暂停后，之后挂载的卡片不再自动播放；再按播放就恢复。
-            play: function () { userPaused = false; disarmUnlock(); return play(); },
+            play: function () {
+                userPaused = false; disarmUnlock();
+                var track = retryAt && retryAt.id === current && retryAt.epoch === epoch ? find(current) : null;
+                if (track) { retryAt = null; track.useFallback = false; choose(current, true, false); return Promise.resolve(true); }
+                return play();
+            },
             pause: function () { userPaused = true; disarmUnlock(); pause(); },
             autoplay: autoplay,
             setVolume: function (value) { if (Number.isFinite(value)) { audio.volume = Math.max(0, Math.min(1, value)); saveSettings(); notify(); } },
@@ -5612,6 +5657,27 @@ var NewCardAmbience = (function ambienceModule() {
       if (!rain.fallback || src === rain.fallback || src !== rain.src) return false;
       badSrc = src; return true;
     }
+    // 两个来源都读不到（2026-12-13，同卡片的图片重试）：网路恢复、画面回到前景，或失败后 10／30／90 秒各重新读一次，
+    // 从主要来源开始。定时的三次用完后只等网路恢复或回到前景，读到文件时重新计算。没在下雨时只清掉失败纪录，下次下雨重新读。
+    var RETRY_DELAYS = [10000, 30000, 90000], loadFailed = false, retryTimer = null, retryRound = 0, lastRetry = 0;
+    function noteLoadFailure() {
+      loadFailed = true;
+      if (disposed || retryTimer !== null || retryRound >= RETRY_DELAYS.length) return;
+      retryTimer = host.setTimeout(() => { retryTimer = null; retryRain(); }, RETRY_DELAYS[retryRound++]);
+    }
+    function retryRain() {
+      if (disposed || !loadFailed) return;
+      // 系统说目前没有网路时不浪费次数，等 online 事件。
+      if (host.navigator && host.navigator.onLine === false) return;
+      loadFailed = false; badSrc = ''; lastError = ''; lastRetry = Date.now();
+      stopElement(); notify();
+    }
+    function retryChance() {
+      if (disposed || !loadFailed || Date.now() - lastRetry < 5000) return;
+      if (retryTimer !== null) { host.clearTimeout(retryTimer); retryTimer = null; }
+      retryRain();
+    }
+    function visibleChance() { if (!host.document.hidden) retryChance(); }
     try {
       var saved = JSON.parse(host.localStorage.getItem(SETTINGS) || '{}');
       if (typeof saved.enabled === 'boolean') enabled = saved.enabled;
@@ -5636,8 +5702,11 @@ var NewCardAmbience = (function ambienceModule() {
       if (!element || element.dataset.src !== src) {
         stopElement();
         element = new host.Audio(src); element.dataset.src = src; element.loop = true; element.volume = 0;
-        element.addEventListener('playing', notifyState); element.addEventListener('pause', notifyState);
-        element.addEventListener('error', () => { if (!disposed && useFallback(src)) { stopElement(); sync(); } });
+        element.addEventListener('playing', () => { retryRound = 0; notifyState(); }); element.addEventListener('pause', notifyState);
+        element.addEventListener('error', () => {
+          if (disposed) return;
+          if (useFallback(src)) { stopElement(); sync(); } else if (element && element.dataset.src === src) noteLoadFailure();
+        });
       }
       var started = element.play();
       if (started && started.catch) started.catch(() => {});
@@ -5674,6 +5743,7 @@ var NewCardAmbience = (function ambienceModule() {
         return response.arrayBuffer();
       }).then(data => new Promise((resolve, reject) => audio().decodeAudioData(data, resolve, reject))).then(decoded => {
         if (bufferSrc === src) { buffer = decoded; loading = null; }
+        retryRound = 0;
         return decoded;
       }, error => {
         if (bufferSrc === src) { loading = null; bufferSrc = ''; lastError = String(error); }
@@ -5764,21 +5834,25 @@ var NewCardAmbience = (function ambienceModule() {
     function dispose() {
       if (disposed) return;
       disposed = true; owner = null; weather = null; clients.clear(); notify(); listeners.clear();
-      host.clearTimeout(cleanupTimer); host.clearTimeout(stopTimer);
+      host.clearTimeout(cleanupTimer); host.clearTimeout(stopTimer); host.clearTimeout(retryTimer);
       stopNode(); stopElement();
       if (audioContext) { audioContext.onstatechange = null; audioContext.close().catch(() => {}); audioContext = null; }
       UNLOCK.forEach(type => host.document.removeEventListener(type, unlock, true));
       host.removeEventListener('pagehide', pagehide);
       host.removeEventListener('pageshow', pageshow);
+      host.removeEventListener('online', retryChance);
+      host.document.removeEventListener('visibilitychange', visibleChance);
       if (host[KEY] === service) delete host[KEY];
     }
     function pagehide(event) { if (!event.persisted) dispose(); else { suspended = true; notify(); } }
-    function pageshow() { if (!disposed) { suspended = false; notify(); } }
+    function pageshow() { if (!disposed) { suspended = false; retryChance(); notify(); } }
     // Browsers start sound only after a click or key press, in the top page or in a card.
     var UNLOCK = ['pointerdown', 'keydown', 'touchend'];
     UNLOCK.forEach(type => host.document.addEventListener(type, unlock, true));
     host.addEventListener('pagehide', pagehide);
     host.addEventListener('pageshow', pageshow);
+    host.addEventListener('online', retryChance);
+    host.document.addEventListener('visibilitychange', visibleChance);
     var service = {
       attach(view) {
         if (cleanupTimer !== null) host.clearTimeout(cleanupTimer);
@@ -8784,6 +8858,14 @@ var NewCardAlbumData = (function () {
                         visual.replaceChildren(icon);
                         visual.classList.add('has-icon');
                     }, {once: true});
+                    // 图示读不到时先保留 ✦；网路恢复后（assetRetry）这个标记还在就重新下载，读到就照上面的 load 换上。
+                    icon.addEventListener('error', function () {
+                        assetRetry.watch(icon.src, pin, function () {
+                            if (!pin.isConnected) return;
+                            icon.removeAttribute('src');
+                            icon.src = data.icon;
+                        });
+                    });
                     icon.src = data.icon;
                 }
             });
@@ -9470,23 +9552,35 @@ var NewCardAlbumData = (function () {
             };
         }
 
-        // lazy：图片所在区块显示出来才下载（不显示的另一版立绘不下载）。
-        function fillPortrait(box, ch, url, lazy) {
-            box.innerHTML = '';
-            var initial = create('span');
-            initial.className = 'initial';
-            initial.textContent = ch.name ? ch.name.charAt(0) : '?';
-            if (!url) { box.appendChild(initial); return; }
-
-            var img = create('img');
-            img.alt = ch.name || '';
-            if (lazy) img.loading = 'lazy';
-            listen(img, 'error', function () {
+        // lazy：图片所在区块显示出来才下载（不显示的另一版立绘不下载）。fallback：url 读不到时改用的图，也读不到才显示名字第一个字。
+        // 读不到的图交给 assetRetry：网路恢复时这格没有重新填过，就从 url 重新显示一次。
+        function fillPortrait(box, ch, url, lazy, fallback) {
+            var token = box.portraitToken = {};
+            function show(src, next) {
                 box.innerHTML = '';
-                box.appendChild(initial);
-            }, { once: true });
-            img.src = url;
-            box.appendChild(img);
+                var initial = create('span');
+                initial.className = 'initial';
+                initial.textContent = ch.name ? ch.name.charAt(0) : '?';
+                if (!src) { box.appendChild(initial); return; }
+
+                var img = create('img');
+                img.alt = ch.name || '';
+                if (lazy) img.loading = 'lazy';
+                listen(img, 'error', function () {
+                    if (box.portraitToken !== token) return;
+                    if (assetRetry) assetRetry.watch(img.src, box, function () {
+                        if (box.portraitToken === token) show(url, fallback);
+                    });
+                    if (next) show(next);
+                    else {
+                        box.innerHTML = '';
+                        box.appendChild(initial);
+                    }
+                }, { once: true });
+                img.src = src;
+                box.appendChild(img);
+            }
+            show(url, fallback);
         }
 
 /* BEGIN_RESPONSIVE_STATUS_PORTRAIT */
@@ -9536,6 +9630,8 @@ var NewCardAlbumData = (function () {
         function fillStatusBackdrop(character) {
             var frame = $('portrait-backdrop'), source = statusBackdropSource(character);
             var current = frame.lastElementChild;
+            // 目前该显示的背景：读取失败后的重试只在仍是这张时放回。
+            frame.dataset.wantSrc = source ? source.src : '';
             if (current && source && current.dataset.src === source.src) {
                 placeBackdrop(current, source);
                 return;
@@ -9547,10 +9643,13 @@ var NewCardAlbumData = (function () {
             image.loading = 'lazy';
             image.dataset.src = source.src;
             placeBackdrop(image, source);
-            // 读取失败：这张仍是最新的背景时整个清空，改回四角饰。
+            // 读取失败：这张仍是最新的背景时整个清空，改回四角饰；网路恢复后（assetRetry）仍是这张就重新放上。
             listen(image, 'error', function () {
-                if (frame.lastElementChild === image) frame.replaceChildren();
-                else image.remove();
+                if (frame.lastElementChild !== image) { image.remove(); return; }
+                frame.replaceChildren();
+                if (assetRetry) assetRetry.watch(image.src, frame, function () {
+                    if (frame.dataset.wantSrc === source.src && !frame.lastElementChild) fillStatusBackdrop(character);
+                });
             }, {once: true});
             image.src = source.src;
             frame.appendChild(image);
@@ -9569,11 +9668,8 @@ var NewCardAlbumData = (function () {
                 cropBox.className = 'status-portrait-crop';
                 fullBox.className = 'status-portrait-full';
                 fillPortrait(cropBox, character, source.crop, true);
-                fillPortrait(fullBox, character, source.full, true);
-                var fullImage = fullBox.querySelector('img');
-                if (fullImage) listen(fullImage, 'error', function () {
-                    fillPortrait(fullBox, character, source.crop, true);
-                }, {once: true});
+                // 全身图读不到时先用手机版的立绘。
+                fillPortrait(fullBox, character, source.full, true, source.crop);
                 layer.append(cropBox, fullBox);
             }
             box.replaceChildren(layer);
@@ -9599,9 +9695,10 @@ var NewCardAlbumData = (function () {
 
         // 队伍页要预载的网址：每位角色在目前版面会显示的那一版。版面以画面上这一层实际显示的版本判断；
         // 无法判断时（目前角色只有单一立绘）两版都预载。角色背景只在宽版显示，手机版不预载。
-        function statusPreloadUrls() {
+        // layoutWide：直接指定版面（背景下载用卡片宽度判断，面板还没打开也能用）。
+        function statusPreloadUrls(layoutWide) {
             var shown = root.querySelector('.dpSheet .portraitLayer:not(.is-leaving) .status-portrait-full');
-            var wide = shown ? view.getComputedStyle(shown).display !== 'none' : null;
+            var wide = typeof layoutWide === 'boolean' ? layoutWide : shown ? view.getComputedStyle(shown).display !== 'none' : null;
             var urls = [];
             party.forEach(function (character) {
                 var source = statusPortraitSources(character), backdrop = statusBackdropSource(character);
@@ -9747,12 +9844,13 @@ var NewCardAlbumData = (function () {
         function preloadNext() {
             if (preloadBusy || destroyed || !preloadQueue.length) return;
             preloadBusy = true;
-            var image = create('img');
+            var image = create('img'), url = preloadQueue.shift();
             function next() { preloadBusy = false; preloadNext(); }
             image.fetchPriority = 'low';
             listen(image, 'load', next, {once: true});
-            listen(image, 'error', next, {once: true});
-            image.src = preloadQueue.shift();
+            // 读不到的不算预载过：下次打开面板或切换页签时再排进来。
+            listen(image, 'error', function () { preloadSeen.delete(url); next(); }, {once: true});
+            image.src = url;
         }
 
         // 名字与数据立即淡入，不必等图片：无模糊、无大位移，先中止旧动画再跑 130ms 轻淡入。
@@ -10095,7 +10193,8 @@ var NewCardAlbumData = (function () {
             [['--al-phone-left', pose.phoneLeft], ['--al-phone-top', pose.phoneTop], ['--al-phone-height', pose.phoneHeight],
                 ['--al-wide-center', pose.wideCenter], ['--al-wide-bottom', pose.wideBottom], ['--al-wide-height', pose.wideHeight]]
                 .forEach(function (pair) { art.style.setProperty(pair[0], pair[1]); });
-            if (src) { if (art.getAttribute('src') !== src) art.src = src; art.hidden = false; }
+            // 同一张立绘刚才读不到时保持隐藏，等重试读到（见 album-art 的 load）。
+            if (src) { if (art.getAttribute('src') !== src) art.src = src; art.hidden = art.dataset.failedSrc === src; }
             else { art.removeAttribute('src'); art.hidden = true; }
 
             var entries = albumItems.filter(function (item) { return item.characterId === person.id; });
@@ -10371,14 +10470,50 @@ var NewCardAlbumData = (function () {
                 locked.setAttribute('aria-pressed', 'true');
                 albumDetail(locked.dataset.albumHeading, locked.dataset.albumHint);
             });
+            // 图片读不到时：网路恢复后重新下载（retryImage），读到就照 load 换回图片。
             listen($('album-groups'), 'error', function (event) {
                 var image = event.target;
                 if (image.tagName !== 'IMG') return;
                 image.hidden = true;
                 var hint = image.parentElement.querySelector('.ncAlbumPhotoState');
                 if (hint) hint.hidden = false;
+                retryImage(image);
             }, {capture: true});
-            listen($('album-art'), 'error', function () { $('album-art').hidden = true; });
+            listen($('album-groups'), 'load', function (event) {
+                var image = event.target;
+                if (image.tagName !== 'IMG' || !image.hidden) return;
+                image.hidden = false;
+                var hint = image.parentElement.querySelector('.ncAlbumPhotoState');
+                if (hint) hint.hidden = true;
+            }, {capture: true});
+            // 筛选列的头像读不到：改显示名字第一个字（同没有头像的人物）。
+            listen($('album-filters'), 'error', function (event) {
+                var image = event.target;
+                if (image.tagName !== 'IMG') return;
+                var face = image.parentElement, name = image.closest('button') && image.closest('button').querySelector('.ncAlbumNavName');
+                image.hidden = true;
+                if (!face.querySelector('.ncAlbumFaceInitial')) face.appendChild(albumLabel('span', 'ncAlbumFaceInitial', Array.from(name && name.textContent || '?')[0]));
+                retryImage(image);
+            }, {capture: true});
+            listen($('album-filters'), 'load', function (event) {
+                var image = event.target;
+                if (image.tagName !== 'IMG' || !image.hidden) return;
+                image.hidden = false;
+                var initial = image.parentElement.querySelector('.ncAlbumFaceInitial');
+                if (initial) initial.remove();
+            }, {capture: true});
+            listen($('album-art'), 'error', function () {
+                var art = $('album-art');
+                art.hidden = true;
+                art.dataset.failedSrc = art.getAttribute('src') || '';
+                // 没有人物可显示（albumFilter 空白）或已换成别张立绘时不放回。
+                retryImage(art, function () { return !!albumFilter && art.dataset.failedSrc === art.getAttribute('src'); });
+            });
+            listen($('album-art'), 'load', function () {
+                var art = $('album-art'), failed = art.dataset.failedSrc === art.getAttribute('src');
+                delete art.dataset.failedSrc;
+                if (failed && albumFilter) art.hidden = false;
+            });
             listen(albumDialog, 'click', function (event) {
                 var button = event.target.closest('button');
                 if (button && button.hasAttribute('data-album-close')) closeAlbum();
@@ -10411,6 +10546,7 @@ var NewCardAlbumData = (function () {
                 $('album-view-image').hidden = true;
                 $('album-view-status').hidden = false;
                 $('album-view-status').textContent = '图片未能载入，可切换其他图片后再试。';
+                retryImage($('album-view-image'), function () { return !!albumMemory; });
             });
             if (!setAlbum(context.album !== undefined ? context.album : FRONTEND_CONFIG.album)) {
                 setAlbum([]);
@@ -10654,16 +10790,30 @@ var NewCardAlbumData = (function () {
             try { return bodyFontHost().localStorage.getItem(BODY_FONT_KEY) || ''; } catch (_) { return ''; }
         }
 
+        function bodyFontLink(id) {
+            var link = create('link');
+            link.rel = 'stylesheet';
+            link.href = BODY_FONTS[id].css;
+            link.dataset.bodyFont = id;
+            // 样式表本身读不到：交给 assetRetry，连得到后重新接上（字体档读不到由 assetRetry 的 loadingerror 处理）。
+            listen(link, 'error', function () { if (assetRetry) assetRetry.noteBodyFont(id); });
+            return link;
+        }
+
+        // 重新接上正文字体：新的连结读完才拿掉旧的，文字不会先闪成系统字体。新的样式表是新的字体规则，读不到的字会重新下载。
+        function reloadBodyFont(id) {
+            var head = doc.head || doc.documentElement, old = head.querySelector('link[data-body-font="' + id + '"]');
+            if (!old) return;
+            var link = bodyFontLink(id), done = function () { old.remove(); };
+            link.addEventListener('load', done, {once: true});
+            link.addEventListener('error', done, {once: true});
+            old.after(link);
+        }
+
         function applyBodyFont(id) {
             if (!BODY_FONTS[id]) id = DEFAULT_BODY_FONT;
             var font = BODY_FONTS[id], head = doc.head || doc.documentElement;
-            if (!head.querySelector('link[data-body-font="' + id + '"]')) {
-                var link = create('link');
-                link.rel = 'stylesheet';
-                link.href = font.css;
-                link.dataset.bodyFont = id;
-                head.appendChild(link);
-            }
+            if (!head.querySelector('link[data-body-font="' + id + '"]')) head.appendChild(bodyFontLink(id));
             root.style.setProperty('--serif', '"NewCard Old Standard", ' + font.family + ', "Songti SC", "Songti TC", serif');
             // 标题沿用 Cinzel（只有本机装了才会显示）；其他字跟着正文的英文与中文字体。
             root.style.setProperty('--display', '"Cinzel", "NewCard Old Standard", ' + font.family + ', serif');
@@ -10996,7 +11146,7 @@ var NewCardAlbumData = (function () {
                 button.setAttribute('aria-pressed', String(open && active));
             });
             if (refocus && current) current.focus({preventScroll: true});
-            if (open) preloadSheetImages();
+            if (open) { preloadSheetImages(); if (assetRetry) assetRetry.chance(); }
             if (!open) {
                 root.style.removeProperty('--reading-width');
                 root.style.removeProperty('--reading-height');
@@ -12341,6 +12491,8 @@ var NewCardAlbumData = (function () {
         // 同时最多 2 个、低优先；任何一楼开始生成就不再开始新的下载，生成结束后才继续，避免和串流抢频宽。
         // 图片清单从探索页里写的路径读出，只挑自己的色谱；其他色谱、队友待机动画与特效、敌人、战斗背景
         // 仍由探索页自己依序载入。探索页改了路径写法时只是少下载一些，不会出错。
+        // 2026-12-13 使用者决定：队伍页比小游戏常用，队伍页立绘（依卡片宽度只取会显示的那一版）和相簿立绘排在探索素材前面，
+        // 没有探索页时也下载。只下载认识的角色；打开面板时的预载（preloadSheetImages）照旧，已下载的会直接用快取。
         var PRELOAD_DELAY_MS = 4000, PRELOAD_PARALLEL = 2;
         var preloadTimer = null;
         function preloadState() {
@@ -12367,7 +12519,11 @@ var NewCardAlbumData = (function () {
         }
         function startPreload() {
             var url = explorationUrl(), state = preloadState();
-            if (destroyed || isGenerating || state.pausedBy || !url) return;
+            if (destroyed || isGenerating || state.pausedBy) return;
+            // 立绘先开始下载，不等探索页的 HTML。
+            enqueuePreload(state, sheetPreloadItems());
+            pumpPreload();
+            if (!url) return;
             var spectrum = skillLoadout().spectrum || '';
             var page = url + '|' + spectrum;
             if (state.page === page) { pumpPreload(); return; }
@@ -12377,6 +12533,19 @@ var NewCardAlbumData = (function () {
                 enqueuePreload(state, preloadList(html, url, spectrum));
                 pumpPreload();
             }, function () { if (state.page === page) state.page = ''; });
+        }
+        // 队伍页与相簿的立绘：在最外层视窗下载，网址先换成完整网址。版面和 status.css 的 @container rpg-card (max-width: 560px) 同一条界线。
+        function sheetPreloadItems() {
+            var style = view.getComputedStyle(root), items = [];
+            var wide = root.clientWidth - parseFloat(style.paddingLeft || 0) - parseFloat(style.paddingRight || 0) > 560;
+            var add = function (rank) {
+                return function (url) {
+                    try { if (url && !/^data:/i.test(url)) items.push({url: new view.URL(url, doc.baseURI).href, rank: rank, kind: 'image'}); } catch (_) {}
+                };
+            };
+            statusPreloadUrls(wide).forEach(add(-2));
+            albumShownCharacters().map(albumArtSource).forEach(add(-1));
+            return items;
         }
         // 顺序：主角站姿与走路图 → 介面与整备页 → 队友静态图 → 主角待机动画 → 立体场景程式与 Draco 解码器
         // → 立体场景（街道 > 绿地 > 室内 > 工厂，2026-11-24 使用者指定）→ 共通特效 → 自己色谱的特效。
@@ -13182,6 +13351,7 @@ var NewCardAlbumData = (function () {
                     panel.classList.toggle('active', panel.dataset.panel === target);
                 });
                 preloadSheetImages();
+                assetRetry.chance();
                 root.querySelector('.panelArea').scrollTop = 0;
                 reportHeight();
                 repaginateSoon();
@@ -13313,11 +13483,30 @@ var NewCardAlbumData = (function () {
         // 图片下载失败后的重试（2026-11-29）：对话头像、样式里的装饰图（--变量: url(...)）、伦敦地图。
         // 只在真的失败过才重试；条件是网路恢复、画面回到前景，或失败后 10／30／90 秒各一次（定时最多三次，全部成功后重新计算）。
         // 样式图失败后浏览器不会自己再下载，所以成功后重新套用一次卡片样式；头像成功后重画正文。
+        // 2026-12-13 加入：其他图片（TEAM 立绘、状态背景、相簿、地图标记）用 watch 登记，字体（Old Standard、正文字体）也一起重试。
         var assetRetry = (function () {
             var DELAYS = [10000, 30000, 90000];
             var styleFailed = new Set();
+            // 网址 → Map(画面位置 → 下载得到时要做的事)。同一个位置只留最后一次登记；位置已不在页面上就丢掉。
+            var failedImages = new Map();
+            // 读不到的字体（FontFace）。重新套用样式或换掉正文字体的连结后，旧的字体就不在 doc.fonts 里，检查时丢掉。
+            // 记字体本身而不是旗标：换连结的空档里浏览器可能再回报一次旧的失败字体，那时它还在，不会被当成新的失败。
+            var failedFaces = new Set();
+            // 正文字体的样式表本身读不到（BODY_FONTS 的 id）：没有字体可记，换上新连结时清掉。
+            var cssFailed = new Set();
             var round = 0, timer = null, running = false, lastRun = 0, revision = 0;
-            function pending() { return failedAvatars.size > 0 || styleFailed.size > 0 || (!!mapLoadError && !!mapImageSrc); }
+            function prune() {
+                failedImages.forEach(function (slots, url) {
+                    slots.forEach(function (recover, slot) { if (slot.isConnected === false) slots.delete(slot); });
+                    if (!slots.size) failedImages.delete(url);
+                });
+            }
+            function pending() {
+                prune();
+                var fonts = failedFonts();
+                return failedAvatars.size > 0 || styleFailed.size > 0 || (!!mapLoadError && !!mapImageSrc) ||
+                    failedImages.size > 0 || fonts.standard || fonts.body.length > 0;
+            }
             function probe(url) {
                 return new Promise(function (resolve) {
                     var image = new view.Image();
@@ -13332,6 +13521,48 @@ var NewCardAlbumData = (function () {
                     image.onerror = function () { finish(false); };
                     image.src = url;
                 });
+            }
+            // 字体档用字体的方式下载（和样式里的 @font-face 同一种请求，成功后会留在快取）。
+            function probeFont(url) {
+                if (typeof view.FontFace !== 'function') return probeFetch(url);
+                try {
+                    return new view.FontFace('rpg-asset-retry', 'url("' + url + '")').load().then(function () { return true; }, function () { return false; });
+                } catch (_) { return Promise.resolve(false); }
+            }
+            // 其他网站的样式表：只确认连得到（不读内容），不用快取，免得离线时以为已恢复。
+            function probeFetch(url) {
+                return view.fetch(url, {mode: 'no-cors', cache: 'no-store', credentials: 'omit', signal: signal})
+                    .then(function () { return true; }, function () { return false; });
+            }
+            function standardFontUrl() {
+                var match = null;
+                cardStyles().some(function (style) { return (match = /@font-face\s*\{[^}]*?url\(\s*["']?([^"')]+)/.exec(style.textContent)); });
+                return match ? match[1] : '';
+            }
+            // 'standard'：卡片样式里的 Old Standard；正文字体回答 BODY_FONTS 的 id；其他字体回答空字串（不处理）。
+            function fontKind(face) {
+                var family = String(face.family || '').replace(/^["']|["']$/g, '');
+                if (family === 'NewCard Old Standard') return 'standard';
+                return Object.keys(BODY_FONTS).filter(function (id) { return BODY_FONTS[id].family.indexOf('"' + family + '"') >= 0; })[0] || '';
+            }
+            function noteFonts(faces) {
+                var added = false;
+                faces.forEach(function (face) {
+                    if (face.status !== 'error' || failedFaces.has(face) || !fontKind(face)) return;
+                    failedFaces.add(face); added = true;
+                });
+                if (added) schedule();
+            }
+            // 目前要重试的字体：standard 是否要重新套用样式，body 是要重新接上的正文字体。
+            function failedFonts() {
+                var result = {standard: false, body: Array.from(cssFailed)};
+                failedFaces.forEach(function (face) {
+                    if (face.status !== 'error' || !doc.fonts.has(face)) { failedFaces.delete(face); return; }
+                    var kind = fontKind(face);
+                    if (kind === 'standard') result.standard = true;
+                    else if (result.body.indexOf(kind) < 0) result.body.push(kind);
+                });
+                return result;
             }
             function cardStyles() {
                 return Array.from(doc.querySelectorAll('style')).filter(function (style) { return style.textContent.indexOf('.rpg-v7-root') >= 0; });
@@ -13383,10 +13614,28 @@ var NewCardAlbumData = (function () {
                     jobs.push(probe(url).then(function (ok) { if (ok && styleFailed.delete(url)) stylesBack = true; }));
                 });
                 if (mapLoadError && mapImageSrc) jobs.push(setMapImage(mapImageSrc));
+                var recovered = new Map(), standardBack = false, bodyBack = [];
+                Array.from(failedImages.keys()).forEach(function (url) {
+                    jobs.push(probe(url).then(function (ok) {
+                        var slots = failedImages.get(url);
+                        if (!ok || !slots) return;
+                        failedImages.delete(url);
+                        // 同一个位置有两张图都恢复（例如全身图和替代的半身图）时只做一次。
+                        slots.forEach(function (recover, slot) { recovered.set(slot, recover); });
+                    }));
+                });
+                var fonts = failedFonts(), standardUrl = fonts.standard ? standardFontUrl() : '';
+                if (standardUrl) jobs.push(probeFont(standardUrl).then(function (ok) { if (ok) standardBack = true; }));
+                fonts.body.forEach(function (id) {
+                    jobs.push(probeFetch(BODY_FONTS[id].css).then(function (ok) { if (ok) bodyBack.push(id); }));
+                });
                 Promise.all(jobs).then(function () {
                     running = false;
                     if (destroyed) return;
-                    if (stylesBack) reapplyStyles();
+                    // Old Standard：重新解析样式后是新的字体规则，浏览器会重新下载（只有读不到的字体会再要一次）。
+                    if (stylesBack || standardBack) reapplyStyles();
+                    bodyBack.forEach(function (id) { cssFailed.delete(id); reloadBodyFont(id); });
+                    recovered.forEach(function (recover) { try { recover(); } catch (_) {} });
                     if (avatarsBack) { blockCache.clear(); refreshAvatars(); }
                     if (pending()) schedule();
                     else round = 0;
@@ -13394,7 +13643,8 @@ var NewCardAlbumData = (function () {
             }
             function onChance() {
                 if (destroyed || !pending() || Date.now() - lastRun < 5000) return;
-                if (timer !== null) { view.clearTimeout(timer); timers.delete(timer); timer = null; }
+                // 提早试、取消排好的那次定时：把那一次还回去，常点页签也不会很快用完三次定时重试。
+                if (timer !== null) { view.clearTimeout(timer); timers.delete(timer); timer = null; round--; }
                 attempt();
             }
             return {
@@ -13407,20 +13657,59 @@ var NewCardAlbumData = (function () {
                     })).then(function () { if (!destroyed && styleFailed.size) schedule(); });
                 },
                 noteFailure: schedule,
+                // 打开面板或切换页签时（2026-12-13 使用者同意）：有读不到的就试一次，和网路恢复、回到前景相同（5 秒内不重复）。
+                chance: onChance,
+                // 读不到的图片：url 是完整网址，slot 是画面上的位置（元素），recover 在下载得到后执行一次。
+                watch: function (url, slot, recover) {
+                    if (destroyed || !url || /^(data|blob):/i.test(url) || typeof recover !== 'function') return;
+                    var slots = failedImages.get(url);
+                    if (!slots) failedImages.set(url, slots = new Map());
+                    slots.set(slot, recover);
+                    schedule();
+                },
+                noteBodyFont: function (id) {
+                    if (destroyed || !BODY_FONTS[id]) return;
+                    cssFailed.add(id);
+                    schedule();
+                },
                 bind: function () {
                     var hosts = [view];
                     try { if (context.rootWin && context.rootWin !== view) hosts.push(context.rootWin); } catch (_) {}
                     hosts.forEach(function (host) {
                         listen(host, 'online', onChance);
-                        listen(host, 'pageshow', onChance);
+                        // 只算从返回快取回来的那次；卡片 iframe 第一次载入也会发 pageshow，那时还没恢复，会白白用掉 10 秒那一次。
+                        listen(host, 'pageshow', function (event) { if (event.persisted) onChance(); });
                     });
                     listen(doc, 'visibilitychange', function () { if (doc.visibilityState === 'visible') onChance(); });
+                    // 字体读不到时浏览器会发 loadingerror（fontfaces 是这次失败的字体）；绑定前已失败的也算进来。
+                    if (doc.fonts && doc.fonts.addEventListener) {
+                        listen(doc.fonts, 'loadingerror', function (event) { noteFonts(Array.from(event.fontfaces || [])); });
+                        var faces = [];
+                        doc.fonts.forEach(function (face) { faces.push(face); });
+                        noteFonts(faces);
+                    }
                 },
                 state: function () {
-                    return {avatars: Array.from(failedAvatars), styles: Array.from(styleFailed), map: mapLoadError ? mapImageSrc : '', nextRetry: timer !== null, roundsUsed: round};
+                    return {avatars: Array.from(failedAvatars), styles: Array.from(styleFailed), map: mapLoadError ? mapImageSrc : '',
+                        images: Array.from(failedImages.keys()), fonts: failedFonts(),
+                        nextRetry: timer !== null, roundsUsed: round};
                 }
             };
         })();
+
+        // 读取失败的 <img> 交给 assetRetry：网路恢复后，这张图还在页面上、网址没变（有 wanted 时也要回答是）就重新下载。
+        // 之后成功或失败照各处原本的 load／error 处理。
+        function retryImage(image, wanted) {
+            var src = image.getAttribute('src');
+            if (!src || !assetRetry) return;
+            assetRetry.watch(image.src, image, function () {
+                if (!image.isConnected || image.getAttribute('src') !== src || (wanted && !wanted())) return;
+                // 先拿掉再设回同一个网址，浏览器才会重新要；延后载入的图改成立即载入（隐藏中的图也要下载）。
+                image.loading = 'eager';
+                image.removeAttribute('src');
+                image.setAttribute('src', src);
+            });
+        }
 
         function initialize() {
             root.classList.remove('paged-mode');
