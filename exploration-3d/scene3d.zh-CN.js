@@ -24,6 +24,54 @@ const WALL_H=2.4;
 const state={type:'residence',seed:1,time:'day',fx:{bloom:true,tilt:true,pixel:false},detail:true,near:false};
 const ASSET=new URL('./assets/',import.meta.url).href;
 
+/* ---------- 下载重试（2026-12-14）----------
+   模型、Draco 解码器与贴图：网路暂时不通或伺服器出错时再试。下载中 30 秒没有收到数据就中断这次；
+   失败后隔 2、5、10、20 秒再试（共 5 次），网路恢复时提早重试。HTTP 4xx（文件不存在）不重试。
+   每次失败都写在浏览器的开发者工具（console），画面上不显示。 */
+const RETRY_WAITS=[2000,5000,10000,20000],STALL_MS=30000;
+function note(text,url,error){try{console.warn('[探索立体] '+text,url,error&&error.message||error||'');}catch(_){}}
+function retryPause(ms){
+  return new Promise(ok=>{const done=()=>{clearTimeout(timer);removeEventListener('online',done);ok();};const timer=setTimeout(done,ms);addEventListener('online',done);});
+}
+async function fetchOnce(url){
+  const ctrl=new AbortController();let timer=0;
+  const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>ctrl.abort(),STALL_MS);};
+  arm();
+  try{
+    const r=await fetch(url,{signal:ctrl.signal});
+    if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e;}
+    if(!r.body||!r.body.getReader)return await r.arrayBuffer();
+    const reader=r.body.getReader(),parts=[];let size=0;
+    for(;;){arm();const {done,value}=await reader.read();if(done)break;parts.push(value);size+=value.length;}
+    const out=new Uint8Array(size);let at=0;for(const p of parts){out.set(p,at);at+=p.length;}
+    return out.buffer;
+  }catch(e){throw ctrl.signal.aborted?new Error(STALL_MS/1000+' 秒没有收到数据'):e;}
+  finally{clearTimeout(timer);}
+}
+async function fetchRetry(url){
+  for(let n=0;;n++){
+    try{return await fetchOnce(url);}
+    catch(e){
+      if(e.status>=400&&e.status<500||n>=RETRY_WAITS.length){note('下载失败，不再重试',url,e);throw e;}
+      note('下载失败，'+RETRY_WAITS[n]/1000+' 秒后重试（第 '+(n+1)+' 次）',url,e);
+      await retryPause(RETRY_WAITS[n]);
+    }
+  }
+}
+/* 贴图：用上面的重试下载，再交给图片解码。全部失败时换成 1×1 的 blank 色（环境光遮蔽用白色＝不变暗，立绘用透明），不留黑块。 */
+function loadTexture(url,done,blank='#fff'){
+  const t=new THREE.Texture();
+  fetchRetry(url).then(buf=>new Promise((ok,fail)=>{
+    const img=new Image();img.onload=()=>ok(img);img.onerror=()=>fail(new Error('图片无法解码'));img.src=URL.createObjectURL(new Blob([buf]));
+  })).then(img=>{t.image=img;},e=>{
+    note('贴图无法使用，改用空白',url,e);
+    const c=document.createElement('canvas');c.width=c.height=1;const g=c.getContext('2d');g.fillStyle=blank;g.fillRect(0,0,1,1);t.image=c;
+  }).then(()=>{t.needsUpdate=true;if(done)done(t);});
+  return t;
+}
+/* 模型：重试下载后交给 GLTFLoader 解析（gltfLoader 在「精细素材」一段建立）。 */
+function loadModel(url){return fetchRetry(url).then(buf=>gltfLoader.parseAsync(buf,ASSET));}
+
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
 renderer.shadowMap.enabled=true;
@@ -215,7 +263,7 @@ const WOOD_KINDS={
 };
 const WOOD_TALL=new Set(['w-oak','w-willow','w-pine','w-birch']);
 function loadWoodland(){
-  return gltfLoader.loadAsync(ASSET+'woodland-kit.glb').then(g=>{for(const c of g.scene.children)WOOD.src[c.name]=c;WOOD.ready=true;})
+  return loadModel(ASSET+'woodland-kit.glb').then(g=>{for(const c of g.scene.children)WOOD.src[c.name]=c;WOOD.ready=true;})
     .catch(e=>console.warn('林地模型载入失败',e));
 }
 /* 一个模型的几何：各材质合并成一块，颜色写在顶点上；每个三角形明暗略有差异，像手绘的色块 */
@@ -445,13 +493,19 @@ function addPoint(x,y,z,color,intensity,distance,emissiveMat,{flick=.0,dayFactor
 
 /* ---------- 精细素材：Blender 输出的壁炉 ---------- */
 // 模型用 Draco 压缩；解压程式从 CDN 载入一次，所有模型共用
-const gltfLoader=new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/'));
+const draco=new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/');
+// 解压程式也用 fetchRetry 下载（three 0.170 的 DRACOLoader 由 _loadLibrary 下载，版本已固定）。
+// 重试全部失败时清掉记住的失败结果，下一个模型再从头下载，不会一直沿用失败。
+draco._loadLibrary=(url,type)=>fetchRetry(draco.decoderPath+url).then(buf=>type==='text'?new TextDecoder().decode(buf):buf);
+const dracoInit=draco._initDecoder.bind(draco);
+draco._initDecoder=()=>{const p=dracoInit();p.catch(()=>{if(draco.decoderPending===p)draco.decoderPending=null;});return p;};
+const gltfLoader=new GLTFLoader().setDRACOLoader(draco);
 const FIREPLACE={scene:null};
 /* 工厂机具（Blender，assets/factory-kit.glb）：每个物件名称就是地图物件的 key（m-furnace 等） */
 const FACTORY={models:{},embers:null};
 function loadFactory(){
-  const ao=new THREE.TextureLoader().load(ASSET+'factory-kit-ao.webp');ao.flipY=false;ao.channel=1;ao.colorSpace=THREE.NoColorSpace;
-  return gltfLoader.loadAsync(ASSET+'factory-kit.glb').then(g=>{
+  const ao=loadTexture(ASSET+'factory-kit-ao.webp');ao.flipY=false;ao.channel=1;ao.colorSpace=THREE.NoColorSpace;
+  return loadModel(ASSET+'factory-kit.glb').then(g=>{
     g.scene.traverse(o=>{
       if(!o.isMesh)return;const m=o.material;
       if(m.map){m.map.magFilter=THREE.NearestFilter;m.map.minFilter=THREE.NearestMipmapLinearFilter;m.map.anisotropy=4;}
@@ -465,8 +519,8 @@ function loadFactory(){
 }
 function loadFireplace(){
   // 预先算好的凹处阴影，贴在模型的第二组 UV 上（glTF 的 UV 不需上下翻转）
-  const ao=new THREE.TextureLoader().load(ASSET+'fireplace-ao.webp');ao.flipY=false;ao.channel=1;ao.colorSpace=THREE.NoColorSpace;
-  return gltfLoader.loadAsync(ASSET+'fireplace.glb').then(g=>{
+  const ao=loadTexture(ASSET+'fireplace-ao.webp');ao.flipY=false;ao.channel=1;ao.colorSpace=THREE.NoColorSpace;
+  return loadModel(ASSET+'fireplace.glb').then(g=>{
     g.scene.traverse(o=>{
       if(!o.isMesh)return;const m=o.material;
       if(m.map){m.map.magFilter=THREE.NearestFilter;m.map.minFilter=THREE.NearestMipmapLinearFilter;m.map.anisotropy=4;}
@@ -487,13 +541,13 @@ const KIT_PAINT=['#2f4a3e','#5a1e24','#1d2a3a','#5a3a1e','#24262a','#6b5a2a','#3
 function kitTexture(name){
   if(KIT.tex[name])return KIT.tex[name];
   let done;KIT.loading.push(new Promise(r=>done=r));
-  const t=new THREE.TextureLoader().load(ASSET+'street/'+name+'.webp',done,undefined,done);
+  const t=loadTexture(ASSET+'street/'+name+'.webp',done);
   t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestMipmapLinearFilter;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;
   return KIT.tex[name]=t;
 }
 function loadKit(){
-  const ao=new THREE.TextureLoader().load(ASSET+'street-kit-ao.webp');ao.flipY=false;ao.channel=1;ao.colorSpace=THREE.NoColorSpace;
-  return gltfLoader.loadAsync(ASSET+'street-kit.glb').then(g=>{
+  const ao=loadTexture(ASSET+'street-kit-ao.webp');ao.flipY=false;ao.channel=1;ao.colorSpace=THREE.NoColorSpace;
+  return loadModel(ASSET+'street-kit.glb').then(g=>{
     g.scene.traverse(o=>{
       if(!o.isMesh)return;const m=o.material;
       if(m.map){m.map.magFilter=THREE.NearestFilter;m.map.minFilter=THREE.NearestMipmapLinearFilter;m.map.anisotropy=4;}
@@ -861,12 +915,11 @@ function applyTime(){
 }
 
 /* ---------- 角色 ---------- */
-const loader=new THREE.TextureLoader();
 /* 立绘往后仰，头顶几乎贴到墙面，遮阳篷、凸窗、靠墙家具会插进立绘。
    判断前后遮挡时，把立绘沿视线往镜头移 SPRITE_DEPTH_BIAS 格：画面上的位置与大小不变，
    伸出半格左右的东西改画在人物后面；前后相隔一整格的物件不受影响。光照与阴影仍用原位置。 */
 const SPRITE_DEPTH_BIAS=.5;
-function spriteMat(url){const t=loader.load(url);t.colorSpace=THREE.SRGBColorSpace;t.magFilter=THREE.NearestFilter;t.minFilter=THREE.LinearMipmapLinearFilter;
+function spriteMat(url){const t=loadTexture(url,null,'rgba(0,0,0,0)');t.colorSpace=THREE.SRGBColorSpace;t.magFilter=THREE.NearestFilter;t.minFilter=THREE.LinearMipmapLinearFilter;
   const m=new THREE.MeshStandardMaterial({map:t,alphaTest:.5,side:THREE.DoubleSide,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.22,roughness:1});
   m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <project_vertex>',
     `#include <project_vertex>

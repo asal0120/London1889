@@ -12495,13 +12495,65 @@ var NewCardAlbumData = (function () {
         function cardAsset(src) {
             try { return new URL(src, context.assetBase || view.location.href).href; } catch (_) { return ''; }
         }
+        // 下载探索页（2026-12-14 加入中断与重试）：下载中 20 秒没有收到数据就中断这次；网路错误、伺服器错误或中断时
+        // 隔 2、5、10 秒再试（共 4 次），网路恢复时提早重试。HTTP 4xx（文件不存在）不重试。
+        // 全部失败时照旧关闭探索、地图事件照失败处理；下次开启会重新下载。重试写在浏览器的开发者工具（console）。
+        var EXPLORATION_STALL_MS = 20000, EXPLORATION_RETRY_MS = [2000, 5000, 10000];
+        function explorationFetchOnce(host, url) {
+            var ctrl = typeof host.AbortController === 'function' ? new host.AbortController() : null, timer = 0;
+            var arm = function () {
+                if (!ctrl) return;
+                host.clearTimeout(timer);
+                timer = host.setTimeout(function () { ctrl.abort(); }, EXPLORATION_STALL_MS);
+            };
+            arm();
+            return host.fetch(url, ctrl ? {cache: 'no-cache', signal: ctrl.signal} : {cache: 'no-cache'}).then(function (response) {
+                if (!response.ok) {
+                    var error = new Error('探索页载入失败 HTTP ' + response.status);
+                    error.status = response.status;
+                    throw error;
+                }
+                if (!ctrl || !response.body || !response.body.getReader || typeof host.TextDecoder !== 'function') return response.text();
+                // 边收边计时：只要数据还在进来就不中断（手机网路慢时整页要下载很久）。
+                var reader = response.body.getReader(), decoder = new host.TextDecoder(), text = '';
+                var next = function () {
+                    arm();
+                    return reader.read().then(function (part) {
+                        if (part.done) return text + decoder.decode();
+                        text += decoder.decode(part.value, {stream: true});
+                        return next();
+                    });
+                };
+                return next();
+            }).then(function (text) {
+                host.clearTimeout(timer);
+                return text;
+            }, function (error) {
+                host.clearTimeout(timer);
+                throw ctrl && ctrl.signal.aborted ? new Error('探索页载入中断：' + EXPLORATION_STALL_MS / 1000 + ' 秒没有收到数据') : error;
+            });
+        }
+        function explorationFetch(host, url) {
+            var tries = 0;
+            var attempt = function () {
+                return explorationFetchOnce(host, url).catch(function (error) {
+                    if ((error && error.status >= 400 && error.status < 500) || tries >= EXPLORATION_RETRY_MS.length) throw error;
+                    var wait = EXPLORATION_RETRY_MS[tries++];
+                    try { host.console.warn('[探索页] 下载失败，' + wait / 1000 + ' 秒后重试（第 ' + tries + ' 次）', url, error && error.message || error); } catch (_) {}
+                    return new Promise(function (resolve) {
+                        var timer = 0;
+                        var done = function () { host.clearTimeout(timer); host.removeEventListener('online', done); resolve(); };
+                        timer = host.setTimeout(done, wait);
+                        host.addEventListener('online', done);
+                    }).then(attempt);
+                });
+            };
+            return attempt();
+        }
         function explorationHtml(host, url) {
             var cache = host.__newcardExplorationPage;
             if (!cache || cache.url !== url) {
-                cache = host.__newcardExplorationPage = {url: url, promise: host.fetch(url, {cache: 'no-cache'}).then(function (response) {
-                    if (!response.ok) throw new Error('探索页载入失败 HTTP ' + response.status);
-                    return response.text();
-                })};
+                cache = host.__newcardExplorationPage = {url: url, promise: explorationFetch(host, url)};
                 // 失败时下次重抓。
                 cache.promise.catch(function () { if (host.__newcardExplorationPage === cache) host.__newcardExplorationPage = null; });
             }
@@ -12597,7 +12649,8 @@ var NewCardAlbumData = (function () {
             try { if (importMap) map = JSON.parse(importMap[1]).imports || {}; } catch (_) {}
             list.forEach(function (item) { item.imports = map; });
             Object.keys(map).forEach(function (key) { if (!/\/$/.test(key)) add(map[key], 4, 'module'); });
-            var modules = /<script type="module" src="([^"]+)"/g;
+            // 立体页的场景模组：旧版写在 <script type="module" src>；2026-12-14 起写在载入程式的 data-module（由它重试下载后才汇入）。
+            var modules = /<script (?:type="module" src|id="exploration-scene3d-shim" data-module)="([^"]+)"/g;
             while ((match = modules.exec(html))) add(match[1], 4, 'module');
             return list;
         }

@@ -217,8 +217,9 @@
   };
 
   // 標題橫牌：放在「紅 · 破壞」等字的後方，兩端依框語言變形。
-  function drawTitlePlate(ctx,cx,y,w,c,frame){
-    var hw=Math.min(84,w*.3),hh=11,k=8,g;
+  // need：標題字需要的半寬、半高（已換成繪圖單位）。橫牌跟著框等比縮小，字有最小字級；框窄時改依字的大小，不讓字塞滿橫牌。
+  function drawTitlePlate(ctx,cx,y,w,c,frame,need){
+    var hw=Math.max(Math.min(84,w*.3),need?need.hw:0),hh=Math.max(11,need?need.hh:0),k=8,g;
     ctx.beginPath();
     if(frame==='vine')roundRect(ctx,cx-hw,y-hh,hw*2,hh*2,hh);
     else if(frame==='brass')roundRect(ctx,cx-hw,y-hh,hw*2,hh*2,3);
@@ -354,6 +355,13 @@
     function light(){return root.getAttribute('data-theme')==='light';}
     function still(){return!!(media&&media.matches);}
     function visible(){return!document.hidden&&dashboard.getClientRects().length>0;}
+    // 標題字實際的寬度與字級（畫面像素）換成繪圖單位：左右各留 14px、上下各留 4px。
+    function titleFit(heading,k){
+      var size=parseFloat(getComputedStyle(heading).fontSize)||12,range=document.createRange();
+      range.selectNodeContents(heading);
+      var width=range.getBoundingClientRect().width;
+      return{hw:(width/2+14)/k,hh:(size/2+4)/k};
+    }
     function drawFrame(){
       var rect=dashboard.getBoundingClientRect(),heading=dashboard.querySelector('.dashboard-heading');
       var hy=heading?heading.offsetTop+heading.offsetHeight/2:24,isLight=light();
@@ -364,7 +372,7 @@
       var f=fit(frame),p=palette(view.color,isLight),k=art.scale?Math.max(.5,f.w/424):1,w=f.w/k,h=f.h/k,m=w<360?7:9;
       f.ctx.save();f.ctx.scale(k,k);
       (FRAMES[p.frame]||FRAMES.plain)(f.ctx,w,h,p.c,m);
-      if(heading&&heading.textContent)drawTitlePlate(f.ctx,w/2,hy/k,w,p.c,p.frame);
+      if(heading&&heading.textContent)drawTitlePlate(f.ctx,w/2,hy/k,w,p.c,p.frame,titleFit(heading,k));
       f.ctx.restore();
     }
     function drawRing(t){
@@ -422,6 +430,9 @@
     if(observer){observer.observe(dashboard);observer.observe(ring);}
     var themeObserver=window.MutationObserver?new MutationObserver(refresh):null;
     if(themeObserver)themeObserver.observe(root,{attributes:true,attributeFilter:['data-theme']});
+    // 標題橫牌依字寬畫：網路字體載完後字寬會變，重畫一次。
+    var fonts=document.fonts&&document.fonts.addEventListener?document.fonts:null;
+    if(fonts)fonts.addEventListener('loadingdone',refresh);
     document.addEventListener('visibilitychange',start);
     if(media)(media.addEventListener?media.addEventListener('change',start):media.addListener(start));
     return{
@@ -440,6 +451,7 @@
         if(disposed)return;disposed=true;
         if(raf)cancelAnimationFrame(raf);raf=0;
         if(observer)observer.disconnect();if(themeObserver)themeObserver.disconnect();
+        if(fonts)fonts.removeEventListener('loadingdone',refresh);
         document.removeEventListener('visibilitychange',start);
         if(media)(media.removeEventListener?media.removeEventListener('change',start):media.removeListener(start));
         frame.remove();ring.remove();

@@ -1169,9 +1169,15 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
    只有字级设最小值；比例取自 261004TASK 的 PC.png／mobile.png。 */
 .game-shell #battle-view.bl {
   --bl-gap: 1cqw; --bl-bar-h: max(44px, 6.4cqw); --bl-dash-w: 38%; --bl-card-h: 24cqw;
+  /* 技能卷动框上方的留白：Cost 菱形凸出卡片上缘（PC 1cqw、手机 12px），选中或滑鼠移上时卡片再上移 10px，另留 2px。
+     卷动框会切掉框外的部分，所以留白要放得下整个菱形；框同时往上延伸同样距离，卡片位置不变。 */
+  --bl-lift-room: calc(1cqw + 12px);
   --bl-hp: var(--red-51); --bl-hp-low: #e7a23a; --bl-hp-bg: #1a0f0c;
 }
-.game-shell #battle-view.bl[data-bl-mode="tall"] { --bl-gap: 6px; --bl-bar-h: 46px; --bl-card-h: max(164px, 28.5cqw); }
+.game-shell #battle-view.bl[data-bl-mode="tall"] { --bl-gap: 6px; --bl-bar-h: 46px; --bl-card-h: max(164px, 28.5cqw); --bl-lift-room: 24px; }
+/* 战斗画面开着时整个游戏画面不能反白（长按、连点都不会选到字），iOS 长按也不跳出选单；输入框照常可以选字。 */
+.game-shell:has(#battle-view:not([hidden])) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.game-shell:has(#battle-view:not([hidden])) :is(input, textarea, [contenteditable]) { -webkit-user-select: text; user-select: text; }
 
 /* ---------- 整体格线：舞台在上，血条固定，技能与仪表板在下 ---------- */
 .game-shell #battle-view.bl .combat-grid {
@@ -1363,7 +1369,7 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell #battle-view.bl #skill-buttons {
   --bl-peek: 0px; display: grid; grid-auto-flow: column; grid-template-columns: none; grid-template-rows: none;
   grid-auto-columns: calc((100% - 4 * var(--bl-gap) - var(--bl-peek)) / 5); gap: var(--bl-gap);
-  overflow-x: auto; overflow-y: visible; scroll-snap-type: x mandatory; scroll-padding-left: 0; padding: 14px 0 6px; margin-top: -14px;
+  overflow-x: auto; overflow-y: visible; scroll-snap-type: x mandatory; scroll-padding-left: 0; padding: var(--bl-lift-room) 0 6px; margin-top: calc(-1 * var(--bl-lift-room));
   scrollbar-width: thin; overscroll-behavior-x: contain;
 }
 .game-shell #battle-view.bl .skill-hand.bl-more #skill-buttons {
@@ -1376,10 +1382,11 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell #battle-view.bl[data-bl-mode="tall"] #skill-buttons {
   grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-columns: auto; grid-auto-rows: var(--bl-card-h);
   overflow-x: hidden; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior-y: contain;
-  max-height: calc(2 * var(--bl-card-h) + var(--bl-gap) + 14px + 6px); padding: 14px 2px 6px; -webkit-mask-image: none; mask-image: none;
+  max-height: calc(2 * var(--bl-card-h) + var(--bl-gap) + var(--bl-lift-room) + 6px); padding: var(--bl-lift-room) 2px 6px; scroll-padding-top: var(--bl-lift-room);
+  -webkit-mask-image: none; mask-image: none;
 }
 .game-shell #battle-view.bl[data-bl-mode="tall"] .skill-hand.bl-more #skill-buttons {
-  max-height: calc(2.5 * var(--bl-card-h) + 2 * var(--bl-gap) + 14px);
+  max-height: calc(2.5 * var(--bl-card-h) + 2 * var(--bl-gap) + var(--bl-lift-room));
   -webkit-mask-image: linear-gradient(var(--black) calc(100% - .5 * var(--bl-card-h) + 10px), var(--shade-20) 100%); mask-image: linear-gradient(var(--black) calc(100% - .5 * var(--bl-card-h) + 10px), var(--shade-20) 100%);
 }
 .game-shell #battle-view.bl[data-bl-mode="tall"] #skill-buttons > .skill-card { height: auto; }
@@ -1765,10 +1772,10 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .hud-swap[hidden]{display:none}
 
 /* 手机技能区：第三列只露出一小段，提示可以往下滑。 */
-#battle-view.bl[data-bl-mode=tall] .skill-hand.bl-more #skill-buttons{max-height:calc(2.2 * var(--bl-card-h) + 2 * var(--bl-gap) + 14px)!important;-webkit-mask-image:linear-gradient(var(--black) calc(100% - .2 * var(--bl-card-h)),var(--shade-20) 100%)!important;mask-image:linear-gradient(var(--black) calc(100% - .2 * var(--bl-card-h)),var(--shade-20) 100%)!important}
+#battle-view.bl[data-bl-mode=tall] .skill-hand.bl-more #skill-buttons{max-height:calc(2.2 * var(--bl-card-h) + 2 * var(--bl-gap) + var(--bl-lift-room))!important;-webkit-mask-image:linear-gradient(var(--black) calc(100% - .2 * var(--bl-card-h)),var(--shade-20) 100%)!important;mask-image:linear-gradient(var(--black) calc(100% - .2 * var(--bl-card-h)),var(--shade-20) 100%)!important}
 
 /* 卷到底时对齐整列（不留上一列残段）；不显示卷轴，露出段已提示可卷动。 */
-#battle-view.bl[data-bl-mode=tall] .skill-hand.bl-more #skill-buttons{padding-bottom:calc(.2 * var(--bl-card-h) + var(--bl-gap) + 6px)!important;scroll-padding-top:14px;scrollbar-width:none}
+#battle-view.bl[data-bl-mode=tall] .skill-hand.bl-more #skill-buttons{padding-bottom:calc(.2 * var(--bl-card-h) + var(--bl-gap) + 6px)!important;scroll-padding-top:var(--bl-lift-room);scrollbar-width:none}
 #battle-view.bl[data-bl-mode=tall] .skill-hand.bl-more #skill-buttons::-webkit-scrollbar{display:none}
 
 /* 手机「结束回合」书签上移，仍突出仪表板下缘约 24px（与红色投入列上排保留空隙）；仪表板下方留白随之缩小。 */
@@ -6050,8 +6057,9 @@ window.ExplorationResourceIcons = {"momentum":"./assets/ui/resource/red-buff4.we
   };
 
   // 标题横牌：放在「红 · 破坏」等字的后方，两端依框语言变形。
-  function drawTitlePlate(ctx,cx,y,w,c,frame){
-    var hw=Math.min(84,w*.3),hh=11,k=8,g;
+  // need：标题字需要的半宽、半高（已换成绘图单位）。横牌跟着框等比缩小，字有最小字级；框窄时改依字的大小，不让字塞满横牌。
+  function drawTitlePlate(ctx,cx,y,w,c,frame,need){
+    var hw=Math.max(Math.min(84,w*.3),need?need.hw:0),hh=Math.max(11,need?need.hh:0),k=8,g;
     ctx.beginPath();
     if(frame==='vine')roundRect(ctx,cx-hw,y-hh,hw*2,hh*2,hh);
     else if(frame==='brass')roundRect(ctx,cx-hw,y-hh,hw*2,hh*2,3);
@@ -6187,6 +6195,13 @@ window.ExplorationResourceIcons = {"momentum":"./assets/ui/resource/red-buff4.we
     function light(){return root.getAttribute('data-theme')==='light';}
     function still(){return!!(media&&media.matches);}
     function visible(){return!document.hidden&&dashboard.getClientRects().length>0;}
+    // 标题字实际的宽度与字级（画面像素）换成绘图单位：左右各留 14px、上下各留 4px。
+    function titleFit(heading,k){
+      var size=parseFloat(getComputedStyle(heading).fontSize)||12,range=document.createRange();
+      range.selectNodeContents(heading);
+      var width=range.getBoundingClientRect().width;
+      return{hw:(width/2+14)/k,hh:(size/2+4)/k};
+    }
     function drawFrame(){
       var rect=dashboard.getBoundingClientRect(),heading=dashboard.querySelector('.dashboard-heading');
       var hy=heading?heading.offsetTop+heading.offsetHeight/2:24,isLight=light();
@@ -6197,7 +6212,7 @@ window.ExplorationResourceIcons = {"momentum":"./assets/ui/resource/red-buff4.we
       var f=fit(frame),p=palette(view.color,isLight),k=art.scale?Math.max(.5,f.w/424):1,w=f.w/k,h=f.h/k,m=w<360?7:9;
       f.ctx.save();f.ctx.scale(k,k);
       (FRAMES[p.frame]||FRAMES.plain)(f.ctx,w,h,p.c,m);
-      if(heading&&heading.textContent)drawTitlePlate(f.ctx,w/2,hy/k,w,p.c,p.frame);
+      if(heading&&heading.textContent)drawTitlePlate(f.ctx,w/2,hy/k,w,p.c,p.frame,titleFit(heading,k));
       f.ctx.restore();
     }
     function drawRing(t){
@@ -6255,6 +6270,9 @@ window.ExplorationResourceIcons = {"momentum":"./assets/ui/resource/red-buff4.we
     if(observer){observer.observe(dashboard);observer.observe(ring);}
     var themeObserver=window.MutationObserver?new MutationObserver(refresh):null;
     if(themeObserver)themeObserver.observe(root,{attributes:true,attributeFilter:['data-theme']});
+    // 标题横牌依字宽画：网路字体载完后字宽会变，重画一次。
+    var fonts=document.fonts&&document.fonts.addEventListener?document.fonts:null;
+    if(fonts)fonts.addEventListener('loadingdone',refresh);
     document.addEventListener('visibilitychange',start);
     if(media)(media.addEventListener?media.addEventListener('change',start):media.addListener(start));
     return{
@@ -6273,6 +6291,7 @@ window.ExplorationResourceIcons = {"momentum":"./assets/ui/resource/red-buff4.we
         if(disposed)return;disposed=true;
         if(raf)cancelAnimationFrame(raf);raf=0;
         if(observer)observer.disconnect();if(themeObserver)themeObserver.disconnect();
+        if(fonts)fonts.removeEventListener('loadingdone',refresh);
         document.removeEventListener('visibilitychange',start);
         if(media)(media.removeEventListener?media.removeEventListener('change',start):media.removeListener(start));
         frame.remove();ring.remove();
