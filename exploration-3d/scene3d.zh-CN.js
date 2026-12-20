@@ -80,6 +80,28 @@ renderer.shadowMap.autoUpdate=false;   // 阴影只在有东西移动时重算
 renderer.info.autoReset=false;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.05;
+let contextLost=false,contextLostTimer=0;
+renderer.domElement.addEventListener('webglcontextlost',e=>{
+  e.preventDefault();
+  contextLost=true;
+  if(rafId){cancelAnimationFrame(rafId);rafId=0;}
+  clearTimeout(contextLostTimer);
+  // 行动装置切换应用程式或记忆体吃紧时，GPU 可能短暂回收画布；给 2.5 秒恢复，未恢复则通知改用平面版。
+  contextLostTimer=setTimeout(()=>{
+    contextLostTimer=0;
+    if(!contextLost)return;
+    note('WebGL 显示中断且未恢复，改用平面版');
+    if(host&&!host.disposed&&typeof host.onContextLost==='function')host.onContextLost('显示画面中断');
+    else window.dispatchEvent(new CustomEvent('scene3d-context-lost',{detail:{reason:'显示画面中断'}}));
+  },2500);
+});
+renderer.domElement.addEventListener('webglcontextrestored',()=>{
+  clearTimeout(contextLostTimer);contextLostTimer=0;
+  contextLost=false;
+  if(host&&!host.disposed&&scene&&actors){
+    resize();placeCamera(true);updateSun(true);renderer.shadowMap.needsUpdate=true;composer.render();schedule();
+  }
+});
 
 const camera=new THREE.PerspectiveCamera(24,1,.5,200);
 const ELEV=THREE.MathUtils.degToRad(44);
@@ -1108,28 +1130,34 @@ function buildActors(){
   const dots=new THREE.InstancedMesh(new THREE.CircleGeometry(.07,8).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xe5cf94,transparent:true,opacity:.85,depthWrite:false}),160);
   dots.count=0;dots.frustumCulled=false;world.add(dots);
   const at=game.state?game.state.player.at:map.spawn,s=cellCenter(at);
+  revealFocus=null;clearRevealPulses();
   actors={player,ring,dots,markers:new Map(),cell:at,trail:[]};
   player.g.position.set(s.x,0,s.z);faceActor(player,1);camTarget.set(s.x,0,s.z);
 }
 function faceActor(a,dir){a.face=dir;a.sprite.scale.x=dir*(a.mirror||1);}
 const GEM=new THREE.OctahedronGeometry(.1);
-function makeMarker(kind){
+function isBossCell(st,cellId){
+  const enc=st&&st.encounters&&st.encounters.find(e=>!e.pending&&!e.cleared&&e.at===cellId);
+  return Boolean(enc&&enc.enemies.length&&enc.enemies.every(x=>x.role==='boss'));
+}
+function makeMarker(kind,boss){
   const cat=window.ExplorationActorAssets,g=new THREE.Group();let actor=null;
   if(kind==='enemy'){const img=cat.images[cat.mapEnemy];
-    if(img){const h=1.15,w=h*img.width/img.height;actor=makeActor(img.src,w,h);actor.mirror=1;addOutline(actor,w,h,0xff6a3a,.035);syncOutline(actor);}}   // makeActor 已放进 world；放大并加暖红外框，暗处也认得出
-  const gem=new THREE.Mesh(GEM,new THREE.MeshBasicMaterial({color:kind==='enemy'?0xff9a6a:0xf2d68e,toneMapped:false}));
-  const gemY=kind==='enemy'?1.36:.62;gem.position.y=gemY;gem.scale.setScalar(kind==='enemy'?1.15:1.5);g.add(gem);
-  const halo=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:T.glow,color:kind==='enemy'?0xd8653a:0xe8c070,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}));
-  halo.rotation.x=-Math.PI/2;halo.position.y=.03;halo.scale.setScalar(kind==='enemy'?1.05:1.1);g.add(halo);
-  world.add(g);return {g,actor,gem,halo,kind,gemY};
+    if(img){const h=boss?1.26:1.15,w=h*img.width/img.height;actor=makeActor(img.src,w,h);actor.mirror=1;addOutline(actor,w,h,boss?0xff3b2f:0xff6a3a,boss?.044:.035);syncOutline(actor);}}   // makeActor 已放进 world；头目以较亮红金外框与尺寸区隔
+  const gem=new THREE.Mesh(GEM,new THREE.MeshBasicMaterial({color:kind==='enemy'?(boss?0xffd166:0xff9a6a):0xf2d68e,toneMapped:false}));
+  const gemY=kind==='enemy'?(boss?1.52:1.36):.62;gem.position.y=gemY;gem.scale.setScalar(kind==='enemy'?(boss?1.45:1.15):1.5);g.add(gem);
+  const halo=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:T.glow,color:kind==='enemy'?(boss?0xff4733:0xd8653a):0xe8c070,transparent:true,opacity:boss?.72:.5,depthWrite:false,blending:THREE.AdditiveBlending}));
+  halo.rotation.x=-Math.PI/2;halo.position.y=.03;halo.scale.setScalar(kind==='enemy'?(boss?1.35:1.05):1.1);g.add(halo);
+  world.add(g);return {g,actor,gem,halo,kind,boss:!!boss,gemY};
 }
 function syncMarkers(st){
   for(const c of st.cells){
     if(c.kind!=='enemy'&&c.kind!=='event'&&!actors.markers.has(c.id))continue;
     const v=host.rules.tileView(st,c.id),kind=v.kind==='enemy'||v.kind==='event'?v.kind:'';
+    const boss=kind==='enemy'&&isBossCell(st,c.id);
     let m=actors.markers.get(c.id);
-    if(m&&m.kind!==kind){world.remove(m.g);if(m.actor)world.remove(m.actor.g);actors.markers.delete(c.id);m=null;}
-    if(kind&&!m){m=makeMarker(kind);const p=cellCenter(c.id);m.g.position.set(p.x,0,p.z);if(m.actor)m.actor.g.position.set(p.x,0,p.z);actors.markers.set(c.id,m);}
+    if(m&&(m.kind!==kind||m.boss!==boss)){world.remove(m.g);if(m.actor)world.remove(m.actor.g);actors.markers.delete(c.id);m=null;}
+    if(kind&&!m){m=makeMarker(kind,boss);const p=cellCenter(c.id);m.g.position.set(p.x,0,p.z);if(m.actor)m.actor.g.position.set(p.x,0,p.z);actors.markers.set(c.id,m);}
   }
 }
 function syncRoute(st,travel){
@@ -1142,7 +1170,61 @@ function syncRoute(st,travel){
 
 /* ---------- 镜头 ---------- */
 const camTarget=new THREE.Vector3();
-let viewCells=7.5;
+let viewCells=7.5,revealFocus=null,revealPulses=[];
+function clearRevealPulses(){for(const p of revealPulses){world.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();}revealPulses=[];}
+function spawnRevealPulse(cellId){
+  const p=cellCenter(cellId),geo=new THREE.RingGeometry(.28,.46,32);
+  const mat=new THREE.MeshBasicMaterial({color:0xff9b5e,transparent:true,opacity:.95,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});
+  const mesh=new THREE.Mesh(geo,mat);mesh.rotation.x=-Math.PI/2;mesh.position.set(p.x,groundAt(p.x,p.z)+.05,p.z);
+  world.add(mesh);revealPulses.push({mesh,born:performance.now(),life:2200});
+}
+function stepRevealPulses(now){
+  for(let i=revealPulses.length-1;i>=0;i--){
+    const p=revealPulses[i],u=(now-p.born)/p.life;
+    if(u>=1){world.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();revealPulses.splice(i,1);continue;}
+    const wave=(u*2)%1;
+    p.mesh.scale.setScalar(.7+wave*2.4);
+    p.mesh.material.opacity=(1-wave)*(1-u*.35)*.9;
+  }
+}
+function focusBossCells(cells){
+  if(!cells||!cells.length||!map||!actors)return;
+  if(moveOK()){
+    cells.forEach(spawnRevealPulse);
+    if(!overviewMode){const c=cellCenter(cells[0]);revealFocus={x:c.x,z:c.z,until:performance.now()+1550};}
+    schedule();
+  }
+}
+function syncBossIndicator(){
+  if(!host||!host.bossArrow)return;
+  const el=host.bossArrow,st=game.state;
+  if(overviewMode||!st||st.phase!=='explore'||!actors){el.hidden=true;return;}
+  const visibleBosses=st.encounters.filter(e=>!e.pending&&!e.cleared&&e.enemies.every(x=>x.role==='boss')&&st.cells[e.at]&&st.cells[e.at].seen);
+  if(!visibleBosses.length){el.hidden=true;return;}
+  const P=actors.player.g.position;
+  let chosen=null,bestDist=Infinity;
+  const v=new THREE.Vector3();
+  for(const e of visibleBosses){
+    const c=cellCenter(e.at);
+    v.set(c.x,.6,c.z).project(camera);
+    const onScreen=v.z<=1&&Math.abs(v.x)<=.92&&Math.abs(v.y)<=.92;
+    if(onScreen)continue;
+    const d=Math.hypot(c.x-P.x,c.z-P.z);
+    if(d<bestDist){bestDist=d;chosen={e,c,v:v.clone()};}
+  }
+  if(!chosen){el.hidden=true;return;}
+  let dx=chosen.v.x,dy=-chosen.v.y;
+  if(chosen.v.z>1){dx=-dx;dy=-dy;}
+  const len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;
+  const w=host.board.clientWidth||1,h=host.board.clientHeight||1,pad=28;
+  const rx=Math.max(12,w/2-pad),ry=Math.max(12,h/2-pad);
+  const scale=Math.min(Math.abs(dx)>1e-4?rx/Math.abs(dx):Infinity,Math.abs(dy)>1e-4?ry/Math.abs(dy):Infinity);
+  const px=w/2+dx*scale,py=h/2+dy*scale,deg=Math.atan2(dy,dx)*180/Math.PI;
+  el.style.left=Math.round(px)+'px';el.style.top=Math.round(py)+'px';
+  el.style.setProperty('--boss-angle',deg.toFixed(1)+'deg');
+  el.dataset.cell=String(chosen.e.at);
+  el.hidden=false;
+}
 function resize(){
   if(!host)return;const w=Math.max(1,host.board.clientWidth),h=Math.max(1,host.board.clientHeight);
   renderer.setSize(w,h,false);composer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
@@ -1155,8 +1237,12 @@ function placeCamera(snap){
     dist=Math.max((map.cols+1)/2/tanH,(map.rows+1)*Math.sin(ELEV)/2/tanV*1.05);
     want=new THREE.Vector3(map.cols/2,0,map.rows/2+.4);
   }else{
-    const halfW=viewCells/2;dist=halfW/tanH;
-    const halfD=viewCells/camera.aspect/2/Math.sin(ELEV)*.85,P=actors.player.g.position;
+    const h=Math.max(1,host.board.clientHeight);
+    const minVCells=Math.max(6,Math.min(10,h/90));
+    dist=Math.max((viewCells/2)/tanH,(minVCells/2)/tanV);
+    const halfW=dist*tanH,halfD=dist*tanV/Math.sin(ELEV)*.85;
+    if(revealFocus&&performance.now()>revealFocus.until)revealFocus=null;
+    const P=revealFocus||actors.player.g.position;
     const clamp=(v,a,b)=>a>b?(a+b)/2:Math.min(b,Math.max(a,v));
     want=new THREE.Vector3(clamp(P.x,halfW-.5,map.cols-halfW+.5),0,clamp(P.z-1.2,halfD-1.5,Math.max(map.rows-halfD+.5,P.z-halfD*.45)));
   }
@@ -1170,8 +1256,23 @@ function placeCamera(snap){
 /* ---------- 每一帧 ---------- */
 const ray=new THREE.Raycaster(),groundPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 const clock=new THREE.Clock();
-function running(){const st=game.state;return !!host&&!host.disposed&&visible&&!document.hidden&&!!st&&(st.phase==='explore'||st.phase==='event');}
-function schedule(){if(!rafId&&running()){clock.getDelta();rafId=requestAnimationFrame(tick);}}
+let idleTimer=0,resizeRaf=0;
+const biomeLoaded={},biomePromises={};
+function biomeKey(loc){return loc==='woodland'?'woodland':loc==='factory'?'factory':loc==='residence'?'residence':'london';}
+function ensureBiome(loc){
+  const key=biomeKey(loc);
+  if(biomeLoaded[key])return Promise.resolve(false);
+  if(!biomePromises[key]){
+    const fn=key==='woodland'?loadWoodland:key==='factory'?loadFactory:key==='residence'?loadFireplace:loadKit;
+    biomePromises[key]=Promise.resolve(fn()).finally(()=>{biomeLoaded[key]=true;});
+  }
+  return biomePromises[key].then(()=>true);
+}
+function running(){const st=game.state;return !!host&&!host.disposed&&!contextLost&&visible&&!document.hidden&&!!st&&(st.phase==='explore'||st.phase==='event');}
+function schedule(){
+  if(idleTimer){clearTimeout(idleTimer);idleTimer=0;}
+  if(!rafId&&running()){clock.getDelta();rafId=requestAnimationFrame(tick);}
+}
 function tick(){
   rafId=0;if(!running())return;
   const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
@@ -1210,17 +1311,29 @@ function tick(){
     for(const o of fadeables)o.parent.userData.fade=hit.has(o.parent)?.28:1;
     const seen=new Set();for(const o of fadeables){const g=o.parent;if(seen.has(g))continue;seen.add(g);setGroupOpacity(g,g.userData.fade??1);}
   }
+  const prevCamX=camTarget.x,prevCamZ=camTarget.z;
   placeCamera(false);
+  const camMoving=Math.hypot(camTarget.x-prevCamX,camTarget.z-prevCamZ)>.001;
+  stepRevealPulses(now);
+  syncBossIndicator();
   if(updateSun(false))renderer.shadowMap.needsUpdate=true;
   updateActorShadows();updateLightPool(dt,t);fogStep(dt,false);stepWeather(dt);
   for(const f of flames)f.tex.offset.x=(Math.floor(t*11+f.phase)%4)/4;
   renderer.info.reset();composer.render();
-  rafId=requestAnimationFrame(tick);
+  // 闲置省电：没有移动、没有镜头滑动、没有头目脉冲且非雨雪天时，关动态直接停绘，开动态改以约 20fps 更新微幅动态。
+  const envNow=host.env.get();
+  const weatherActive=envNow.weather!=='clear'&&envNow.motion&&moveOK();
+  const activeMotion=moving||actors.trail.length>0||now<walkUntil||camMoving||revealFocus!==null||revealPulses.length>0||weatherActive;
+  if(activeMotion){
+    rafId=requestAnimationFrame(tick);
+  }else if(moveOK()&&(flames.length>0||actors.markers.size>0)){
+    idleTimer=setTimeout(()=>{idleTimer=0;if(running()&&!rafId)rafId=requestAnimationFrame(tick);},50);
+  }
 }
 
 /* ---------- 点地面：换算成格子，交给原本的格子按钮处理（是否可走、寻路、事件都沿用规则） ---------- */
 let press=null;
-function onDown(e){if(e.target!==renderer.domElement||e.button>0)return;press={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId};}
+function onDown(e){if(e.target!==renderer.domElement||e.button>0)return;revealFocus=null;press={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId};}
 function onUp(e){
   const p=press;press=null;if(!p||p.id!==e.pointerId||!host||overviewMode)return;
   if(Math.hypot(e.clientX-p.x,e.clientY-p.y)>10||performance.now()-p.t>600)return;
@@ -1285,6 +1398,16 @@ function newMap(st){
   for(const c of map.cells){if(!c.active||c.blocked)continue;
     const b=document.createElement('button');b.type='button';b.className='scene45-hit scene3d-hit';b.dataset.tile=c.id;b.tabIndex=-1;host.board.append(b);host.buttons.set(c.id,b);}
   resize();placeCamera(true);updateSun(true);warmUp();
+  // 按当前地形按需载入对应的 GLB 精细模型：首次下载完成后原位升级当前场景，不再进场前一次等完 4 套地形。
+  const targetMap=st.sceneMap;
+  if(!biomeLoaded[biomeKey(targetMap.locationType)]){
+    ensureBiome(targetMap.locationType).then(loaded=>{
+      if(!loaded||!host||host.disposed||contextLost||game.map!==targetMap||!game.state)return;
+      newMap(game.state);
+      render(game.state,game.travel);
+      fogStep(0,true);
+    });
+  }
 }
 
 function render(next,nextTravel){
@@ -1313,41 +1436,53 @@ function render(next,nextTravel){
    设定页和游戏画面是同一网站的两个页面，设定页改了值，这里会收到 storage 通知并立刻套用。 */
 const TILT_KEY='newcard.exploration.scene3d.tilt';
 function tiltSaved(){try{return localStorage.getItem(TILT_KEY)==='on';}catch(_){return false;}}
-function onStorage(e){if(e.key!==TILT_KEY&&e.key!==null)return;applyFx();if(scene&&actors&&host&&!host.disposed)composer.render();}
+function onStorage(e){if(e.key!==TILT_KEY&&e.key!==null)return;applyFx();if(scene&&actors&&host&&!host.disposed&&!contextLost)composer.render();}
 function create(options){
   if(host&&!host.disposed)host.api.dispose();
   const board=options.board;   // 手机版面会把一览按钮移到方向盘旁，按钮用 id 找
   const env=SceneEnvironment.controller();env.set(options.environment||{});motionEnabled=options.motionEnabled!==false;
-  host={board,rules:options.rules,env,buttons:new Map(),overviewButton:document.getElementById('scene45-overview'),note:document.getElementById('scene45-view-note'),disposed:false,fogKey:'',firstFog:true};
+  host={board,rules:options.rules,env,buttons:new Map(),overviewButton:document.getElementById('scene45-overview'),note:document.getElementById('scene45-view-note'),disposed:false,fogKey:'',firstFog:true,onContextLost:options.onContextLost||null};
+  if(contextLost){
+    if(typeof host.onContextLost==='function')setTimeout(()=>{if(host&&!host.disposed&&contextLost)host.onContextLost('显示画面无法使用');},0);
+  }
   game={state:null,travel:null,map:null};overviewMode=false;
   board.classList.add('scene45','scene-generated','scene3d');board.dataset.elevation='44';board.style.setProperty('--scene-ratio','544 / 554');
   board.replaceChildren();const cv=renderer.domElement;cv.className='scene3d-canvas';cv.setAttribute('aria-hidden','true');board.append(cv);
-  board.addEventListener('pointerdown',onDown);board.addEventListener('pointerup',onUp);board.addEventListener('pointercancel',()=>{press=null;});
-  const ro=new ResizeObserver(()=>{resize();if(scene&&actors){placeCamera(true);composer.render();}}),
+  const bossArrow=document.createElement('button');bossArrow.type='button';bossArrow.className='boss-edge-arrow';bossArrow.hidden=true;
+  bossArrow.setAttribute('aria-label','头目方向，点击查看位置');bossArrow.title='头目方向（点击查看）';
+  bossArrow.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 12l14-7-4 7 4 7z" transform="rotate(180 12 12)"/></svg>';
+  bossArrow.addEventListener('click',e=>{e.stopPropagation();const id=Number(bossArrow.dataset.cell);if(!Number.isInteger(id))return;if(moveOK())focusBossCells([id]);else api.setOverview(true);});
+  board.append(bossArrow);host.bossArrow=bossArrow;
+  const onBossReveal=e=>{const cells=e&&e.detail&&e.detail.cells;if(Array.isArray(cells)&&cells.length)focusBossCells(cells);};
+  const onCancel=()=>{press=null;};
+  board.addEventListener('exploration-boss-reveal',onBossReveal);
+  board.addEventListener('pointerdown',onDown);board.addEventListener('pointerup',onUp);board.addEventListener('pointercancel',onCancel);
+  const ro=new ResizeObserver(()=>{
+    if(contextLost||resizeRaf)return;
+    resizeRaf=requestAnimationFrame(()=>{resizeRaf=0;if(!host||host.disposed||contextLost)return;resize();if(scene&&actors){placeCamera(true);composer.render();}});
+  }),
     io=new IntersectionObserver(en=>{visible=en[0].isIntersecting;schedule();});ro.observe(board);io.observe(board);
   const vis=()=>schedule();document.addEventListener('visibilitychange',vis);
   host.overviewButton.disabled=false;window.addEventListener('storage',onStorage);
   const api={
     render,stopMotion(){},syncMotion(){schedule();},
-    setMotionEnabled(v){motionEnabled=!!v;},
-    setEnvironment(v){const r=env.set(v);syncTime();return r;},getEnvironment(){return env.get();},
+    setMotionEnabled(v){motionEnabled=!!v;schedule();},
+    setEnvironment(v){const r=env.set(v);syncTime();schedule();return r;},getEnvironment(){return env.get();},
     isOverview(){return overviewMode;},
     // 碎裂转场用：重画一次后立刻交出画布，呼叫端要在同一段程式里复制（WebGL 画面在下次重绘前才有内容）。
-    snapshot(){if(host.disposed||!scene||!actors)return null;composer.render();const r=cv.getBoundingClientRect();return r.width&&r.height?{canvas:cv,rect:r}:null;},
-    setOverview(v){if(host.disposed||game.state?.phase!=='explore')return false;overviewMode=!!v;host.fogKey='';
-      if(actors)placeCamera(true);render(game.state,game.travel);if(actors){updateSun(true);renderer.shadowMap.needsUpdate=true;}return true;},
+    snapshot(){if(host.disposed||contextLost||!scene||!actors)return null;composer.render();const r=cv.getBoundingClientRect();return r.width&&r.height?{canvas:cv,rect:r}:null;},
+    setOverview(v){if(host.disposed||game.state?.phase!=='explore')return false;overviewMode=!!v;revealFocus=null;host.fogKey='';
+      if(actors)placeCamera(true);render(game.state,game.travel);if(actors&&!contextLost){updateSun(true);renderer.shadowMap.needsUpdate=true;}syncBossIndicator();return true;},
     inspect(){return {generated:true,renderer:'webgl',elevation:44,projection:'perspective',playerCell:game.state?game.state.player.at:null,
       visibleCells:game.state?game.state.cells.filter(c=>c.seen).length:0,overview:overviewMode,environment:env.get(),time:state.time,
       drawCalls:renderer.info.render.calls,pose:actors&&actors.player.sprite.material===walkMat?'walk':'poster',tilt:tiltH.enabled,
       playerScreen:actors?(v=>({x:(v.x+1)/2,y:(1-v.y)/2}))(actors.player.g.position.clone().setY(.6).project(camera)):null,   // 主角在画面上的位置（0～1），检查用
-area:map?SceneMap.audit(map):null,disposed:host.disposed};},
-    dispose(){if(host.disposed)return;host.disposed=true;if(rafId)cancelAnimationFrame(rafId);rafId=0;ro.disconnect();io.disconnect();
-      document.removeEventListener('visibilitychange',vis);window.removeEventListener('storage',onStorage);board.removeEventListener('pointerdown',onDown);board.removeEventListener('pointerup',onUp);
-      env.dispose();host.buttons.forEach(b=>{b.disabled=true;});cv.remove();}
+area:map?SceneMap.audit(map):null,disposed:host.disposed,contextLost};},
+    dispose(){if(host.disposed)return;host.disposed=true;clearTimeout(contextLostTimer);contextLostTimer=0;clearTimeout(idleTimer);idleTimer=0;if(resizeRaf){cancelAnimationFrame(resizeRaf);resizeRaf=0;}revealFocus=null;clearRevealPulses();if(rafId)cancelAnimationFrame(rafId);rafId=0;ro.disconnect();io.disconnect();
+      document.removeEventListener('visibilitychange',vis);window.removeEventListener('storage',onStorage);board.removeEventListener('exploration-boss-reveal',onBossReveal);board.removeEventListener('pointerdown',onDown);board.removeEventListener('pointerup',onUp);board.removeEventListener('pointercancel',onCancel);
+      if(host.bossArrow)host.bossArrow.remove();env.dispose();host.buttons.forEach(b=>{b.disabled=true;});cv.remove();}
   };
   host.api=api;resize();return api;
 }
 
-Promise.all([loadFireplace(),loadKit(),loadWoodland(),loadFactory()]).finally(()=>{
-  window.ExplorationScene3D={create};window.dispatchEvent(new Event('scene3d-ready'));
-});
+window.ExplorationScene3D={create};window.dispatchEvent(new Event('scene3d-ready'));
