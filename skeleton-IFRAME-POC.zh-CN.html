@@ -406,6 +406,20 @@
 .rpg-v7-root.tex-local  { --texImage: var(--texLocal); }
 .rpg-v7-root.tex-remote { --texImage: var(--texRemote); }
 
+/* 外部纸纹（2026-12-21）：纸张扫描做成的灰阶无缝贴图，选了才下载（TEX_SCAN）。
+   浅色、深色都用 hard-light：中间灰不改变纸色，深浅纤维都看得出来（overlay／soft-light 在亮纸上几乎看不见）。
+   网址与一块的大小在下载成功后才由程式写进 --texScanImage／--texScanSize；
+   下载好之前与下载失败时，root 是 tex-local（内置纸纹），所以这条规则不会画出空白。 */
+.rpg-v7-root.tex-scan .pageWrap::before {
+    background-image: var(--texScanImage, none);
+    background-size: var(--texScanSize, 512px) var(--texScanSize, 512px);
+    background-repeat: repeat;
+    background-position: 0 0;
+    mix-blend-mode: hard-light;
+    filter: none;
+    opacity: var(--texOpacity, .34);
+}
+
 /* 大范围污渍与暗角（贴图之上再叠一层，让纸看起来有使用痕迹） */
 .rpg-v7-root .pageWrap::after {
     content: '';
@@ -1296,6 +1310,34 @@
 /* 外部网址输入框：只在「外部贴图」模式下才显示 */
 .rpg-v7-root .setUrlRow { margin-top: 8px; }
 .rpg-v7-root:not(.tex-remote) .setUrlRow { display: none; }
+/* 外部纸纹的四个样张：只在选了外部纸纹时出现。样张和正文同样用 hard-light 叠在正文的纸色上，跟着浅色／深色。
+   纸色画在按钮里的 .texScanPaper，不受按钮本身（含选中时）的底色影响；选中的用外框标示。
+   样张读不到时只剩纸色，仍可选（assetRetry 之后会补上）。 */
+.rpg-v7-root .texScanRow { margin-top: 8px; }
+.rpg-v7-root .texScanRow[hidden] { display: none; }
+.rpg-v7-root .texScanRow .setOptBtn.texScanBtn {
+    min-width: 0;
+    height: 40px;
+    padding: 0;
+    overflow: hidden;
+}
+.rpg-v7-root .texScanRow .setOptBtn.texScanBtn.active { outline: 2px solid var(--brass); outline-offset: 1px; }
+.rpg-v7-root .texScanPaper {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--dp-paper, var(--paper));
+    isolation: isolate;
+}
+.rpg-v7-root .texScanPaper img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    mix-blend-mode: hard-light;
+    opacity: .7;
+    pointer-events: none;
+}
 .rpg-v7-root .setUrlRow input[type="text"] {
     width: 100%;
     box-sizing: border-box;
@@ -4710,9 +4752,12 @@
                     <div class="setBtnGroup" data-role="set-tex">
                         <button class="setOptBtn" data-tex="plain">纯色</button>
                         <button class="setOptBtn active" data-tex="local">内置纸纹</button>
+                        <!-- 外部纸纹（2026-12-21）：名称标明要另外下载。样张按钮由 buildTexScanSwatches 放进下面的 set-tex-scan。 -->
+                        <button class="setOptBtn" data-tex="scan">外部纸纹</button>
                         <!-- 外部贴图：未实测，暂时隐藏搁置（2026-11-01 使用者决定）；要恢复时拿掉 hidden，并把 TEX_REMOTE_ENABLED 改成 true。 -->
                         <button class="setOptBtn" data-tex="remote" hidden>外部贴图</button>
                     </div>
+                    <div class="setBtnGroup texScanRow" data-role="set-tex-scan" role="group" aria-label="外部纸纹样式" hidden></div>
                     <div class="setHint" data-role="set-tex-hint"></div>
                     <div class="setUrlRow">
                         <input type="text" data-role="set-tex-url" spellcheck="false"
@@ -4853,7 +4898,7 @@
   </div>
 </div>
 
-<script type="application/json" data-newcard-asset-paths>["./assets/ui/arp/compass-b0d14fd8.webp","./assets/ui/arp/divider-dark-e63f70f8.webp","./assets/ui/arp/divider-light-bd2dfa09.webp","./assets/ui/arp/dropcap-dark-b5322683.webp","./assets/ui/arp/dropcap-light-7ef34b79.webp","./assets/ui/arp/watermark-dark-71248914.webp","./assets/ui/arp/watermark-light-0d7066c2.webp","./assets/ui/leather-grain-7ede7b55.svg","./assets/ui/material/backdrop-brush-1.webp","./assets/ui/material/backdrop-brush-3.webp","./assets/ui/material/backdrop-brush-4.webp","./assets/ui/material/backdrop-brush-5.webp","./assets/ui/material/backdrop-brush-6.webp","./assets/ui/material/book-divider-174-brass.png","./assets/ui/material/book-divider-174-ink.png","./assets/ui/material/book-ending-193-brass.png","./assets/ui/material/book-ending-193-ink.png","./assets/ui/material/book-heading-190-brass.png","./assets/ui/material/book-heading-190-ink.png","./assets/ui/material/mechanical-gear-12-brass.png","./assets/ui/material/mechanical-gear-12-ink.png","./assets/ui/material/mechanical-gear-13-brass.png","./assets/ui/material/mechanical-gear-13-ink.png","./assets/ui/material/mechanical-ring-06-original.png","./assets/ui/material/vintage-corner-dot-bl.svg","./assets/ui/material/vintage-corner-dot-br.svg","./assets/ui/material/vintage-corner-dot-tl.svg","./assets/ui/material/vintage-corner-dot-tr.svg","./assets/ui/material/vintage-frame-chamfer.svg","./assets/ui/noise-color-4a1bfe01.svg","./assets/ui/noise-gray-3a358e2d.svg","./assets/ui/paper-texture-a4ff59e8.png","./assets/ui/polish/badge-o2-dark-active-6530fea6.webp","./assets/ui/polish/badge-o2-dark-idle-cf9b796c.webp","./assets/ui/polish/badge-o2-light-active-1e075cd9.webp","./assets/ui/polish/badge-o2-light-idle-b1b3aa75.webp","./assets/ui/polish/cardstock-fine-c6d34d96.webp","./assets/ui/polish/cardstock-fine-dark-6aff91a5.webp","./assets/ui/polish/corner-guard-k2-88002152.webp","./assets/ui/polish/leather-fine-6b8db23d.webp","./assets/ui/polish/page-curl-t2-dark-1ff6354d.webp","./assets/ui/polish/page-curl-t2-light-24722a87.webp","./assets/ui/polish/paper-cotton-d96f51ee.webp","./assets/ui/polish/paper-cotton-dark-84fa28a7.webp","./assets/ui/polish/paper-laid-d946a742.webp","./assets/ui/polish/plate-m3-inlay-4fa08c31.webp","./assets/ui/polish/watch-dial-fine-7f879160.svg","./assets/ui/refresh/edge-dark-e1da3e10.webp","./assets/ui/refresh/edge-light-523b9212.webp","./assets/ui/refresh/map-scale-d13b2038.png","./assets/ui/refresh/photo-corner-bdd6bfd1.webp","./assets/ui/refresh/rivet-441487f1.webp","./assets/ui/refresh/spine-band-acecb544.png","./assets/ui/refresh/tape-a46e11dd.webp","./assets/ui/refresh/wax-cdd647c5.webp","./img/Char/1-莉澤/01BG.webp","./img/Char/1-莉澤/01Full.webp","./img/Char/1-莉澤/01FullDiff.webp","./img/Char/1-莉澤/01四分之三.webp","./img/Char/1-莉澤/01正方.webp","./img/Char/2-蒂安娜/02BG.webp","./img/Char/2-蒂安娜/02Full.webp","./img/Char/2-蒂安娜/02FullDiff.webp","./img/Char/2-蒂安娜/02四分之三.webp","./img/Char/2-蒂安娜/02正方.webp","./img/Char/3-格蕾/03BG.webp","./img/Char/3-格蕾/03Full.webp","./img/Char/3-格蕾/03FullDiff.webp","./img/Char/3-格蕾/03四分之三.webp","./img/Char/3-格蕾/03正方.webp","./img/Char/4-紗夜/04BG.webp","./img/Char/4-紗夜/04Full.webp","./img/Char/4-紗夜/04FullDiff.webp","./img/Char/4-紗夜/04四分之三.webp","./img/Char/4-紗夜/04正方.webp","./img/Char/5-薇薇安/05BG.webp","./img/Char/5-薇薇安/05Full.webp","./img/Char/5-薇薇安/05FullDiff.webp","./img/Char/5-薇薇安/05四分之三.webp","./img/Char/5-薇薇安/05正方.webp","./img/LondonMap/London.webp"]</script>
+<script type="application/json" data-newcard-asset-paths>["./assets/ui/arp/compass-b0d14fd8.webp","./assets/ui/arp/divider-dark-e63f70f8.webp","./assets/ui/arp/divider-light-bd2dfa09.webp","./assets/ui/arp/dropcap-dark-b5322683.webp","./assets/ui/arp/dropcap-light-7ef34b79.webp","./assets/ui/arp/watermark-dark-71248914.webp","./assets/ui/arp/watermark-light-0d7066c2.webp","./assets/ui/leather-grain-7ede7b55.svg","./assets/ui/material/backdrop-brush-1.webp","./assets/ui/material/backdrop-brush-3.webp","./assets/ui/material/backdrop-brush-4.webp","./assets/ui/material/backdrop-brush-5.webp","./assets/ui/material/backdrop-brush-6.webp","./assets/ui/material/book-divider-174-brass.png","./assets/ui/material/book-divider-174-ink.png","./assets/ui/material/book-ending-193-brass.png","./assets/ui/material/book-ending-193-ink.png","./assets/ui/material/book-heading-190-brass.png","./assets/ui/material/book-heading-190-ink.png","./assets/ui/material/mechanical-gear-12-brass.png","./assets/ui/material/mechanical-gear-12-ink.png","./assets/ui/material/mechanical-gear-13-brass.png","./assets/ui/material/mechanical-gear-13-ink.png","./assets/ui/material/mechanical-ring-06-original.png","./assets/ui/material/vintage-corner-dot-bl.svg","./assets/ui/material/vintage-corner-dot-br.svg","./assets/ui/material/vintage-corner-dot-tl.svg","./assets/ui/material/vintage-corner-dot-tr.svg","./assets/ui/material/vintage-frame-chamfer.svg","./assets/ui/noise-color-4a1bfe01.svg","./assets/ui/noise-gray-3a358e2d.svg","./assets/ui/paper-scan/paper-scan-06-7a3814d6.webp","./assets/ui/paper-scan/paper-scan-06-swatch-0c986fa7.webp","./assets/ui/paper-scan/paper-scan-20-11b35e13.webp","./assets/ui/paper-scan/paper-scan-20-swatch-e47d5ca3.webp","./assets/ui/paper-scan/paper-scan-22-50479460.webp","./assets/ui/paper-scan/paper-scan-22-swatch-0db4c01c.webp","./assets/ui/paper-scan/paper-scan-25-0e94c86f.webp","./assets/ui/paper-scan/paper-scan-25-swatch-7b6401b5.webp","./assets/ui/paper-texture-a4ff59e8.png","./assets/ui/polish/badge-o2-dark-active-6530fea6.webp","./assets/ui/polish/badge-o2-dark-idle-cf9b796c.webp","./assets/ui/polish/badge-o2-light-active-1e075cd9.webp","./assets/ui/polish/badge-o2-light-idle-b1b3aa75.webp","./assets/ui/polish/cardstock-fine-c6d34d96.webp","./assets/ui/polish/cardstock-fine-dark-6aff91a5.webp","./assets/ui/polish/corner-guard-k2-88002152.webp","./assets/ui/polish/leather-fine-6b8db23d.webp","./assets/ui/polish/page-curl-t2-dark-1ff6354d.webp","./assets/ui/polish/page-curl-t2-light-24722a87.webp","./assets/ui/polish/paper-cotton-d96f51ee.webp","./assets/ui/polish/paper-cotton-dark-84fa28a7.webp","./assets/ui/polish/paper-laid-d946a742.webp","./assets/ui/polish/plate-m3-inlay-4fa08c31.webp","./assets/ui/polish/watch-dial-fine-7f879160.svg","./assets/ui/refresh/edge-dark-e1da3e10.webp","./assets/ui/refresh/edge-light-523b9212.webp","./assets/ui/refresh/map-scale-d13b2038.png","./assets/ui/refresh/photo-corner-bdd6bfd1.webp","./assets/ui/refresh/rivet-441487f1.webp","./assets/ui/refresh/spine-band-acecb544.png","./assets/ui/refresh/tape-a46e11dd.webp","./assets/ui/refresh/wax-cdd647c5.webp","./img/Char/1-莉澤/01BG.webp","./img/Char/1-莉澤/01Full.webp","./img/Char/1-莉澤/01FullDiff.webp","./img/Char/1-莉澤/01四分之三.webp","./img/Char/1-莉澤/01正方.webp","./img/Char/2-蒂安娜/02BG.webp","./img/Char/2-蒂安娜/02Full.webp","./img/Char/2-蒂安娜/02FullDiff.webp","./img/Char/2-蒂安娜/02四分之三.webp","./img/Char/2-蒂安娜/02正方.webp","./img/Char/3-格蕾/03BG.webp","./img/Char/3-格蕾/03Full.webp","./img/Char/3-格蕾/03FullDiff.webp","./img/Char/3-格蕾/03四分之三.webp","./img/Char/3-格蕾/03正方.webp","./img/Char/4-紗夜/04BG.webp","./img/Char/4-紗夜/04Full.webp","./img/Char/4-紗夜/04FullDiff.webp","./img/Char/4-紗夜/04四分之三.webp","./img/Char/4-紗夜/04正方.webp","./img/Char/5-薇薇安/05BG.webp","./img/Char/5-薇薇安/05Full.webp","./img/Char/5-薇薇安/05FullDiff.webp","./img/Char/5-薇薇安/05四分之三.webp","./img/Char/5-薇薇安/05正方.webp","./img/LondonMap/London.webp"]</script>
 <script data-rpg-card-module>
 (function () {
     'use strict';
@@ -6840,9 +6885,20 @@ var NewCardAlbumData = (function () {
     var DEMO_ACTIONS = ['观察四周', '查阅笔记', '与同伴交谈', '前往下一处'];
     // 外部贴图暂时搁置：false 时按钮隐藏，存过的「外部贴图」设定改用内置纸纹。
     var TEX_REMOTE_ENABLED = false;
+    // 外部纸纹（2026-12-21）：四张纸张扫描（FREE TEXTURES PACK VOL 4，noakabes）做成的无缝贴图，选了才下载。
+    // 文件由 frontend-runtime/paper_scan_assets.py 产生，清单在 paper-scan-assets.json；换图时这里的路径跟着改。
+    // 路径用双引号：载入脚本只替换素材清单里加双引号的路径。size 是一块在画面上的宽度（CSS px，文件是 1.5 倍）。
+    var TEX_SCAN = {
+        '6':  {src: "./assets/ui/paper-scan/paper-scan-06-7a3814d6.webp", swatch: "./assets/ui/paper-scan/paper-scan-06-swatch-0c986fa7.webp", size: 512},
+        '20': {src: "./assets/ui/paper-scan/paper-scan-20-11b35e13.webp", swatch: "./assets/ui/paper-scan/paper-scan-20-swatch-e47d5ca3.webp", size: 512},
+        '22': {src: "./assets/ui/paper-scan/paper-scan-22-50479460.webp", swatch: "./assets/ui/paper-scan/paper-scan-22-swatch-0db4c01c.webp", size: 512},
+        '25': {src: "./assets/ui/paper-scan/paper-scan-25-0e94c86f.webp", swatch: "./assets/ui/paper-scan/paper-scan-25-swatch-7b6401b5.webp", size: 384}
+    };
+    var TEX_SCAN_ORDER = ['6', '20', '22', '25'];   // 设定页的排列，第一个是预设
     var TEX_MODES = {
         plain: { hint: '' },
         local: { hint: '' },
+        scan: { hint: '' },
         remote: { hint: '从网址载一张 128×128 无缝图，换纸纹只要换网址、不必重发卡片。若网址载不到，这一层就不会画出来（等同纯色），底下的纸色仍在。' }
     };
     var CONTENT_TAG = 'RPG';
@@ -7024,6 +7080,9 @@ var NewCardAlbumData = (function () {
         var party = [];
         var charIdx = 0;
         var texMode = 'local';
+        // 外部纸纹：目前选的编号、已下载好的（编号 → 网址）、下载中、下载失败。见 loadTexScan。
+        var texScanId = TEX_SCAN_ORDER[0];
+        var texScanReady = new Map(), texScanLoading = new Set(), texScanFailed = new Set(), texScanBuilt = false;
         var allParas = [];
         // 串流中「只重画尾端」用：目前画面上每个顶层段落的原始字串与节点；整段重画后一律清空。
         var streamLive = null;
@@ -11141,14 +11200,101 @@ var NewCardAlbumData = (function () {
         function applyTexMode(mode) {
             if (!TEX_MODES[mode] || (mode === 'remote' && !TEX_REMOTE_ENABLED)) mode = 'local';
             texMode = mode;
-            root.classList.remove('tex-plain', 'tex-local', 'tex-remote');
-            root.classList.add('tex-' + mode);
-            $('set-tex-hint').textContent = TEX_MODES[mode].hint;
             markActive('set-tex', 'tex', mode);
             // 纯色没有纸纹，浓度不起作用：滑杆停用并变淡（不另加说明文字，2026-12-20 使用者决定）。
             $('set-tex-opacity').disabled = mode === 'plain';
             $('set-tex-opacity-section').classList.toggle('is-off', mode === 'plain');
-            updateTexUrlHint();
+            $('set-tex-scan').hidden = mode !== 'scan';
+            if (mode === 'scan') { buildTexScanSwatches(); loadTexScan(texScanId); }
+            showTexture();
+            updateTexHint();
+        }
+
+        // ── 外部纸纹（2026-12-21）──
+        // 设定记的是「选了什么」（texMode、texScanId），root 上的 tex-* 是「画面上实际用什么」：
+        // 选了外部纸纹、但那张图还没下载好或下载失败时，画面用内置纸纹（tex-local），下载好才换成 tex-scan。
+        function hasTexScan(id) { return Object.prototype.hasOwnProperty.call(TEX_SCAN, id); }
+        function showTexture() {
+            var good = texMode === 'scan' ? texScanReady.get(texScanId) : '';
+            var shown = texMode === 'scan' ? (good ? 'scan' : 'local') : texMode;
+            if (good) {
+                root.style.setProperty('--texScanImage', 'url("' + good + '")');
+                root.style.setProperty('--texScanSize', TEX_SCAN[texScanId].size + 'px');
+            }
+            ['plain', 'local', 'remote', 'scan'].forEach(function (name) { root.classList.toggle('tex-' + name, name === shown); });
+        }
+        function updateTexHint() {
+            if (texMode === 'remote') { updateTexUrlHint(); return; }
+            // 只在下载失败时说明，画面才不会像是「选了没反应」。
+            $('set-tex-hint').textContent = texMode === 'scan' && texScanFailed.has(texScanId)
+                ? '资源获取失败，暂以内置纸纹替代' : TEX_MODES[texMode].hint;
+        }
+        // 下载一张外部纸纹。成功就记下网址并换上（如果还是选这一张）。
+        // 失败（error）：交给 assetRetry，在 10／30／90 秒、网路恢复、回到前景、打开面板时再试，连得上就重新载入这一张。
+        // 卡住（一直没有数据、也不报错）：watchSlow 在 15／30／60 秒另外再要一次，哪一次先好就用哪一次。
+        function loadTexScan(id) {
+            if (destroyed || !hasTexScan(id) || texScanReady.has(id) || texScanLoading.has(id)) return;
+            var url = new view.URL(TEX_SCAN[id].src, doc.baseURI).href, image = new view.Image(), settled = false, stopSlow = null;
+            texScanLoading.add(id);
+            function finish(good) {
+                if (settled) return;
+                settled = true;
+                image.onload = image.onerror = null;
+                if (stopSlow) stopSlow();
+                texScanLoading.delete(id);
+                if (destroyed) return;
+                if (good) {
+                    texScanFailed.delete(id);
+                    texScanReady.set(id, good);
+                } else {
+                    texScanFailed.add(id);
+                    if (assetRetry) assetRetry.watch(url, $('set-tex-scan'), function () {
+                        // 下载得到了：还在用这一张才载入（重试成功的网址留在 replacedUrls，会直接用那一份）。
+                        texScanFailed.delete(id);
+                        if (texMode === 'scan' && texScanId === id) loadTexScan(id);
+                        else updateTexHint();
+                    });
+                }
+                if (id === texScanId) { showTexture(); updateTexHint(); }
+            }
+            image.onload = function () { finish(image.src); };
+            image.onerror = function () { finish(''); };
+            image.decoding = 'async';
+            image.src = replacedUrls.get(url) || url;
+            stopSlow = watchSlow({url: url, delays: SLOW_LARGE, still: function () { return !settled; },
+                partial: function () { return image.naturalWidth > 0; }, done: finish});
+        }
+        function applyTexScan(id) {
+            if (!hasTexScan(id)) return;
+            texScanId = id;
+            markActive('set-tex-scan', 'scan', id);
+            if (texMode === 'scan') loadTexScan(id);
+            showTexture();
+            updateTexHint();
+        }
+        // 样张第一次选外部纸纹时才放上（每张约 3 KB）。读不到的交给 assetRetry。
+        function buildTexScanSwatches() {
+            if (texScanBuilt) return;
+            texScanBuilt = true;
+            var row = $('set-tex-scan');
+            TEX_SCAN_ORDER.forEach(function (id, index) {
+                var button = create('button'), paper = create('span'), image = create('img');
+                button.type = 'button';
+                button.className = 'setOptBtn texScanBtn';
+                button.dataset.scan = id;
+                button.title = '外部纸纹 ' + (index + 1);
+                button.setAttribute('aria-label', button.title);
+                paper.className = 'texScanPaper';
+                image.alt = '';
+                image.decoding = 'async';
+                listen(image, 'error', function () { retryImage(image); });
+                paper.appendChild(image);
+                button.appendChild(paper);
+                row.appendChild(button);
+                image.src = new view.URL(TEX_SCAN[id].swatch, doc.baseURI).href;
+                guardImage(image, SLOW_SMALL);
+            });
+            markActive('set-tex-scan', 'scan', texScanId);
         }
 
         function applyTexUrl(url) {
@@ -11387,6 +11533,8 @@ var NewCardAlbumData = (function () {
             if (value.theme === 'dark' || value.theme === 'light') applyTheme(value.theme);
             if (typeof value.font === 'string' && BODY_FONTS[value.font]) applyBodyFont(value.font);
             if (inRange(value.textScale, 85, 130)) applyTextScale(Math.round(value.textScale / 5) * 5);
+            // 先换外部纸纹的编号再换模式：切到外部纸纹时直接下载选中的那一张。
+            if (typeof value.texScan === 'string' && hasTexScan(value.texScan)) applyTexScan(value.texScan);
             if (typeof value.tex === 'string' && TEX_MODES[value.tex]) applyTexMode(value.tex);
             if (typeof value.texUrl === 'string' && value.texUrl.length <= 2000) { $('set-tex-url').value = value.texUrl; applyTexUrl(value.texUrl); }
             if (inRange(value.texOpacity, 0, 100)) applyTexOpacity(value.texOpacity);
@@ -13896,6 +14044,10 @@ var NewCardAlbumData = (function () {
                 var button = event.target.closest('button[data-tex]');
                 if (button) { applyTexMode(button.dataset.tex); saveDisplay({tex: texMode}); }
             });
+            listen($('set-tex-scan'), 'click', function (event) {
+                var button = event.target.closest('button[data-scan]');
+                if (button) { applyTexScan(button.dataset.scan); saveDisplay({texScan: texScanId}); }
+            });
             listen($('set-tex-url'), 'input', function (event) {
                 var value = event.currentTarget.value;
                 texUrlTimer = clearTimer(texUrlTimer);
@@ -14529,6 +14681,13 @@ var NewCardAlbumData = (function () {
             toggleSheet: toggleSheet,
             setTheme: applyTheme,
             setTexMode: applyTexMode,
+            setTexScan: applyTexScan,
+            // 外部纸纹：选的模式与编号、画面上实际用的（tex-local 表示还没下载好或失败）、已下载好与失败的编号。
+            getTextureState: function () {
+                var shown = ['plain', 'local', 'remote', 'scan'].filter(function (name) { return root.classList.contains('tex-' + name); })[0] || '';
+                return {mode: texMode, scan: texScanId, shown: shown, ready: Array.from(texScanReady.keys()),
+                    loading: Array.from(texScanLoading), failed: Array.from(texScanFailed)};
+            },
             setTexOpacity: applyTexOpacity,
             setContentMax: applyContentMax,
             setCardHeight: hostCardHeight,
