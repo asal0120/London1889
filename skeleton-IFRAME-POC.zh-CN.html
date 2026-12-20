@@ -708,7 +708,7 @@
 
 /* ==========================================================================
    [3] 状态面板页签
-   队伍 / 技能 / 行动 / 相簿 / 笔记 / 显示
+   人际 / 相簿 / 技能 / 行动 / 笔记 / 显示（行动、笔记隐藏）
    选中的页签与纸张同色，看起来像从本文区「长出来」的书签
    ========================================================================== */
 .rpg-v7-root .tabRow {
@@ -4827,9 +4827,9 @@
          .active 记住最后一页；aria-pressed 只在面板展开时为 true，选中的外观跟着它。 -->
     <div class="tabRow" data-role="tab-row">
         <button type="button" data-tab="team" class="active" aria-pressed="false"><span class="cn">人际</span><span class="en">TEAM</span></button>
+        <button type="button" data-tab="album" aria-pressed="false"><span class="cn">相簿</span><span class="en">ALBUM</span></button>
         <button type="button" data-tab="skills" aria-pressed="false"><span class="cn">技能</span><span class="en">SKILLS</span></button>
         <button type="button" data-tab="actions" aria-pressed="false" hidden><span class="cn">行动</span><span class="en">ACTIONS</span></button>
-        <button type="button" data-tab="album" aria-pressed="false"><span class="cn">相簿</span><span class="en">ALBUM</span></button>
         <button type="button" data-tab="notes" aria-pressed="false" hidden><span class="cn">笔记</span><span class="en">NOTES</span></button>
         <button type="button" data-tab="display" aria-pressed="false"><span class="cn">显示</span><span class="en">DISPLAY</span></button>
     </div>
