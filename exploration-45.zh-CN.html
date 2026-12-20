@@ -936,6 +936,26 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 }
 .game-shell .loadout .support-option[aria-pressed="true"] .tick { background: radial-gradient(circle at 35% 30%, var(--red-51), var(--red-29)); color: var(--cream-88); transform: scale(1) rotate(-12deg); }
 .game-shell .loadout .support-option:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* 队友卡：头像按钮＋右上角 i（说明钮，2026-12-21）。说明展开在整列下方。 */
+.game-shell .loadout .support-card { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.game-shell .loadout .support-card > .support-option { flex: 1 0 auto; width: 100%; }
+.game-shell .loadout .support-info {
+  position: absolute; top: -4px; right: -2px; z-index: 2; display: grid; place-items: center; width: 22px; height: 22px; min-width: 0; min-height: 0; padding: 0;
+  border: 1px solid var(--line); border-radius: var(--radius-round); background: var(--panel); color: var(--muted); font: italic 600 13px/1 Georgia, serif; box-shadow: 0 1px 3px var(--shade-40);
+}
+.game-shell .loadout .support-info::after { content: ""; position: absolute; inset: -8px; }
+.game-shell .loadout .support-info[aria-pressed="true"] { border-color: var(--gold); color: var(--strong); }
+.game-shell .loadout .support-info:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* 说明框浮在头像列上方（盖住封面下缘与标题），不改变版面高度，出击钮不会被推下去；文字太长时框内卷动。 */
+.game-shell .loadout #support-options { position: relative; }
+.game-shell .loadout .support-tip { position: absolute; left: 0; right: 0; bottom: calc(100% + 10px); z-index: 30; padding: 10px 14px 12px; border: 1px solid #d8c49a66; border-radius: var(--radius-2xl); background: #0d0a08eb; color: #eadfc6; font-size: 13px; line-height: 1.6; text-align: left; box-shadow: 0 6px 18px #000a; }
+.game-shell .loadout .support-tip[hidden] { display: none; }
+.game-shell .loadout .support-tip::after { content: ""; position: absolute; bottom: -7px; left: var(--support-tip-x, 50%); width: 12px; height: 12px; background: inherit; border: inherit; border-top: 0; border-left: 0; transform: translateX(-50%) rotate(45deg); }
+.game-shell .loadout .support-tip-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.game-shell .loadout .support-tip-head b { font: 600 15px/1.4 var(--serif); color: #f4e6c6; }
+.game-shell .loadout .support-tip-head small { color: #d9b56c; font-size: 12px; }
+.game-shell .loadout .support-tip-body { max-height: 7.2em; overflow-y: auto; }
+@container game (min-width: 681px) { .game-shell .loadout .support-info { width: 26px; height: 26px; font-size: 15px; } }
 .game-shell #start-button {
   --notch: 9px; padding-inline: 38px; border: 0; letter-spacing: .15em;
   background: linear-gradient(#e2c68c, #b8955a); color: #2a1d0c; box-shadow: inset 0 0 0 1px #fff4d466;
@@ -1392,7 +1412,8 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell #battle-view.bl[data-bl-mode="tall"] #skill-buttons > .skill-card { height: auto; }
 /* PC 技能卡：Cost 菱形、i 按钮、图示与字级随宽度缩放。 */
 .game-shell #battle-view.bl[data-bl-mode="wide"] .skill-price { width: 2.3cqw; height: 2.3cqw; top: -1cqw; font-size: max(12px, max(11px, 1.15cqw)); }
-.game-shell #battle-view.bl[data-bl-mode="wide"] .skill-info { width: 2.1cqw; height: 2.1cqw; right: .66cqw; top: 1cqw; font-size: max(12px, max(11px, 1.15cqw)); }
+/* 宽版资讯钮跟着卡片放大，至少 28px（2026-12-21；原本 2.1cqw，桌面约 16px）。卡片宽约 10cqw，钮约占三成。 */
+.game-shell #battle-view.bl[data-bl-mode="wide"] .skill-info { width: max(28px, 3cqw); height: max(28px, 3cqw); right: .66cqw; top: 1cqw; font-size: max(16px, 1.65cqw); }
 .game-shell #battle-view.bl[data-bl-mode="wide"] .skill-button { padding: 2cqw .4cqw 2.2cqw; }
 .game-shell #battle-view.bl[data-bl-mode="wide"] .skill-glyph { width: 2.6cqw; height: 2.6cqw; margin-top: .6cqw; }
 .game-shell #battle-view.bl[data-bl-mode="wide"] .skill-name { font-size: max(12px, 1.45cqw); }
@@ -1544,6 +1565,8 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell{position:relative}
 .app:is([data-scene=explore],[data-scene=battle],[data-scene=prep],[data-scene=ended]) :is(.topbar,.app-footer){display:none!important}
 .app:is([data-scene=explore],[data-scene=battle],[data-scene=prep],[data-scene=ended]){padding-top:8px!important;padding-bottom:8px!important}
+/* 探索与战斗：左右留白 8px，画面多用一点宽度（2026-12-21，手机原本 14px、桌面约 27px）。 */
+.app:is([data-scene=explore],[data-scene=battle]){padding-left:8px!important;padding-right:8px!important}
 /* 探索与战斗：书壳撑满整个视窗高度，避免最大化视窗下方露出底色空带（2026-12-20）。 */
 .game-shell .app:is([data-scene=explore],[data-scene=battle]){min-height:100dvh;display:flex;flex-direction:column}
 .game-shell .app[data-scene=explore]>#explore-view,.game-shell .app[data-scene=battle]>#battle-view{flex:1 0 auto;display:flex;flex-direction:column}
@@ -1588,10 +1611,10 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell[data-explore-mobile=true] .explore-mobile-navigation .hud-tools{justify-content:flex-start;flex-wrap:wrap}
 
 /* 战斗：体力列只留给体力，按钮只留图示（宽直版相同）。 */
-.hud-tools.hud-compact{gap:4px}
+.hud-tools.hud-compact{gap:8px}
 
 /* 三个按钮同一尺寸（主题键原本是大圆形）。 */
-.hud-tools.hud-compact button{width:32px!important;height:32px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:var(--radius-lg)!important;font-size:0!important;display:grid!important;place-items:center}
+.hud-tools.hud-compact button{width:36px!important;height:36px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:var(--radius-lg)!important;font-size:0!important;display:grid!important;place-items:center}
 .hud-tools.hud-compact .theme-glyph,.hud-tools.hud-compact .music-glyph{font-size:15px!important}
 .hud-tools.hud-compact .speed-glyph{font-size:12px!important}
 .hud-tools.hud-compact button[hidden]{display:none!important}
@@ -1602,7 +1625,8 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .hud-tools.hud-compact .hud-label{display:none}
 .hud-tools button,.hud-buff{position:relative}
 .hud-tools button:not(.hud-compact *)::after{content:"";position:absolute;inset:-3px 0}
-.hud-tools.hud-compact button::after{content:"";position:absolute;inset:-7px -3px}
+/* 36px 按钮＋四边 4px＝44px 热区；间距 8px，相邻热区刚好相接、不重叠（2026-12-21）。 */
+.hud-tools.hud-compact button::after{content:"";position:absolute;inset:-4px}
 .bl-player-bar .hud-tools:not(.hud-compact) button::after{content:"";position:absolute;inset:-6px -2px}
 .hud-buff::after{content:"";position:absolute;inset:-2.5px}
 
@@ -1790,7 +1814,9 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .turn-banner-round{font-size:clamp(18px,5cqi,26px);letter-spacing:.12em;color:var(--gold)}
 
 /* 多名队友：立绘底部两侧的半透明箭头切换舞台上显示的队友。 */
-.hud-swap{position:absolute;z-index:300;display:grid;place-items:center;width:26px;height:26px;padding:0;border:1px solid var(--veil-25);border-radius:var(--radius-round);background:#08070599;color:var(--cream-86);font-size:14px;line-height:1;opacity:.75}
+.hud-swap{position:absolute;z-index:300;display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid var(--veil-25);border-radius:var(--radius-round);background:#08070599;color:var(--cream-86);font-size:16px;line-height:1;opacity:.75}
+/* 箭头 30px，四边各多 7px 可点（44px）；2026-12-21 由 26px 放大。 */
+.hud-swap::after{content:"";position:absolute;inset:-7px}
 .hud-swap:hover,.hud-swap:focus-visible{opacity:1}
 .hud-swap[hidden]{display:none}
 
@@ -1969,11 +1995,11 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
   box-shadow: 1px 2px 4px #28190a59;
 }
 
-.game-shell .app[data-scene="prep"] .loadout .support-option:nth-child(odd) .support-seal {
+.game-shell .app[data-scene="prep"] .loadout .support-card:nth-child(odd) .support-seal {
   transform: rotate(-2deg);
 }
 
-.game-shell .app[data-scene="prep"] .loadout .support-option:nth-child(even) .support-seal {
+.game-shell .app[data-scene="prep"] .loadout .support-card:nth-child(even) .support-seal {
   transform: rotate(1.5deg);
 }
 
@@ -2818,7 +2844,7 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
         <div class="map-surround scene45-surround">
           <div class="map-coordinate-row" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span></div>
           <div class="map-grid-wrap"><div class="map-coordinate-column" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div><div class="board" id="board" role="group" aria-label="探索地图，点选已探索地面移动"></div></div>
-          <div class="map-colophon scene45-controls"><span id="scene45-view-note">点选地面前往</span><button type="button" id="scene45-overview" aria-pressed="false" aria-controls="board">地景一览</button></div>
+          <div class="map-colophon scene45-controls"><span id="scene45-view-note">点选地面前往</span><button type="button" id="scene45-overview" hidden aria-pressed="false" aria-controls="board">地景一览</button></div>
         </div>
       </div>
       <div class="explore-health" id="world-health" aria-label="玩家体力"></div>
@@ -2926,7 +2952,7 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
   <label class="hit-option motion-part" for="motion-battle-toggle"><input type="checkbox" id="motion-battle-toggle" data-motion-part="battle"><span>战斗动画<small>招式特效、闪光、停顿与数字</small></span></label>
   <label class="hit-option motion-part" for="motion-ui-toggle"><input type="checkbox" id="motion-ui-toggle" data-motion-part="ui"><span>介面动态<small>按钮、吊牌、雾气等的过场</small></span></label>
 </div><div class="dialog-actions"><button class="primary" id="close-help">关闭</button></div></div></dialog>
-<dialog id="skill-layout-dialog" class="skill-layout-dialog" aria-labelledby="skill-layout-title"><div class="dialog-body"><h2 id="skill-layout-title">招式配置</h2><ol class="skill-layout-list" id="skill-layout-list"></ol><div class="dialog-actions"><button class="secondary" id="reset-skill-layout">恢复预设</button><button class="primary" id="close-skill-layout">完成</button></div></div></dialog>
+<dialog id="skill-layout-dialog" class="skill-layout-dialog" aria-labelledby="skill-layout-title"><div class="dialog-body"><h2 id="skill-layout-title">招式配置</h2><ol class="skill-layout-list" id="skill-layout-list"></ol><div class="dialog-actions"><button class="primary" id="close-skill-layout">完成</button></div></div></dialog>
 <dialog id="retreat-dialog" aria-labelledby="retreat-title"><div class="dialog-body"><div class="eyebrow">中止行动</div><h2 id="retreat-title">撤离</h2><p>要重新挑战这场战斗，还是直接进入结算？</p><div class="dialog-actions"><button class="primary" id="retry-retreat">重新挑战</button><button class="secondary" id="cancel-retreat">继续探索</button><button class="danger-button" id="confirm-retreat">前往结算</button></div></div></dialog>
 <dialog id="history-dialog" aria-labelledby="history-title" aria-describedby="history-description"><div class="dialog-body"><div class="eyebrow">留待日后的篇章</div><h2 id="history-title">保留这次历练吗？</h2><p id="history-description">保留后，下次发送地图行动的提示词时，会把这次经历一并写成简短的历练过场。现在的剧情不会被打断。</p><p class="history-count" id="history-count"></p><div class="history-actions"><button class="primary" id="save-history">保留历练，稍后纳入剧情</button><button class="secondary" id="skip-history">不保留，返回整备</button><button class="link-button" id="cancel-history">回到结算</button></div><p class="delivery-status" id="history-error" role="alert"></p></div></dialog>
 <div class="notice" id="notice" role="status" hidden></div>
@@ -7485,9 +7511,9 @@ window.BattleSceneKeys = {"street":"london","woodland":"woodland","factory":"fac
         swaps.forEach(function (b) { b.hidden = !many; });
         if (!many) return;
         var ar = arena.getBoundingClientRect(), cr = companion.getBoundingClientRect();
-        var top = cr.bottom - ar.top - 34;
-        swaps[0].style.left = Math.max(2, cr.left - ar.left + cr.width * 0.12 - 13) + 'px';
-        swaps[1].style.left = (cr.left - ar.left + cr.width * 0.88 - 13) + 'px';
+        var top = cr.bottom - ar.top - 38;
+        swaps[0].style.left = Math.max(2, cr.left - ar.left + cr.width * 0.12 - 15) + 'px';
+        swaps[1].style.left = (cr.left - ar.left + cr.width * 0.88 - 15) + 'px';
         swaps.forEach(function (b) { b.style.top = top + 'px'; });
       };
       timers.push(setInterval(function () { if (document.hidden) return; if (inBattle()) syncCompanion(); placeSwaps(); }, 300));
@@ -10176,7 +10202,17 @@ window.SceneEnvironment=(()=>{
     $('loadout-stats').hidden=solo;$('prep-profile').hidden=solo;
     $('loadout-stats').innerHTML='<span>体力<b>'+stats.maxHP+'</b></span><span>攻击<b>'+stats.attack+'</b></span><span>Cost 上限<b>'+stats.costMax+'</b></span>';
     $('support-count').textContent=config.supports.length+' / '+Math.min(config.supportLimit,Math.max(candidates.length,0))+' 名';
-    $('support-options').innerHTML=Object.keys(R.SUPPORTS).filter(function(id){return candidates.indexOf(id)>=0;}).map(function(id){var support=supportInfo(id),selected=config.supports.includes(id);return'<button class="support-option" data-support="'+id+'" aria-pressed="'+selected+'" title="'+esc(support.name+'：'+support.description)+'"><span class="support-seal">'+companionArt(id,'avatar','support-avatar')+'</span><span class="support-copy"><b><span class="support-name">'+esc(support.name)+'</span><span class="support-sep">，</span><span class="support-role">'+esc(support.role)+'</span></b><small>'+support.description+'</small></span><span class="tick" aria-hidden="true"></span></button>';}).join('');
+    var supportIds=Object.keys(R.SUPPORTS).filter(function(id){return candidates.indexOf(id)>=0;});
+    if(supportIds.indexOf(openSupportInfo)<0)openSupportInfo=null;
+    var shownSupport=openSupportInfo&&supportInfo(openSupportInfo);
+    $('support-options').innerHTML=supportIds.map(function(id){var support=supportInfo(id),selected=config.supports.includes(id),info=openSupportInfo===id;return'<div class="support-card"><button class="support-option" data-support="'+id+'" aria-pressed="'+selected+'" title="'+esc(support.name+'：'+support.description)+'"><span class="support-seal">'+companionArt(id,'avatar','support-avatar')+'</span><span class="support-copy"><b><span class="support-name">'+esc(support.name)+'</span><span class="support-sep">，</span><span class="support-role">'+esc(support.role)+'</span></b><small>'+support.description+'</small></span><span class="tick" aria-hidden="true"></span></button><button type="button" class="support-info" data-support-info="'+id+'" aria-pressed="'+info+'" aria-controls="support-tip" aria-label="'+(info?'收起':'查看')+'「'+esc(support.name)+'」说明" title="'+(info?'收起说明':'查看说明')+'">i</button></div>';}).join('')+
+      '<div id="support-tip" class="support-tip" role="status"'+(shownSupport?'><div class="support-tip-head"><b>'+esc(shownSupport.name)+'</b><small>'+esc(shownSupport.role)+'</small></div><div class="support-tip-body">'+shownSupport.description+'</div>':' hidden>')+'</div>';
+    if(shownSupport){
+      // 小尖角指向被点的队友（限制在说明框范围内）。
+      var tipBox=$('support-tip'),tipCard=$('support-options').querySelector('[data-support-info="'+openSupportInfo+'"]').closest('.support-card');
+      var tipRect=tipBox.getBoundingClientRect(),cardRect=tipCard.getBoundingClientRect();
+      tipBox.style.setProperty('--support-tip-x',Math.min(tipRect.width-16,Math.max(16,cardRect.left+cardRect.width/2-tipRect.left))+'px');
+    }
     var locked=Object.keys(R.SUPPORTS).filter(function(id){return candidates.indexOf(id)<0;}),reasons={};
     locked.forEach(function(id){reasons[id]=allies.unlockedIds.indexOf(id)>=0?'不在场':lockReasons[id]||'好感不足';});
     prepCover.update({selected:config.supports,locked:locked,reasons:reasons,names:Object.keys(R.SUPPORTS).reduce(function(all,id){all[id]=supportInfo(id).name;return all;},{})});
@@ -10285,7 +10321,7 @@ window.SceneEnvironment=(()=>{
   function renderExplore(){
     // 右上角计数：已完成的战斗 / 通关需要的战斗次数（2026-12-03 起以遭遇计，不再算敌人数）。
     var s=state,p=s.player,clearedBattles=s.encounters.filter(function(e){return e.cleared;}).length;
-    $('explore-title').textContent=s.config.title;$('explore-title').hidden=!s.config.title;$('world-health').innerHTML=hpHTML(p,'你的体力');
+    $('explore-title').textContent=s.config.title;$('explore-title').hidden=!s.config.title;$('world-health').innerHTML=hpHTML(p,'体力');
     $('encounters-left').textContent=clearedBattles+' / '+s.encounters.length;
     $('event-budget').textContent=s.eventRemaining+' / '+s.eventLimit;$('event-budget').parentElement.hidden=s.eventLimit===0;var evShown=eventsShown();$('legend-event').hidden=!evShown;
     renderBoard();
@@ -10380,7 +10416,7 @@ window.SceneEnvironment=(()=>{
     var kinds={strike:'单体攻击',pierce:'单体术式',pulse:'全体术式',guard:'自身防御',recover:'自身回复'};
     var kind=skill.kind||kinds[id],text=skillDescription(id,s),flipped=openSkillInfo===id,boosted=R.hasBoost(s,id);
     var cost=R.skillCost(s,id),cheaper=boosted&&cost!==R.skillCost(s,id,false),landed=boosted?boostLandedFor(id):-1;
-    return'<div class="skill-card"><button class="skill-button'+(boosted?' is-boosted'+(boostArriving===id?' is-arriving':landed>=0?' boost-arrive':''):'')+(flipped?' is-flipped':'')+'" data-skill="'+id+'" aria-pressed="'+(selectedSkill===id)+'" '+(combatVisual||!info.ok?'disabled ':'')+'title="'+esc(info.ok?text:info.reason)+'">'+(boosted?'<span class="skill-boost-glow"'+(landed>0?' style="--arrive-delay:-'+Math.round(landed)+'ms"':'')+' aria-hidden="true"></span>':'')+'<span class="skill-price'+(cheaper?' is-boosted':'')+'" aria-label="'+cost+' Cost">'+(cheaper?'<i>'+cost+'</i>':cost)+'</span>'+art('i-'+(skill.icon||icons[id]||'seal'),'skill-glyph')+'<span class="skill-name">'+(boosted?'✦ ':'')+esc(skill.name)+'</span><span class="skill-kind">'+esc(kind||'主动招式')+'</span>'+skillFacts(text,boosted?skillDescription(id,s,true):null)+'<small class="skill-detail">'+esc(text)+'</small></button>'+skillInfoButton(id,skill.name)+'</div>';
+    return'<div class="skill-card"><button class="skill-button'+(boosted?' is-boosted'+(boostArriving===id?' is-arriving':landed>=0?' boost-arrive':''):'')+(flipped?' is-flipped':'')+'" data-skill="'+id+'" aria-pressed="'+(selectedSkill===id)+'" '+(combatVisual||!info.ok?'disabled ':'')+(info.ok||s.battle&&s.battle.turn==='player'?'title="'+esc(info.ok?text:info.reason)+'"':'')+'>'+(boosted?'<span class="skill-boost-glow"'+(landed>0?' style="--arrive-delay:-'+Math.round(landed)+'ms"':'')+' aria-hidden="true"></span>':'')+'<span class="skill-price'+(cheaper?' is-boosted':'')+'" aria-label="'+cost+' Cost">'+(cheaper?'<i>'+cost+'</i>':cost)+'</span>'+art('i-'+(skill.icon||icons[id]||'seal'),'skill-glyph')+'<span class="skill-name">'+(boosted?'✦ ':'')+esc(skill.name)+'</span><span class="skill-kind">'+esc(kind||'主动招式')+'</span>'+skillFacts(text,boosted?skillDescription(id,s,true):null)+'<small class="skill-detail">'+esc(text)+'</small></button>'+skillInfoButton(id,skill.name)+'</div>';
   }
   function renderSpecialAction(id,type,s){
     var skill=R.SKILLS[id],info=R.inspectAction(s,{skill:id,target:selectedEnemy,spend:id===selectedSkill?selectedSpend:0});
@@ -10390,6 +10426,8 @@ window.SceneEnvironment=(()=>{
     return'<div class="special-action-card"><button type="button" class="special-action-button'+(flipped?' is-flipped':'')+'" data-command-type="'+type+'" data-skill="'+id+'" aria-pressed="'+(selectedSkill===id)+'" '+(combatVisual||!info.ok?'disabled ':'')+'>'+art('i-'+icon,'special-action-icon')+'<span class="special-action-copy"><span class="special-action-owner">'+esc(owner)+'</span><b>'+esc(skill.name)+'</b>'+skillFacts(text)+'<small class="skill-detail">'+esc(text)+'</small>'+(!info.ok?'<small class="special-action-reason">'+esc(info.reason)+'</small>':'')+'</span><span class="special-action-cost">'+R.skillCost(s,id)+' Cost</span></button>'+skillInfoButton(id,skill.name)+'</div>';
   }
   var openSpectrumResource=null,openSkillInfo=null,skillInfoScope='';
+  // 整备页队友的支援说明：按 i 在头像列上方浮出说明框（不推动下方的出击钮），再按一次或点其他地方收起（2026-12-21，比照战斗技能卡的 i）。
+  var openSupportInfo=null;
   function renderPurpleFormation(s){
     var panel=$('purple-formation');panel.hidden=s.config.spectrum!=='purple';if(panel.hidden)return;
     var sp=s.battle.spectrum.purple,members=s.spectrumRun.purple.members,alive=R.living(s);
@@ -10569,8 +10607,8 @@ window.SceneEnvironment=(()=>{
     var ready=!combatVisual&&info.ok,execute=$('confirm-action');
     $('pending-action').dataset.ready=String(ready);
     execute.disabled=!ready;execute.classList.toggle('is-ready',ready);
-    execute.setAttribute('aria-label',ready?'执行 '+skill.name+'，目标 '+target:combatVisual?'行动中':info.reason);
-    execute.title=ready?'施放 '+skill.name:combatVisual?'行动中':info.reason;
+    execute.setAttribute('aria-label',ready?'执行 '+skill.name+'，目标 '+target:combatVisual?'行动中':b.turn!=='player'?'敌方行动中':info.reason);
+    execute.title=ready?'施放 '+skill.name:combatVisual?'行动中':b.turn!=='player'?'':info.reason;
     var costAfter=p.cost-info.cost+(info.refund||0);
     $('cost-text').innerHTML='<span class="cost-now'+(ready&&costAfter!==p.cost?' will-spend':'')+'">'+p.cost+'</span> / '+p.costMax;
     $('cost-preview').textContent=ready?(info.refund?'＋'+info.refund:'−'+info.cost)+' → '+(p.cost-info.cost+(info.refund||0)):combatVisual?'行动中':'暂不可用';
@@ -11584,7 +11622,6 @@ window.SceneEnvironment=(()=>{
     if(b.id==='close-help'){$('help-dialog').close();return;}
     if(b.id==='skill-layout-button'){openSkillLayout();return;}
     if(b.id==='close-skill-layout'){$('skill-layout-dialog').close();return;}
-    if(b.id==='reset-skill-layout'){skillLayout={order:[],hidden:[],seen:skillLayout.seen};saveSkillLayout();applySkillLayout({selector:'[data-layout-toggle]'});return;}
     if(b.hasAttribute('data-retreat')){openRetreat();return;}
     if(b.id==='cancel-retreat'){cancelExit();return;}
     // 重新挑战：放弃本局并回到整备（2026-10-06），保留同一地图编号；可先调整同行再出击。
@@ -11609,6 +11646,7 @@ window.SceneEnvironment=(()=>{
     if(b.id==='companion-prev'||b.id==='companion-next'){scrollCompanions(b.id==='companion-prev'?-1:1);return;}
     if(b.dataset.explorePanel){toggleExplorePanel(b.dataset.explorePanel);return;}
     if(b.id==='close-explore-panel'){closeExplorePanel();return;}
+    if(b.dataset.supportInfo&&!state){var supportInfoId=b.dataset.supportInfo;openSupportInfo=openSupportInfo===supportInfoId?null:supportInfoId;refresh();var supportInfoButton=$('support-options').querySelector('[data-support-info="'+supportInfoId+'"]');if(supportInfoButton)supportInfoButton.focus({preventScroll:true});return;}
     if(b.dataset.support&&!state){
       var id=b.dataset.support,index=config.supports.indexOf(id);
       if(wantsBattle(entrySource,config.encounter)&&allyResolution(config.encounter).openIds.indexOf(id)<0)return;
@@ -11671,6 +11709,12 @@ window.SceneEnvironment=(()=>{
   function pagehide(){pageSuspended=true;cancelTransition();cancelWalking();stopEnemy();cancelCombatVisual();if(state&&!P.accepted(state,meta))discardAttempt(false);syncPresentation();save();}
   function pageshow(){if(!disposed){pageSuspended=false;refresh();}}
   function visibility(){if(document.hidden){cancelTransition();cancelWalking();stopEnemy();}syncPresentation();if(!document.hidden)scheduleEnemy();}
+  // 整备页的支援说明框：点说明框与 i 以外的地方就收起（先于 onClick 执行）。
+  uiRoot.addEventListener('click',function(event){
+    if(!openSupportInfo||event.target.closest('.support-info,.support-tip'))return;
+    openSupportInfo=null;var tip=$('support-tip'),on=uiRoot.querySelector('.support-info[aria-pressed="true"]');
+    if(tip)tip.hidden=true;if(on){on.setAttribute('aria-pressed','false');on.title='查看说明';on.setAttribute('aria-label',on.getAttribute('aria-label').replace(/^收起/,'查看'));}
+  },true);
   uiRoot.addEventListener('click',onClick);uiRoot.addEventListener('change',changeHistoryTime);uiRoot.addEventListener('change',changeHitSettings);uiRoot.addEventListener('change',changeMotionSettings);uiRoot.addEventListener('change',changeSkillLayout);$('skill-layout-list').addEventListener('pointerdown',pointerSkillLayout);$('skill-layout-list').addEventListener('keydown',keySkillLayout);document.addEventListener('keydown',onKey);document.addEventListener('keyup',onKeyUp);window.addEventListener('blur',stopKeyRepeat);document.addEventListener('close',onMusicClose,true);document.addEventListener('exploration-hud-overlay',onHudOverlay);document.addEventListener('pointerdown',noteInput,true);document.addEventListener('keydown',noteInput,true);
   $('companion-portraits').addEventListener('scroll',scheduleCompanionControls,{passive:true});
   $('companion-rail').addEventListener('pointerdown',onCompanionPointerDown,{passive:true});
