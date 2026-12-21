@@ -3351,6 +3351,30 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     if(!merge(normal)&&!merge(boss))return null;
     return normal.length+boss.length<=limit?{normal:normal,boss:boss}:null;
   }
+  // 敌阶随玩家的本阶进度调整（2026-12-22）。只在宿主传入 tierProgress（0–100）时使用；试玩设定直接指定 danger 时不用。
+  // 每个遭遇区块抽一次：weights 依序为 [低一阶, 同阶, 高一阶]，取第一个 progress 小于 below 的那一列；高一阶每局最多 maxHigher 区。
+  var ENEMY_TIERS={maxHigher:1,rows:[{below:30,weights:[4,6,0]},{below:70,weights:[2,8,0]},{below:101,weights:[1,7,2]}]};
+  function tierWeights(progress){return ENEMY_TIERS.rows.find(function(row){return progress<row.below;}).weights;}
+  // 「精进」类强化（2026-12-22）：宿主以 upgrades 传入已学的强化。
+  // rate＝tag 这一类招式的预设增强幅度（.15＝+15%）；skills 逐招指定，优先于 rate，写 0＝这一招不增强。没有 tag 时只增强 skills 列出的招式。
+  // 只乘招式本身的 effect 类型（含机变追加的部分）；烈势投入、绿盾加成等色谱资源与队友支援不乘。
+  var UPGRADES={
+    strike_plus:{name:'精进攻击',effect:'damage',tag:'attack',rate:.15,skills:{}},
+    guard_plus:{name:'精进防御',effect:'shield',skills:{guard:.25}},
+    recover_plus:{name:'精进回复',effect:'heal',skills:{recover:.5}}
+  };
+  function upgradeRate(config,id,type){
+    return(config.upgrades||[]).reduce(function(total,key){
+      var item=UPGRADES[key],skill=SKILLS[id];if(item.effect!==type||skill.support)return total;
+      return total+(has(item.skills,id)?item.skills[id]:item.tag&&skill.tags.includes(item.tag)?item.rate:0);
+    },0);
+  }
+  function multiplyEffect(effect,rate){
+    if(rate)['scale','amount','maxHPScale'].forEach(function(key){if(effect[key])effect[key]*=1+rate;});
+    return effect;
+  }
+  // 招式的效果，已套用强化。
+  function ownEffects(config,id){return clone(SKILLS[id].effects).map(function(effect){return multiplyEffect(effect,upgradeRate(config,id,effect.type));});}
   // 没有指定技能组的旧配置（蓄势、锐势、调律）使用的技能。
   var DEFAULT_SKILLS=['strike','pierce','pulse','guard'];
   var SPECTRA={
@@ -3385,7 +3409,7 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     pierce:{name:'贯穿',cost:3,target:'enemy',tags:['attack','spell'],effects:[{type:'damage',scale:1.45,pierce:true}]},
     pulse:{name:'震荡',cost:3,target:'allEnemies',tags:['attack','spell'],effects:[{type:'damage',target:'allEnemies',scale:.85}]},
     guard:{name:'防御',cost:1,target:'self',tags:['defense'],effects:[{type:'shield',target:'actor',scale:.5,amount:5}]},
-    recover:{name:'回复',cost:1,target:'self',tags:['recovery'],effects:[{type:'heal',target:'actor',maxHPScale:.08}]},
+    recover:{name:'回复',cost:1,target:'self',tags:['recovery'],usesPerEncounter:2,effects:[{type:'heal',target:'actor',maxHPScale:.08}]},
     red_crush:{name:'重压',cost:3,target:'enemy',tags:['attack'],spend:true,redGain:3,effects:[{type:'damage',scale:1.5}],icon:'strike',kind:'集中强攻'},
     red_break:{name:'破障',cost:2,target:'enemy',tags:['attack'],spend:true,redGain:2,effects:[{type:'damage',scale:1}],icon:'pierce',kind:'破盾强攻'},
     red_reap:{name:'收割',cost:3,target:'enemy',tags:['attack'],spend:true,redGain:0,onKill:'redHarvest',effects:[{type:'damage',scale:1.2}],icon:'strike',kind:'击杀成长'},
@@ -3696,6 +3720,17 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
       var learned=input.skills.filter(function(id,i,a){return typeof id==='string'&&has(SKILLS,id)&&!SKILLS[id].support&&allowed.indexOf(id)>=0&&a.indexOf(id)===i;});
       if(learned.length)config.skills=learned;
     }
+    // 招式配置没有勾选的招式（2026-12-22）：这一局没有携带，不能使用，也不会被机变强化。
+    // 只留已学的招式；全部都没勾选时不设定，等于全带。
+    if(Array.isArray(input.benched)){
+      var own=learnedSkills(config),benched=own.filter(function(id){return input.benched.indexOf(id)>=0;});
+      if(benched.length&&benched.length<own.length)config.benched=benched;
+    }
+    // 宿主传入的已学强化；去掉重复与未知代码，没有有效的就不设定。
+    if(Array.isArray(input.upgrades)){
+      var upgrades=input.upgrades.filter(function(id,i,a){return typeof id==='string'&&has(UPGRADES,id)&&a.indexOf(id)===i;});
+      if(upgrades.length)config.upgrades=upgrades;
+    }
     // 地图事件依分区带入敌人比重（种类代码→比重）；只留正数，全部无效时不设定，照常以常见种类为主随机抽。
     if(has(input,'enemyWeights')&&input.enemyWeights&&typeof input.enemyWeights==='object'){
       var weights={};Object.keys(input.enemyWeights).forEach(function(id){var w=input.enemyWeights[id];if(has(SPECIES,id)&&Number.isFinite(w)&&w>0)weights[id]=w;});
@@ -3707,6 +3742,11 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
       if(Object.keys(streets).length)config.streetWeights=streets;
     }
     if(has(input,'enemyHPMultiplier'))config.enemyHPMultiplier=Number.isFinite(input.enemyHPMultiplier)?Math.round(Math.max(1,Math.min(10,input.enemyHPMultiplier))*4)/4:1;
+    // 本阶进度：有传时敌阶由玩家阶梯与进度决定，danger 只是这一局可能出现的最高阶。
+    if(has(input,'tierProgress')&&Number.isFinite(input.tierProgress)){
+      config.tierProgress=Math.round(Math.max(0,Math.min(100,input.tierProgress)));
+      config.danger=Math.min(6,config.tier+(tierWeights(config.tierProgress)[2]>0?1:0));
+    }
     // battleOnly：单次遭遇战（不经地图）。由前端依来源与 mode 决定，需要有指定敌人才成立。
     if(input.battleOnly===true&&input.encounter!=null)config.battleOnly=true;
     // 指定敌人的容量依地图大小决定，所以先检查场景；栏位顺序照旧（encounter 在前）。
@@ -3763,15 +3803,26 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     var costBonus=(SPECTRA[config.spectrum].effects||[]).reduce(function(total,effect){return total+(effect.type==='costMax'?effect.amount:0);},0);
     return{maxHP:CONFIG.playerHP[config.tier],attack:CONFIG.playerAttack[config.tier],costMax:config.spectrum==='cyan'?CYAN_TRIAL.costMax:CONFIG.playerCost[config.tier]+costBonus};
   }
-  function generateEnemy(s,encounterId,index,required){
-    var config=s.config,difficulty=DIFFICULTIES[config.difficulty];
-    var candidates=Object.keys(SPECIES).filter(function(id){return SPECIES[id].ranks.some(function(rank){return rank<=config.danger;});});
+  // 这一个区块的目标阶级；没有 tierProgress 时回传 null（沿用 danger 的抽法，不消耗乱数）。头目区块不低于玩家。
+  function encounterTier(s,boss){
+    var config=s.config;if(!has(config,'tierProgress'))return null;
+    var weights=tierWeights(config.tierProgress),higher=s.encounters.filter(function(e){return e.enemies.some(function(enemy){return enemy.tier>config.tier;});}).length;
+    var shift=weighted(s,[-1,0,1],function(n){return weights[n+1];});
+    if(shift>0&&higher>=ENEMY_TIERS.maxHigher||shift<0&&boss)shift=0;
+    return Math.max(1,Math.min(6,config.tier+shift));
+  }
+  function generateEnemy(s,encounterId,index,required,target){
+    var config=s.config,difficulty=DIFFICULTIES[config.difficulty],fixedTier=Number.isInteger(target);
+    // 有目标阶级时只抽能到这一阶的种类。
+    var candidates=Object.keys(SPECIES).filter(function(id){return SPECIES[id].ranks.some(function(rank){return fixedTier?rank===target:rank<=config.danger;});});
     // 有敌人比重时只从比重大于 0 的种类抽；这些种类都高于本局敌阶时，改回预设抽法。
     var own=config.enemyWeights&&candidates.filter(function(id){return config.enemyWeights[id]>0;});
     var id=required?required.enemy.speciesId:own&&own.length?weighted(s,own,function(id){return config.enemyWeights[id];}):weighted(s,candidates,function(id){return SPECIES[id].common?COMMON_WEIGHT:1;}),species=SPECIES[id];
     // 剧情指定的敌人不受本局敌阶限制：最低实力高于敌阶时，以最低实力出场。
     var ranks=species.ranks.filter(function(rank){return rank<=config.danger;});if(!ranks.length)ranks=[species.ranks[0]];
-    var tier=weighted(s,ranks,function(rank){return 1/(1+Math.pow(config.danger-rank,2));});
+    // 有目标阶级时，取这个种类不超过目标的最高阶；最低实力就高于目标的指定敌人，以最低实力出场。
+    var within=fixedTier?species.ranks.filter(function(rank){return rank<=target;}):[];
+    var tier=fixedTier?(within.length?within[within.length-1]:species.ranks[0]):weighted(s,ranks,function(rank){return 1/(1+Math.pow(config.danger-rank,2));});
     var hp=Math.max(8,Math.round(CONFIG.enemyHP[tier]*species.hp*difficulty.hp*(.9+random(s)*.2)));
     hp=Math.round(hp*(config.enemyHPMultiplier||1));
     var attack=Math.max(2,Math.round(CONFIG.enemyAttack[tier]*species.attack*difficulty.attack*(.9+random(s)*.2)));
@@ -3816,6 +3867,9 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
       var p=coord(e.at,s);log(s,'头目现身：'+e.enemies.map(function(enemy){return enemyLabel(s,enemy);}).join('、')+'（'+(p.y+1)+' 排 '+(p.x+1)+' 列）。');
     });
   }
+  // 整局共用的使用次数上限：固定次数（charges），或依遭遇区块数计算（usesPerEncounter）；都没有时回传 0（不限）。
+  function runUses(s,id){var skill=SKILLS[id];return skill.charges||(skill.usesPerEncounter||0)*s.encounters.length;}
+  function grantRunUses(s){Object.keys(SKILLS).forEach(function(id){if(SKILLS[id].usesPerEncounter)s.player.uses[id]=runUses(s,id);});}
   // 单次遭遇战实际上场的敌人：依输出顺序（每项 count 展开，省略当 1）取前 MAX_BATTLE_ENEMIES 名，其余略过。
   function battlePlan(encounter){
     var plan=[];
@@ -3839,8 +3893,8 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
   // 单次遭遇战：没有地图与事件；指定敌人一次全部登场（count 省略当 1，不随机补敌，头目不延后），玩家满血，建好就进入战斗。
   function createBattle(config){
     var s=baseState(config,0),at=Math.floor(CONFIG.rows/2)*CONFIG.cols+Math.floor(CONFIG.cols/2),required=battlePlan(config.encounter);
-    var encounter={id:'encounter-0',at:at,cleared:false,enemies:required.map(function(item,index){return generateEnemy(s,'encounter-0',index,item);})};
-    s.encounters.push(encounter);s.player.at=at;
+    var target=encounterTier(s,false),encounter={id:'encounter-0',at:at,cleared:false,enemies:required.map(function(item,index){return generateEnemy(s,'encounter-0',index,item,target);})};
+    s.encounters.push(encounter);s.player.at=at;grantRunUses(s);
     s.cells.forEach(function(cell){cell.seen=true;});
     Object.assign(s.cells[at],{kind:'enemy',encounterId:encounter.id});
     beginBattle(s,encounter);
@@ -3883,12 +3937,12 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     for(var i=0;i<encounterCount;i++){
       var boss=i>=normalGroups,fixed=(boss?groups.boss[i-normalGroups]:groups.normal[i])||[];
       var at=enemyPositions[i],encounterId='encounter-'+i,count=fixed.length||weighted(s,[1,2,3,4],function(n){return difficulty.groupSizes[n-1];});
-      var encounter={id:encounterId,at:at,cleared:false,enemies:[]};
-      for(var j=0;j<count;j++)encounter.enemies.push(generateEnemy(s,encounterId,j,fixed[j]));
+      var encounter={id:encounterId,at:at,cleared:false,enemies:[]},target=encounterTier(s,boss);
+      for(var j=0;j<count;j++)encounter.enemies.push(generateEnemy(s,encounterId,j,fixed[j],target));
       if(boss)encounter.pending=true;
       s.encounters.push(encounter);if(!boss)Object.assign(s.cells[at],{kind:'enemy',encounterId:encounterId});
     }
-    spawnBosses(s);
+    grantRunUses(s);spawnBosses(s);
     if(s.sceneMap&&!validScene(s))throw Error('场景占地或内容位置验证失败。');
     reveal(s,start,1);log(s,'抵达探索区域。先探索周围，再决定在哪些事件停留。');return s;
   }
@@ -4149,7 +4203,9 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     if(config.skills)return config.tier<2?'B 基础战斗需达到阶梯二。':'';
     return config.tier<(SPECTRA[config.spectrum].minTier||1)?(isSpectrumTrial(config)?'色谱机制需达到阶梯三。':'B 基础战斗需达到阶梯二。'):'';
   }
-  function playerSkills(config){return(config.skills||SPECTRA[config.spectrum].skills||DEFAULT_SKILLS).slice();}
+  // learnedSkills：已学会的招式（招式配置列出的）；playerSkills：这一局携带的招式。
+  function learnedSkills(config){return(config.skills||SPECTRA[config.spectrum].skills||DEFAULT_SKILLS).slice();}
+  function playerSkills(config){return learnedSkills(config).filter(function(id){return!config.benched||config.benched.indexOf(id)<0;});}
   // Presentation categories only. Availability and execution still use the skill rules.
   function commandGroups(config){
     var groups={skills:[],support:[],torch:[]};
@@ -4179,7 +4235,7 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
   function mirrorSource(s){var id=s.battle&&s.battle.lastOwn;return id&&has(SKILLS,id)?id:null;}
   function mirrorEffects(s,effects){
     var id=mirrorSource(s);if(!id)return effects;
-    SKILLS[id].effects.forEach(function(effect){
+    ownEffects(s.config,id).forEach(function(effect){
       if(effect.type==='damage'&&effect.pierce)effects[0].pierce=true;
       else if(effect.type==='dot'||effect.type==='weaken')effects.push(effect.type==='dot'?{type:'dot',amount:effect.amount||0,scale:effect.scale||0,turns:effect.turns}:{type:'weaken',turns:effect.turns});
       else if(effect.type==='shield'||effect.type==='heal')effects.push({type:effect.type,target:'player',amount:effect.amount||0,scale:effect.scale||0,maxHPScale:effect.maxHPScale||0});
@@ -4187,13 +4243,16 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     return effects;
   }
   function skillPlan(s,action){
-    var id=action.skill,skill=SKILLS[id],effects=clone(skill.effects),spend=action.spend===undefined?0:action.spend;
+    var id=action.skill,skill=SKILLS[id],effects=ownEffects(s.config,id),spend=action.spend===undefined?0:action.spend;
     if(id==='vivian_mirror')effects=mirrorEffects(s,effects);
     var boost=!action.unboosted&&hasBoost(s,id)?blueBoost(id):null,red=s.config.spectrum==='red',momentum=s.battle&&s.battle.spectrum?s.battle.spectrum.momentum:0;
     var gain=red?(id==='strike'?2:skill.redGain||0):0,hits=skill.hits||1;
     if(boost){
       hits+=boost.hits||0;
-      effects.forEach(function(effect){effect.scale=(effect.scale||0)+(boost.scale||0);effect.amount=(effect.amount||0)+(boost.amount||0);effect.maxHPScale=(effect.maxHPScale||0)+(boost.maxHPScale||0);});
+      effects.forEach(function(effect){
+        var extra=multiplyEffect({scale:boost.scale||0,amount:boost.amount||0,maxHPScale:boost.maxHPScale||0},upgradeRate(s.config,id,effect.type));
+        effect.scale=(effect.scale||0)+extra.scale;effect.amount=(effect.amount||0)+extra.amount;effect.maxHPScale=(effect.maxHPScale||0)+extra.maxHPScale;
+      });
     }
     if(red&&skill.tags.includes('attack')){
       effects.forEach(function(effect){if(effect.type==='damage'){
@@ -4254,7 +4313,7 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     var acting=id==='purple_relay'?purpleActor(s,'blade'):skill.support?supportActor(s):s.player,text='',amount=effectAmount(acting,plan.effects[0]);
     if(hit)text=(skill.hits?'随机存活目标 '+plan.hits+' 段，每段 ':skill.target==='allEnemies'?'每名敌人 ':'')+effectAmount(acting,hit)+' 伤害'+(hit.pierce?'，无视护盾':'')+'。';
     else if(id==='guard')text='取得 '+amount+' 护盾，可叠加；每个玩家回合开始时剩余护盾减半。';
-    else if(id==='recover')text='恢复 '+amount+' 体力。';
+    else if(id==='recover')text='恢复 '+amount+' 体力。'+(s.phase==='battle'?'本局剩 '+s.player.uses[id]+' 次。':'整局共用次数，每个敌人区块 '+skill.usesPerEncounter+' 次。');
     else if(id==='blue_evade'){
       text='回避下一次敌方攻击的直接伤害；每回合一次。';
       if(plan.boosted)text+='成功回避时，下回合 Cost +'+blueBoost('blue_evade').costBonus+'（可超过上限）。';
@@ -4308,7 +4367,7 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     if(spend>0&&spend>s.battle.spectrum.momentum)return{ok:false,reason:'烈势不足。'};
     if(!skill.support&&!playerSkills(s.config).includes(action.skill))return{ok:false,reason:'本次技能配置没有这项能力。'};
     if(skill.support&&!s.config.supports.includes(skill.support))return{ok:false,reason:'没有携带这项支援。'};
-    if(skill.charges&&s.player.uses[action.skill]<=0)return{ok:false,reason:'本局的支援次数已用完。'};
+    if((skill.charges||skill.usesPerEncounter)&&!(s.player.uses[action.skill]>0))return{ok:false,reason:'本局的'+(skill.support?'支援':skill.name)+'次数已用完。'};
     if(skill.perBattle&&supportState(s).used.includes(action.skill))return{ok:false,reason:'本场已使用过。'};
     if(skill.perBattle&&supportState(s).round===s.battle.round)return{ok:false,reason:'本回合已使用过同伴支援。'};
     if(skill.onceRound&&s.battle.used[action.skill])return{ok:false,reason:'本回合已使用过。'};
@@ -4363,7 +4422,7 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     p.cost-=info.cost;s.battle.used[action.skill]=(s.battle.used[action.skill]||0)+1;
     if(skill.tags.includes('attack'))s.battle.attackUsed=true;
     if(skill.tags.includes('spell'))s.battle.spellUsed=true;
-    if(skill.charges)p.uses[action.skill]--;
+    if(skill.charges||skill.usesPerEncounter)p.uses[action.skill]--;
     if(skill.support){
       if(!s.battle.support)s.battle.support={used:[],round:0};
       if(skill.perBattle){s.battle.support.used.push(action.skill);s.battle.support.round=s.battle.round;}
@@ -4485,6 +4544,8 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
       var p=s.player,d=DIFFICULTIES[s.config.difficulty],solo=s.config.battleOnly===true;
       if(!p||!finite(p.at,0,s.cells.length-1)||!finite(p.maxHP,20,1000)||!finite(p.hp,0,p.maxHP)||!finite(p.attack,3,1000)||!finite(p.costMax,s.config.spectrum==='cyan'?CYAN_TRIAL.costMax:2,s.config.spectrum==='cyan'?CYAN_TRIAL.costMax+12:12)||!finite(p.cost,0,p.costMax+(s.config.spectrum==='blue'?SKILLS.blue_evade.blueBoost.costBonus:0))||!finite(p.shield,0,10000)||!finite(p.openingShield,0,1000)||!finite(p.weak,0,10)||!validDots(p))return false;
       if(!p.uses||!Object.keys(SKILLS).every(function(id){return!SKILLS[id].charges||finite(p.uses[id],0,SKILLS[id].charges);}))return false;
+      // 旧版的结算纪录没有「回复」次数：只有已结束的局可以省略。
+      if(!Array.isArray(s.encounters)||!Object.keys(SKILLS).every(function(id){return!SKILLS[id].usesPerEncounter||s.phase==='ended'&&!has(p.uses,id)||finite(p.uses[id],0,runUses(s,id));}))return false;
       // 单次遭遇战只有一组遭遇、没有事件额度。
       if(!(s.eventLimit===d.quota||s.eventLimit===0)||!finite(s.eventRemaining,0,s.eventLimit)||!Array.isArray(s.encounters)||(solo?s.eventLimit!==0||s.encounters.length!==1:!finite(s.encounters.length,groupRange(s.config)[0],groupRange(s.config)[1])))return false;
       var encounterIds=new Set(),encounterPositions=new Set(),enemyIds=new Set(),used=0,events=0;
@@ -4617,10 +4678,10 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
       return true;
     }catch(_){return false;}
   }
-  root.ExplorationRules={VERSION:VERSION,CONFIG:CONFIG,SUMMON:SUMMON,enemyLabel:enemyLabel,SHIELD_KEEP:SHIELD_KEEP,eventsEnabled:function(){return EVENTS_ENABLED;},setEventsEnabled:setEventsEnabled,DIFFICULTIES:DIFFICULTIES,GROUPS_BY_SIZE:GROUPS_BY_SIZE,MAX_GROUP_ENEMIES:MAX_GROUP_ENEMIES,groupRange:function(config){return groupRange(normalize(config));},SPECTRA:SPECTRA,SUPPORTS:SUPPORTS,SKILLS:SKILLS,ENEMY_SKILLS:ENEMY_SKILLS,CLASSES:CLASSES,SPECIES:SPECIES,EVENTS:EVENTS,OUTCOMES:OUTCOMES,RESULT_WORDS:RESULT_WORDS,PROMPT_WORDS:PROMPT_WORDS,resultContext:resultContext,sceneText:sceneText,resultText:resultText,historyText:historyText,
+  root.ExplorationRules={VERSION:VERSION,CONFIG:CONFIG,ENEMY_TIERS:ENEMY_TIERS,UPGRADES:UPGRADES,runUses:runUses,SUMMON:SUMMON,enemyLabel:enemyLabel,SHIELD_KEEP:SHIELD_KEEP,eventsEnabled:function(){return EVENTS_ENABLED;},setEventsEnabled:setEventsEnabled,DIFFICULTIES:DIFFICULTIES,GROUPS_BY_SIZE:GROUPS_BY_SIZE,MAX_GROUP_ENEMIES:MAX_GROUP_ENEMIES,groupRange:function(config){return groupRange(normalize(config));},SPECTRA:SPECTRA,SUPPORTS:SUPPORTS,SKILLS:SKILLS,ENEMY_SKILLS:ENEMY_SKILLS,CLASSES:CLASSES,SPECIES:SPECIES,EVENTS:EVENTS,OUTCOMES:OUTCOMES,RESULT_WORDS:RESULT_WORDS,PROMPT_WORDS:PROMPT_WORDS,resultContext:resultContext,sceneText:sceneText,resultText:resultText,historyText:historyText,
     CYAN_TRIAL:CYAN_TRIAL,CYAN_LAYOUTS:CYAN_LAYOUTS,cyanRun:cyanRun,cyanState:cyanState,cyanVisibleSkills:cyanVisibleSkills,cyanUpkeep:cyanUpkeep,cyanRefund:cyanRefund,cyanForecast:cyanForecast,
     SPECTRUM_TRIAL:SPECTRUM_TRIAL,YELLOW_TRIAL:YELLOW_TRIAL,GREEN_TRIAL:GREEN_TRIAL,greenCaps:greenCaps,PURPLE_TRIAL:PURPLE_TRIAL,PURPLE_MEMBERS:PURPLE_MEMBERS,purpleMember:purpleMember,purpleReady:purpleReady,purpleTarget:purpleTarget,purpleVisibleSkills:purpleVisibleSkills,assignPurpleTarget:assignPurpleTarget,skillPlan:skillPlan,describeSkill:describeSkill,hasBoost:hasBoost,actionCount:actionCount,
-    clone:clone,normalize:normalize,create:create,playerStats:playerStats,playerSkills:playerSkills,commandGroups:commandGroups,entryReason:entryReason,effectAmount:effectAmount,dotSummary:dotSummary,dimensions:dimensions,coord:coord,adjacent:adjacent,neighbors:neighbors,reachable:reachable,tileView:tileView,encounter:encounter,living:living,
+    clone:clone,normalize:normalize,create:create,playerStats:playerStats,learnedSkills:learnedSkills,playerSkills:playerSkills,commandGroups:commandGroups,entryReason:entryReason,effectAmount:effectAmount,dotSummary:dotSummary,dimensions:dimensions,coord:coord,adjacent:adjacent,neighbors:neighbors,reachable:reachable,tileView:tileView,encounter:encounter,living:living,
     planMove:planMove,interact:interact,chooseEvent:chooseEvent,skillCost:skillCost,inspectAction:inspectAction,act:act,endTurn:endTurn,advanceEnemy:advanceEnemy,retreat:retreat,validSnapshot:validSnapshot,battlePlan:battlePlan,MAX_BATTLE_ENEMIES:MAX_BATTLE_ENEMIES,SCENE_LOCATION:SCENE_LOCATION};
 })(typeof window!=='undefined'?window:globalThis);
 </script>
@@ -6765,7 +6826,7 @@ window.ExplorationResourceIcons = {"momentum":"./assets/ui/resource/red-buff4.we
   'use strict';
   var mapOverride = false;
   function setMapOverride(value) { mapOverride = value === true; }
-  var generationVersion = 'ddbf1dd454403e5248c696580e1429c9141ad3cb393d0b01361a0497e8c7f245';
+  var generationVersion = '2b1763e302950ee4b190d3c86ec87d8704abad84a4e1b8f3f26dc6d0ee0c1d0c';
   function copy(value) { return JSON.parse(JSON.stringify(value)); }
   function accepted(state, meta) {
     var a = meta && meta.accepted;
@@ -10781,7 +10842,7 @@ window.SceneEnvironment=(()=>{
     $('spectrum-guide').hidden=!sp;
     $('spectrum-guide-copy').textContent=red?'烈势上限 6；投入后仍有 3 点，攻击追加 20% 攻击力。每点投入追加 30% 攻击力；强攻不再产势。破障每点额外摧毁 50% 攻击力的护盾。收割击杀取得赤痕：每层让往后每次强攻追加 2 伤害。烈势战后清除，赤痕同局跨场保留、新局归零。':'疾击与乱舞在整招结算后，从蓝色招式中抽一次机变，避开自己、已强化、本回合已用的限次招式，以及剩余 Cost 付不起的招式。疾击＋40% 攻击力、乱舞＋2 段、突刺少 1 Cost；虚步成功回避时下回合 Cost +1。强化不叠加，使用一次或结束玩家回合清除。虚步只避一次直接伤害，附加状态仍生效；敌方阶段结束清除。';
     if(s.config.spectrum==='yellow')$('spectrum-guide-copy').textContent='蚀雾持续 3 次敌方阶段，先对每名存活敌人加 5 伤害 × 3 次的侵蚀，再结算所有敌人的侵蚀，最后敌人才行动。各层独立到期、无视护盾；加深新增 12 × 3，目标已有侵蚀时改为 20 × 3。汲取只从一名猎物受到的实际侵蚀／催化伤害回复 50% 体力（无条件舍去），不回 Cost、不计过量伤害。催化消耗每层一次未来伤害，并使存活目标下次行动直接伤害降低 40%；不取消行动或附加状态。场地与标记只限本场，回复的生命可带入后续战斗。';
-    $('skill-buttons').innerHTML=layoutSkills(ownSkills).map(function(id){return renderSkill(id,s);}).join('');
+    $('skill-buttons').innerHTML=orderedSkills(ownSkills).map(function(id){return renderSkill(id,s);}).join('');
     if(s.config.spectrum==='green')$('spectrum-guide-copy').textContent='积翠障取得可跨回合累积的绿盾；普通护盾先承伤，每个玩家回合开始时剩余减半，绿盾只因承伤或尽绽消耗。盈生先回复体力，过量部分变成恢复储备；B 回复、支援及储备自动回血不产生储备。玩家回合开始先结算持续伤害并检查死亡，存活时每轮最多消耗生命上限 8% 的储备补血，满血不消耗。棘甲击＝90% 攻击力＋35% 绿盾＋15% 储备；繁生击＝80% 攻击力＋15% 绿盾＋50% 储备，两招都保留防护。尽绽消耗全部绿盾与储备，造成 100% 攻击力＋80% 绿盾＋120% 储备的伤害。三招都受衰弱影响，普通护盾不参与加权。本版两项防护各以上限生命为容量，战后清除，已回复体力可跨场保留。';
     ['support','torch'].forEach(function(type){
       $(type+'-actions').hidden=!commands[type].length;
@@ -11519,7 +11580,7 @@ window.SceneEnvironment=(()=>{
     if(scene==='prep'){renderPrep();preloadBattleArt();$('start-button').textContent=resultParked?'返回已保存的结算':'确认出击';if(resultParked)$('start-button').disabled=false;showNewSkills();}
     if(scene==='explore'){renderExplore();syncBossReveal();preloadBattleArt();}
     else if(!state){syncBossReveal();}
-    if(scene==='battle'){if(changed){selectedSkill=layoutSkills(R.playerSkills(state.config))[0];selectedEnemy=null;selectedSpend=0;openSpectrumResource=null;}renderBattle();}
+    if(scene==='battle'){if(changed){selectedSkill=orderedSkills(R.playerSkills(state.config))[0];selectedEnemy=null;selectedSpend=0;openSpectrumResource=null;}renderBattle();}
     if(scene==='ended')renderResult();
     if(state&&state.phase==='event')renderEvent();else if($('event-dialog').open)$('event-dialog').close();
     if(scene45)scene45.syncMotion();
@@ -11539,7 +11600,8 @@ window.SceneEnvironment=(()=>{
     if(completedEvent(id)){encounterFailure('COMPLETED','此事件已结算，不会再次出击或重复领取。');return false;}
     // 开局前再核对一次本局模式（来源可能在汇入后才改），单次遭遇战超过容量时在这里拒绝。
     var oldConfig=config,oldPrior=scenePrior,oldOpening=opening,prepared;
-    try{var mode=modeConfig(config,entrySource);config=mode.config;scenePrior=mode.prior;if(opening)opening.config=R.clone(config);}
+    // 招式配置在这里定案：没有勾选的招式这一局不携带。
+    try{var mode=modeConfig(Object.assign({},config,{benched:skillLayout.hidden}),entrySource);config=mode.config;scenePrior=mode.prior;if(opening)opening.config=R.clone(config);}
     catch(error){encounterFailure(error.code||'ENCOUNTER_FORMAT',error.message);return false;}
     try{
       if(!opening||opening.id!==id)opening=P.opening(config,entrySource,id);
@@ -11631,8 +11693,8 @@ window.SceneEnvironment=(()=>{
   function changeHitSettings(event){var h=window.HitFeedback;if(disposed||!h)return;if(event.target.id==='hit-shake-toggle')h.setShakeEnabled(event.target.checked);else if(event.target.id==='hit-sound-toggle')h.setSoundEnabled(event.target.checked);else return;syncHitSettings();}
   function openMusic(){if(disposed||!musicControl)return;cancelTransition();cancelWalking();stopEnemy();try{musicControl.open();}catch(error){console.error(error);}syncPresentation();}
   function onMusicClose(event){if(event.target&&event.target.classList&&event.target.classList.contains('nc-music'))onModalClose();}
-  // 招式配置（雏形，2026-11-14）：玩家选择战斗中显示哪些自身招式、排列顺序。不显示的招式在战斗中不能使用。
-  // 先存在这台装置的 localStorage（正式存法未定）；只记招式代码，各色谱共用一份。至少保留一招显示。
+  // 招式配置（2026-11-14）：玩家选择携带哪些自身招式、排列顺序。没有勾选（hidden）的招式不携带：出击时写进 config.benched（2026-12-22）。
+  // 先存在这台装置的 localStorage（正式存法未定）；只记招式代码，各色谱共用一份。至少携带一招。
   var SKILL_LAYOUT_KEY='newcard.exploration.skillLayout.v1';
   function readSkillLayout(){
     var text=function(x){return typeof x==='string'&&x.length>0;};
@@ -11646,10 +11708,9 @@ window.SceneEnvironment=(()=>{
     var rank=function(id){var i=skillLayout.order.indexOf(id);return i<0?skillLayout.order.length+ids.indexOf(id):i;};
     return ids.slice().sort(function(a,b){return rank(a)-rank(b);});
   }
-  function layoutSkills(ids){var shown=orderedSkills(ids).filter(function(id){return skillLayout.hidden.indexOf(id)<0;});return shown.length?shown:orderedSkills(ids);}
   function renderSkillLayout(){
     // 只在整备页开启：数值用目前设定建立的预览开局。
-    var ids=orderedSkills(R.commandGroups(config).skills),s=null;
+    var ids=orderedSkills(R.learnedSkills(config)),s=null;
     try{s=R.create(config);}catch(_){s=null;}
     var shown=ids.filter(function(id){return skillLayout.hidden.indexOf(id)<0;}).length;
     $('skill-layout-list').innerHTML=ids.map(function(id,index){
@@ -11671,7 +11732,7 @@ window.SceneEnvironment=(()=>{
   }
   // 把一招移到第 j 个位置（从 0 算起）；焦点回到同一招的把手。
   function moveSkillLayout(id,j){
-    var ids=orderedSkills(R.commandGroups(config).skills),i=ids.indexOf(id);if(i<0||j<0||j>=ids.length||i===j)return;
+    var ids=orderedSkills(R.learnedSkills(config)),i=ids.indexOf(id);if(i<0||j<0||j>=ids.length||i===j)return;
     ids.splice(j,0,ids.splice(i,1)[0]);
     // 其他色谱记过的顺序保留在后面。
     skillLayout.order=ids.concat(skillLayout.order.filter(function(x){return ids.indexOf(x)<0;}));saveSkillLayout();
@@ -11766,7 +11827,7 @@ window.SceneEnvironment=(()=>{
   var newLayoutSkills=[],layoutSkillsKnown=false;
   function showNewSkills(){
     if(disposed||!layoutSkillsKnown||resultParked||$('app').dataset.scene!=='prep'||uiRoot.querySelector('dialog[open]'))return;
-    var ids;try{ids=R.commandGroups(config).skills;}catch(_){return;}
+    var ids;try{ids=R.learnedSkills(config);}catch(_){return;}
     if(!skillLayout.seen){skillLayout.seen=ids.slice();saveSkillLayout();return;}
     var fresh=ids.filter(function(id){return skillLayout.seen.indexOf(id)<0;});
     if(!fresh.length)return;
