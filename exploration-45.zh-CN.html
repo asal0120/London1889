@@ -2769,18 +2769,26 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 
 .game-shell[data-explore-mobile="true"] .scene45-controls { display: none; }
 .game-shell[data-explore-mobile="true"] .explore-mobile-navigation {
-  display: grid; grid-template-columns: minmax(0, 1fr) 168px; grid-template-rows: auto auto 1fr;
-  /* 左栏的 HP 栏与按键列只占自己需要的高度，比方向键矮的部分留在最下面（2026-12-23）。
-     原本第一列是 1fr，HP 栏被撑到和方向键等高（384px 宽时 108px，内容只要约 47px）。 */
-  gap: 10px; align-items: stretch;   /* 左右间隔原本 12px；改 10px 让 384px 宽时四个按钮排得下一列（2026-12-23，hud-layout.css） */
+  display: grid; grid-template-columns: minmax(0, 1fr) 168px; grid-template-rows: 1fr auto auto auto 1fr;
+  /* 左栏（2026-12-23）：HP 栏、按键列（、试玩页的地景一览）各占自己需要的高度，整组在方向键的高度内置中，
+     上下空白各半。原本第一列是 1fr，HP 栏被撑到和方向键等高（384px 宽时 108px，内容只要约 47px）。
+     上下间隔改用各项的 margin-top，空的列不会多出间隔。 */
+  gap: 0 10px; align-items: stretch;   /* 左右间隔原本 12px；改 10px 让 384px 宽时四个按钮排得下一列（2026-12-23，hud-layout.css） */
 }
-.game-shell[data-explore-mobile="true"] .explore-mobile-navigation .explore-health { grid-column: 1; grid-row: 1; align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
+.game-shell[data-explore-mobile="true"] .explore-mobile-navigation .explore-health { grid-column: 1; grid-row: 2; align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
+.game-shell[data-explore-mobile="true"] .explore-mobile-navigation > .hud-tools { grid-column: 1; grid-row: 3; margin-top: 10px; }
+/* HP 栏（2026-12-23）：字和战斗血条一样是 15px 粗体，血条加粗到 12px。
+   300px 宽时栏内只剩约 80px，字跟着栏宽缩小（最小 12px），「HP 242 / 242」仍排在同一行。 */
+.game-shell[data-explore-mobile="true"] .explore-mobile-navigation .explore-health { container-type: inline-size; padding-block: 10px; }
+.game-shell[data-explore-mobile="true"] .explore-mobile-navigation .explore-health .hp-label { font-size: clamp(12px, 15.5cqi, 15px); font-weight: 700; line-height: 1.4; }
+.game-shell[data-explore-mobile="true"] .explore-mobile-navigation .explore-health .hp-label :is(span, b) { font-size: inherit; font-weight: 700; }
+.game-shell[data-explore-mobile="true"] .explore-mobile-navigation .explore-health .hp-track { height: 12px; margin-top: 7px; }
 .game-shell[data-explore-mobile="true"] .explore-mobile-navigation .explore-mobile-sheet { grid-column: 1; grid-row: 3; }
 .game-shell[data-explore-mobile="true"] .explore-mobile-navigation .explore-mobile-sheet[data-open="true"] { grid-column: 1 / -1; }
 .game-shell[data-explore-mobile="true"] .explore-mobile-navigation .explore-sheet-toggle { flex-wrap: wrap; gap: 2px; padding: 7px 6px 7px 25px; }
 .game-shell[data-explore-mobile="true"] .explore-mobile-navigation .explore-sheet-summary { flex-basis: 100%; margin: 0; text-align: center; }
 .game-shell[data-explore-mobile="true"] .explore-direction-pad {
-  display: block; position: relative; grid-column: 2; grid-row: 1 / 4;
+  display: block; position: relative; grid-column: 2; grid-row: 1 / -1;   /* 跨过左栏所有列（2026-12-23） */
   width: 168px; height: 168px; isolation: isolate; align-self: start;
   touch-action: manipulation; user-select: none; -webkit-user-select: none;
 }
@@ -2807,7 +2815,7 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell .explore-touch-pad[aria-disabled="true"] { opacity: .4; }
 .game-shell .explore-touch-knob { display: grid; place-items: center; text-align: center; pointer-events: none; }
 .game-shell .explore-touch-pad[data-active="true"] { border-color: var(--cream-82); cursor: grabbing; }
-.game-shell[data-explore-mobile="true"] .explore-mobile-navigation > #scene45-overview { grid-column: 1; grid-row: 2; min-height: 32px; border: 1px solid var(--line); border-radius: var(--radius-xs); background: var(--control); color: var(--text); font: 12px var(--sans); }
+.game-shell[data-explore-mobile="true"] .explore-mobile-navigation > #scene45-overview { grid-column: 1; grid-row: 4; margin-top: 10px; min-height: 32px; border: 1px solid var(--line); border-radius: var(--radius-xs); background: var(--control); color: var(--text); font: 12px var(--sans); }
 .game-shell .explore-direction-pad #scene45-overview[aria-pressed="true"] { border-color: var(--cream-82); background: #495344; }
 .game-shell .explore-direction-pad svg { width: 28px; height: 28px; pointer-events: none; }
 .game-shell .explore-direction-pad button:active:not(:disabled),
@@ -2869,7 +2877,7 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 </defs></svg>
 <div class="game-shell" id="game-shell">
 <main class="app" id="app">
-  <header class="topbar"><div class="brand"><svg class="brand-mark" aria-hidden="true"><use href="#i-seal"/></svg><div><div class="brand-title">战斗小游戏</div><div class="eyebrow">测试版</div></div></div><div class="top-actions" role="group" aria-label="游戏选单"><button type="button" class="link-button speed-toggle" id="speed-toggle" aria-label="战斗速度：正常（点击切换为快速）" aria-pressed="false" title="战斗速度：正常（点击切换为快速 2×）"><span class="speed-glyph" id="speed-glyph" aria-hidden="true">1×</span></button><button type="button" class="link-button music-button" id="music-button" aria-label="音乐" aria-haspopup="dialog" hidden><span class="music-glyph" aria-hidden="true"><svg class="line-glyph" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6 12.5V3.8l7-1.5v8.7"/><circle cx="4.2" cy="12.5" r="1.8"/><circle cx="11.2" cy="11" r="1.8"/></svg></span></button><button type="button" class="link-button" id="skill-layout-button" aria-haspopup="dialog">招式</button><button type="button" class="link-button" id="help-button">玩法</button><button type="button" class="link-button retreat-button" id="retreat-button" data-retreat title="提前离开小游戏" hidden>撤离</button></div></header>
+  <header class="topbar"><div class="brand"><svg class="brand-mark" aria-hidden="true"><use href="#i-seal"/></svg><div><div class="brand-title">战斗小游戏</div><div class="eyebrow">测试版</div></div></div><div class="top-actions" role="group" aria-label="游戏选单"><button type="button" class="link-button speed-toggle" id="speed-toggle" aria-label="战斗速度：正常（点击切换为快速）" aria-pressed="false" title="战斗速度：正常（点击切换为快速 2×）"><span class="speed-glyph" id="speed-glyph" aria-hidden="true">1×</span></button><button type="button" class="link-button music-button" id="music-button" aria-label="音乐" aria-haspopup="dialog" hidden><span class="music-glyph" aria-hidden="true"><svg class="line-glyph" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6 12.5V3.8l7-1.5v8.7"/><circle cx="4.2" cy="12.5" r="1.8"/><circle cx="11.2" cy="11" r="1.8"/></svg></span></button><button type="button" class="link-button" id="skill-layout-button" aria-haspopup="dialog">招式</button><button type="button" class="link-button" id="help-button">说明</button><button type="button" class="link-button retreat-button" id="retreat-button" data-retreat title="提前离开小游戏" hidden>撤离</button></div></header>
   <section id="prep-view" aria-label="出击整备">
     <div class="prep-grid">
       <figure class="prep-cover" id="prep-cover"><figcaption class="prep-cover-note" id="prep-place" hidden><span class="when"></span><span class="where"></span><span id="case-title" hidden></span></figcaption></figure>
@@ -10947,7 +10955,7 @@ window.SceneEnvironment=(()=>{
     var info=R.inspectAction(s,{skill:selectedSkill,target:selectedEnemy,spend:selectedSpend}),skill=R.SKILLS[selectedSkill];
     var selected=e.enemies.find(function(enemy){return enemy.id===selectedEnemy;});
     var target=skill.target==='self'?'自己':skill.target==='allEnemies'?'所有敌人':skill.focus?'体力最低的敌人':skill.target==='randomEnemies'?'随机存活敌人':selected?R.enemyLabel(s,selected):'';
-    $('pending-action').innerHTML=combatVisual?'<b>行动中…</b><small>可开启玩法暂停，或选择撤离。</small>':info.ok?'<b>'+skill.name+' → '+esc(target)+'</b><small>'+esc(skillDescription(selectedSkill,s))+' 执行后剩余 '+(p.cost-info.cost+(info.refund||0))+' Cost。</small>':'<b>'+(b.turn==='enemy'?'敌人正在行动':esc(info.reason))+'</b><small>'+(b.turn==='enemy'?'可以查看敌情，或开启玩法暂停。':'选择其他行动，或结束本回合。')+'</small>';
+    $('pending-action').innerHTML=combatVisual?'<b>行动中…</b><small>可开启说明暂停，或选择撤离。</small>':info.ok?'<b>'+skill.name+' → '+esc(target)+'</b><small>'+esc(skillDescription(selectedSkill,s))+' 执行后剩余 '+(p.cost-info.cost+(info.refund||0))+' Cost。</small>':'<b>'+(b.turn==='enemy'?'敌人正在行动':esc(info.reason))+'</b><small>'+(b.turn==='enemy'?'可以查看敌情，或开启玩法暂停。':'选择其他行动，或结束本回合。')+'</small>';
     var ready=!combatVisual&&info.ok,execute=$('confirm-action');
     $('pending-action').dataset.ready=String(ready);
     execute.disabled=!ready;execute.classList.toggle('is-ready',ready);
