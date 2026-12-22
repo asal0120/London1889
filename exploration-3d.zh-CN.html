@@ -332,6 +332,10 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell .tick { color: var(--gold); border-color: var(--line); }
 .game-shell .support-option[aria-pressed="true"] .tick { background: var(--gold); color: var(--paper); }
 .game-shell :is(.primary, .secondary, .danger-button) { border-radius: var(--radius-xs); font-family: var(--serif); letter-spacing: .06em; }
+/* 按钮文字不得不换行时平均分行（四个字＝2＋2，不要 3＋1）（2026-12-23）。 */
+.game-shell button { text-wrap: balance; }
+/* 对话框的说明文字：避免最后一行只剩两三个字（2026-12-23）。 */
+.game-shell .dialog-body p { text-wrap: pretty; }
 .game-shell .primary { background: linear-gradient(115deg, var(--note-hi), var(--note-lo)); color: var(--note-ink); border: 1px solid #b3935c; box-shadow: inset 0 0 0 2px #fae8b52b, 0 3px 4px var(--shadow); }
 .game-shell .primary:hover:not(:disabled) { background: linear-gradient(115deg, var(--note-hi), var(--note-lo)); filter: brightness(1.08); }
 .game-shell .secondary { background: var(--control); border-color: var(--line); color: var(--text); }
@@ -381,6 +385,11 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell .stop-walking { border-color: var(--line); }
 .game-shell .explore-health { border-color: var(--line); border-radius: var(--radius-xs); background: var(--paper-grain), var(--panel); box-shadow: 0 2px 4px var(--shadow); }
 .game-shell .explore-health .hp-label { color: var(--text); }
+/* 血条标签与数字各自不换行（2026-12-23）：300px 宽时原本拆成「体／力」「242 /／242」。
+   真的放不下（例如四位数）时，数字整段移到下一行靠右。 */
+.game-shell .explore-health .hp-label { flex-wrap: wrap; column-gap: 6px; row-gap: 0; }
+.game-shell .explore-health .hp-label > * { white-space: nowrap; }
+.game-shell .explore-health .hp-label > b { margin-left: auto; }
 .game-shell .hp-track, .game-shell .explore-health .hp-track { background: var(--hp-track); border-radius: var(--radius-hair); box-shadow: inset 0 1px 2px var(--shade-20); }
 .game-shell .hp-fill, .game-shell .explore-health .hp-fill { background: linear-gradient(90deg, var(--hp-start), var(--hp-end)); }
 .game-shell .hp-fill.enemy { background: linear-gradient(90deg, #92594d, #c8886e); }
@@ -503,6 +512,21 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell .dialog-body { padding: 26px; }
 .game-shell .dialog-body::before { content: ""; display: block; width: 66px; height: 26px; margin: 0 auto 18px; background: var(--gold); mask: var(--orn-heading) center / contain no-repeat; opacity: .8; pointer-events: none; }
 .game-shell .dialog-body h2 { color: var(--strong); font-family: var(--serif); }
+/* 撤离对话框（2026-12-23）：不放副标题；花纹、标题、说明置中，按钮等宽排成一列。
+   宽画面时对话框只比内容宽一点（原本撑到 480px，内容靠左、按钮靠右，中间空一大块）。
+   窄画面撑满宽度，内距与按钮间距缩小，300px 宽时按钮字仍排得下一行；更窄时才平均换行（2＋2）。 */
+.game-shell #retreat-dialog { width: min(380px, calc(100cqi - 28px)); }
+.game-shell #retreat-dialog .dialog-body { text-align: center; }
+.game-shell #retreat-dialog .dialog-body::before { margin-bottom: 14px; }
+.game-shell #retreat-dialog h2 { margin: 0 0 8px; }
+.game-shell #retreat-dialog .dialog-body p { text-wrap: balance; }
+.game-shell #retreat-dialog .dialog-actions { margin-top: 20px; }
+.game-shell #retreat-dialog .dialog-actions > button { flex: 1 1 0; min-width: 0; padding-inline: 8px; }
+@container game (max-width: 340px) {
+  .game-shell #retreat-dialog .dialog-body { padding: 22px 18px; }
+  .game-shell #retreat-dialog .dialog-actions { gap: 8px; }
+  .game-shell #retreat-dialog .dialog-actions > button { padding-inline: 5px; letter-spacing: .03em; }
+}
 .game-shell .dialog-body p, .game-shell .help-list { color: var(--text); font-size: 13px; }
 .game-shell .event-art { display: none; }
 .game-shell .event-dialog .eyebrow { color: var(--muted); }
@@ -982,9 +1006,11 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell[data-theme="light"] { --mist-base:#aab8af; --mist-cloud-opacity:.2; }
 .exploration-mist { pointer-events:none; }
 .mist-base { fill:var(--mist-base,#22383c); opacity:.84; }
-.mist-cloud { opacity:var(--mist-cloud-opacity,.14); mix-blend-mode:soft-light; animation:mist-drift 37s ease-in-out infinite alternate; }
-.mist-cloud-1 { animation-duration:53s; animation-direction:alternate-reverse; }
-.mist-cloud-2 { animation-duration:71s; opacity:.09; }
+/* 雾气飘动每 1/3 秒才换一次位置（步数＝秒数×3，三层同时换）：连续飘动会让整张地图每帧重画，
+   站着不动时重画次数约为 1/20（2026-12-23 实测）。每步只移动约半像素，看不出跳动。 */
+.mist-cloud { opacity:var(--mist-cloud-opacity,.14); mix-blend-mode:soft-light; animation:mist-drift 37s steps(111) infinite alternate; }
+.mist-cloud-1 { animation-duration:53s; animation-timing-function:steps(159); animation-direction:alternate-reverse; }
+.mist-cloud-2 { animation-duration:71s; animation-timing-function:steps(213); opacity:.09; }
 .mist-paused .mist-cloud,.mist-paused .mist-reveal { animation-play-state:paused; }
 .mist-reveal { animation:mist-reveal .4s ease-out both; }
 @keyframes mist-drift { from { transform:translate(-20px,-10px); } to { transform:translate(30px,18px); } }
@@ -1365,9 +1391,13 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell #battle-view.bl .bl-player-bar .hero-info { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0; padding: 0; text-align: left; }
 .game-shell #battle-view.bl .bl-player-bar .hero-title { display: none; } /* 名牌宽直版都不显示：色谱已写在仪表板标题，阶梯在整备页 */
 .game-shell #battle-view.bl #battle-health { position: relative; flex: 1 1 auto; min-width: 0; }
-.game-shell #battle-view.bl #battle-health .hp-label { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 0 10px; height: auto; line-height: 1; font-size: 12px; color: var(--white); text-shadow: 0 1px 2px var(--black); pointer-events: none; }
-.game-shell #battle-view.bl #battle-health .hp-label :is(b, span) { font-size: 12px; color: inherit; }
-.game-shell #battle-view.bl #battle-health .hp-track { position: relative; height: 20px; margin: 0; padding: 2px; border-radius: var(--radius-xs); background: var(--black); box-shadow: inset 0 0 0 1px #d8c49a55; overflow: hidden; }
+/* 2026-12-23：标签改「HP」；血条加粗（18→26px）、字放大加粗并加深阴影，在亮色血条上也看得清楚。
+   数字不换行；血条被状态图示挤窄时，先裁掉「HP」字样，数字保持完整。 */
+.game-shell #battle-view.bl #battle-health .hp-label { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 0 12px; height: auto; line-height: 1; font-size: 15px; font-weight: 700; white-space: nowrap; color: var(--white); text-shadow: 0 1px 2px var(--black), 0 0 4px var(--black); pointer-events: none; }
+.game-shell #battle-view.bl #battle-health .hp-label :is(b, span) { font-size: 15px; font-weight: 700; color: inherit; }
+.game-shell #battle-view.bl #battle-health .hp-label > span:first-child { flex: 0 1 auto; min-width: 0; overflow: hidden; letter-spacing: .08em; }
+.game-shell #battle-view.bl #battle-health .hp-label > b { flex: none; }
+.game-shell #battle-view.bl #battle-health .hp-track { position: relative; height: 26px; margin: 0; padding: 2px; border-radius: var(--radius-xs); background: var(--black); box-shadow: inset 0 0 0 1px #d8c49a55; overflow: hidden; }
 .game-shell #battle-view.bl #battle-health .hp-fill { border-radius: var(--radius-xs); }
 /* 状态标签（护盾、衰弱、持续伤害）最多占血条列 45%，过长时以省略号截断，不撑出画面。 */
 .game-shell #battle-view.bl #hero-status { flex: 0 1 auto; min-width: 0; max-width: 45%; display: flex; gap: 6px; margin: 0; overflow: hidden; }
@@ -1375,13 +1405,19 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 /* PC：高度与字级随宽度缩放。 */
 .game-shell #battle-view.bl[data-bl-mode="wide"] .bl-player-bar { padding: 0 1.2cqw; }
 .game-shell #battle-view.bl[data-bl-mode="wide"] .bl-player-bar .hero-info { gap: 1cqw; }
-.game-shell #battle-view.bl[data-bl-mode="wide"] #battle-health .hp-track { height: max(18px, 1.7cqw); }
-.game-shell #battle-view.bl[data-bl-mode="wide"] #battle-health .hp-label, .game-shell #battle-view.bl[data-bl-mode="wide"] #battle-health .hp-label :is(b, span) { font-size: max(12px, max(11px, 1cqw)); }
+.game-shell #battle-view.bl[data-bl-mode="wide"] #battle-health .hp-track { height: max(26px, 2.6cqw); }
+.game-shell #battle-view.bl[data-bl-mode="wide"] #battle-health .hp-label, .game-shell #battle-view.bl[data-bl-mode="wide"] #battle-health .hp-label :is(b, span) { font-size: max(15px, 1.45cqw); }
 .game-shell #battle-view.bl[data-bl-mode="wide"] .bl-player-bar .status-chip { font-size: max(12px, max(10px, 0.9cqw)); }
 /* 手机：血条在舞台下方独立一列。 */
 .game-shell #battle-view.bl[data-bl-mode="tall"] .bl-player-bar { margin-top: 0; padding: 0 10px; background: var(--brown-04); border-bottom: 1px solid #d8c49a33; }
 .game-shell #battle-view.bl[data-bl-mode="tall"] .bl-player-bar .hero-info { gap: 8px; }
-.game-shell #battle-view.bl[data-bl-mode="tall"] #battle-health .hp-track { height: 18px; }
+.game-shell #battle-view.bl[data-bl-mode="tall"] #battle-health .hp-track { height: 26px; }
+/* 很窄的手机（游戏宽 340px 以下，约 320 宽的萤幕）：旁边有状态图示时血条只剩约 108px，字缩成 14px、左右内距 8px，「145 / 145」才排得下。 */
+@container bl-grid (max-width: 340px) {
+  .game-shell #battle-view.bl[data-bl-mode="tall"] #battle-health .hp-label { gap: 6px; padding: 0 8px; }
+  .game-shell #battle-view.bl[data-bl-mode="tall"] #battle-health .hp-label :is(b, span) { font-size: 14px; }
+  .game-shell #battle-view.bl[data-bl-mode="tall"] #battle-health .hp-label > span:first-child { letter-spacing: 0; }
+}
 
 /* ---------- 技能区：PC 一次 5 张、左右滑；手机两栏一次 4 张、上下滑；超出时边缘露出下一张 ---------- */
 .game-shell #battle-view.bl .skill-hand { display: block; min-width: 0; margin: 0; padding: 26px 0 12px 12px; overflow: visible; }
@@ -1582,6 +1618,8 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 #explore-view .run-heading.hud-chip{position:absolute;left:10px;z-index:6;margin:0!important;padding:6px 12px;max-width:60%;border-radius:var(--radius-xs);background:#16201fcc;box-shadow:0 2px 8px var(--shade-40);pointer-events:none}
 #explore-view .run-heading.hud-chip .eyebrow{display:block!important;font-size:12px!important;line-height:1.4;color:var(--muted)}
 #explore-view .run-heading.hud-chip h1{font-size:18px!important;line-height:1.3;margin:0}
+/* 没有地点名称时不留空的暗块 */
+#explore-view .run-heading.hud-chip:has(#run-place:empty):has(#explore-title[hidden]){display:none}
 
 /* 旧的停靠区、选单、手机抽屉不再使用 */
 .explore-dock,.explore-panel-menu,.explore-mobile-sheet{display:none!important}
@@ -1608,7 +1646,11 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .bl-player-bar.hud-has-tools>.hero-info{flex:1;min-width:0}
 .bl-player-bar .hud-tools{padding-right:8px}
 .bl-player-bar .hud-tools button{min-height:34px;min-width:38px;padding:2px 8px;font-size:12px}
-.game-shell[data-explore-mobile=true] .explore-mobile-navigation .hud-tools{justify-content:flex-start;flex-wrap:wrap}
+/* 手机探索的按键列（2026-12-23）：按钮都是 44px 宽（文字钮左右内距 7px）、间距 4px，与方向键相隔 10px（mobile.css），384px 宽的手机也排得下一列。
+   一列放不下时由 hud-layout.js 加上 hud-two-rows，平均分成两列（四个＝2＋2），不出现 3＋1。 */
+.game-shell[data-explore-mobile=true] .explore-mobile-navigation .hud-tools{display:grid;grid-auto-flow:column;grid-auto-columns:max-content;justify-content:start;gap:6px 4px}
+.game-shell[data-explore-mobile=true] .explore-mobile-navigation .hud-tools button{padding-inline:7px}
+.game-shell[data-explore-mobile=true] .explore-mobile-navigation .hud-tools.hud-two-rows{grid-auto-flow:row;grid-template-columns:repeat(var(--hud-cols,2),max-content)}
 
 /* 战斗：体力列只留给体力，按钮只留图示（宽直版相同）。 */
 .hud-tools.hud-compact{gap:8px}
@@ -1849,12 +1891,13 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .hud-buff-panel .hud-row b{color:#e6fdff}
 .hud-buff-panel .hud-row span{display:block;color:var(--muted)}
 
-/* 护盾：状态标签不显示，改在血条上叠一条蓝色；文字在「体力」与「护盾」之间交替。 */
+/* 护盾：状态标签不显示，改在血条上叠一条蓝色；文字在「HP」与「护盾」之间交替。
+   护盾文字的左右内距、间距跟着 HP 文字（不然「护盾」会贴住血条左缘）。 */
 #battle-view #hero-status .status-chip.hud-shield-chip{display:none!important}
 #battle-health .hud-shield{position:absolute;left:2px;bottom:2px;height:4px;max-width:calc(100% - 4px);border-radius:var(--radius-xs);background:linear-gradient(90deg,#6fb4e8,var(--blue-87));box-shadow:0 0 6px #8fd0ffaa;pointer-events:none;z-index:3}
 #battle-health .hp-label.hud-alt{position:relative}
 #battle-health .hp-label.hud-alt>*{transition:opacity .3s}
-#battle-health .hud-sh{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;color:var(--blue-87);opacity:0}
+#battle-health .hud-sh{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;gap:inherit;padding:inherit;color:var(--blue-87);opacity:0}
 #battle-health[data-hud-phase=shield] .hp-label.hud-alt>:not(.hud-sh){opacity:0}
 #battle-health[data-hud-phase=shield] .hud-sh{opacity:1}
 #battle-health .hud-sh b{color:#e3f3ff}
@@ -2549,13 +2592,17 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell #scene45-overview[aria-pressed="true"] { background: var(--selected); border-color: var(--gold); }
 .game-shell #scene45-overview { position: relative; }
 .game-shell #scene45-overview::after { content: ""; position: absolute; inset: -5.5px 0; }
+/* 地图框（2026-12-23 起平面版与立体版相同）：撑满可用的宽与高，不固定比例，页面不卷动；
+   看得到的范围由镜头依框的大小决定（scene-generated.js 的 cameraFor／scene3d.js 的 placeCamera）。 */
+.game-shell:has(#explore-view:not([hidden]) .board.scene45) { display: flex; flex-direction: column; min-height: 100dvh; }
+.game-shell:has(#explore-view:not([hidden]) .board.scene45) :is(#app, #explore-view, .map-card, .map-surround, .map-grid-wrap) { display: flex; flex-direction: column; flex: 1 0 auto; min-height: 0; }
+.game-shell:has(#explore-view:not([hidden]) .board.scene45) .explore-layout { flex: 1 0 auto; grid-template-rows: minmax(0, 1fr) auto; }
 .game-shell .board.scene45 {
   position: relative;
   display: block;
   width: 100%;
-  max-width: max(850px, calc((100dvh - 180px) * 0.98));
-  margin-inline: auto;
-  aspect-ratio: var(--scene-ratio);
+  flex: 1 0 auto;
+  min-height: min(360px, 50dvh);
   border: 0;
   background: #1e2c30;
   box-shadow: inset 0 0 0 1px #bbc5b01a;
@@ -2572,6 +2619,9 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
   pointer-events: none;
 }
 .scene45 .scene45-art * { pointer-events: none; }
+/* 点选格子放在同一层，镜头移动时整层一起平移（scene-generated.js 的 applyCamera）。 */
+.scene45 .scene45-hits { position: absolute; left: 0; top: 0; pointer-events: none; }
+.scene45 .scene45-hits .scene45-hit { pointer-events: auto; }
 .scene45 .scene45-hit {
   position: absolute;
   display: block;
@@ -2719,8 +2769,10 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 
 .game-shell[data-explore-mobile="true"] .scene45-controls { display: none; }
 .game-shell[data-explore-mobile="true"] .explore-mobile-navigation {
-  display: grid; grid-template-columns: minmax(0, 1fr) 168px; grid-template-rows: 1fr auto;
-  gap: 10px 12px; align-items: stretch;
+  display: grid; grid-template-columns: minmax(0, 1fr) 168px; grid-template-rows: auto auto 1fr;
+  /* 左栏的 HP 栏与按键列只占自己需要的高度，比方向键矮的部分留在最下面（2026-12-23）。
+     原本第一列是 1fr，HP 栏被撑到和方向键等高（384px 宽时 108px，内容只要约 47px）。 */
+  gap: 10px; align-items: stretch;   /* 左右间隔原本 12px；改 10px 让 384px 宽时四个按钮排得下一列（2026-12-23，hud-layout.css） */
 }
 .game-shell[data-explore-mobile="true"] .explore-mobile-navigation .explore-health { grid-column: 1; grid-row: 1; align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
 .game-shell[data-explore-mobile="true"] .explore-mobile-navigation .explore-mobile-sheet { grid-column: 1; grid-row: 3; }
@@ -2800,12 +2852,7 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .board > .scene3d-loading .scene3d-use2d[hidden] { display: none; }
 @keyframes scene3d-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .board > .scene3d-loading .scene3d-spin { animation: none; } }
-/* 探索畫面（桌機與手機）：立體地圖框撐滿可用寬高，不在最大化視窗留下多餘留白（2026-12-20）。
-   45° 版（含立體載入失敗時的 2D 備援）的地圖是固定比例的圖，不套用。 */
-.game-shell:has(#explore-view:not([hidden]) .board.scene3d) { display: flex; flex-direction: column; min-height: 100dvh; }
-.game-shell:has(#explore-view:not([hidden]) .board.scene3d) :is(#app, #explore-view, .map-card, .map-surround, .map-grid-wrap) { display: flex; flex-direction: column; flex: 1 0 auto; min-height: 0; }
-.game-shell:has(#explore-view:not([hidden]) .board.scene3d) .explore-layout { flex: 1 0 auto; grid-template-rows: minmax(0, 1fr) auto; }
-.game-shell #explore-view .board.scene3d { max-width: none; aspect-ratio: auto; flex: 1 0 auto; min-height: min(360px, 50dvh); }
+/* 地圖框撐滿可用寬高的規則在 45° 的 scene.css（2026-12-23 起兩版共用，含立體載入失敗時的 2D 備援）。 */
 </style>
 </head>
 <body>
@@ -2976,7 +3023,7 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
   <label class="hit-option motion-part" for="motion-ui-toggle"><input type="checkbox" id="motion-ui-toggle" data-motion-part="ui"><span>介面动态<small>按钮、吊牌、雾气等的过场</small></span></label>
 </div><div class="dialog-actions"><button class="primary" id="close-help">关闭</button></div></div></dialog>
 <dialog id="skill-layout-dialog" class="skill-layout-dialog" aria-labelledby="skill-layout-title"><div class="dialog-body"><h2 id="skill-layout-title">招式配置</h2><ol class="skill-layout-list" id="skill-layout-list"></ol><div class="dialog-actions"><button class="primary" id="close-skill-layout">完成</button></div></div></dialog>
-<dialog id="retreat-dialog" aria-labelledby="retreat-title"><div class="dialog-body"><div class="eyebrow">中止行动</div><h2 id="retreat-title">撤离</h2><p>要重新挑战这场战斗，还是直接进入结算？</p><div class="dialog-actions"><button class="primary" id="retry-retreat">重新挑战</button><button class="secondary" id="cancel-retreat">继续探索</button><button class="danger-button" id="confirm-retreat">前往结算</button></div></div></dialog>
+<dialog id="retreat-dialog" aria-labelledby="retreat-title"><div class="dialog-body"><h2 id="retreat-title">撤离</h2><p>要重新挑战这场战斗，还是直接进入结算？</p><div class="dialog-actions"><button class="primary" id="retry-retreat">重新挑战</button><button class="secondary" id="cancel-retreat">继续探索</button><button class="danger-button" id="confirm-retreat">前往结算</button></div></div></dialog>
 <dialog id="history-dialog" aria-labelledby="history-title" aria-describedby="history-description"><div class="dialog-body"><div class="eyebrow">留待日后的篇章</div><h2 id="history-title">保留这次历练吗？</h2><p id="history-description">保留后，下次发送地图行动的提示词时，会把这次经历一并写成简短的历练过场。现在的剧情不会被打断。</p><p class="history-count" id="history-count"></p><div class="history-actions"><button class="primary" id="save-history">保留历练，稍后纳入剧情</button><button class="secondary" id="skip-history">不保留，返回整备</button><button class="link-button" id="cancel-history">回到结算</button></div><p class="delivery-status" id="history-error" role="alert"></p></div></dialog>
 <div class="notice" id="notice" role="status" hidden></div>
 </div>
@@ -7559,7 +7606,26 @@ window.BattleSceneKeys = {"street":"london","woodland":"woodland","factory":"fac
       if (scene === 'explore' && heading) heading.style.top = ((mh ? mh.offsetHeight : 0) + 10) + 'px';
       // 探索时吊牌挂在计数列下缘，不盖住右上的「击败／事件」；战斗时从外框上缘垂下。
       tag.style.top = scene === 'explore' && mh ? Math.round(mh.getBoundingClientRect().bottom - shell.getBoundingClientRect().top) + 'px' : '';
+      balanceTools();
     }
+    // 手机探索：按键一列放不下时平均分成两列（四个＝2＋2、三个＝2＋1），不要 3＋1（2026-12-23，样式在 hud-layout.css）。
+    // 先拿掉分列再量：每颗按钮的宽度加上间距，超过按键列宽度才分成两列。
+    var toolsWidth = -1;
+    function balanceTools() {
+      var on = app.dataset.scene === 'explore' && shell.dataset.exploreMobile === 'true' && !!tools.closest('.explore-mobile-navigation');
+      tools.classList.remove('hud-two-rows'); tools.style.removeProperty('--hud-cols');
+      var shown = on ? buttons.filter(function (b) { return b.parentNode === tools && !b.hidden && b.offsetWidth > 0; }) : [];
+      if (shown.length < 3) return;
+      var need = (parseFloat(getComputedStyle(tools).columnGap) || 0) * (shown.length - 1);
+      shown.forEach(function (b) { need += b.offsetWidth; });
+      if (need <= tools.clientWidth + 0.5) return;
+      tools.classList.add('hud-two-rows'); tools.style.setProperty('--hud-cols', String(Math.ceil(shown.length / 2)));
+    }
+    // 按键列变宽变窄（转向、视窗缩放）时重算；分成两列只改变高度，不会再触发。
+    if (window.ResizeObserver) new ResizeObserver(function () { var w = tools.clientWidth; if (w !== toolsWidth) { toolsWidth = w; balanceTools(); } }).observe(tools);
+    // 按钮出现或隐藏（音乐键、撤离键）时也重算。
+    var hiddenObserver = new MutationObserver(balanceTools);
+    buttons.forEach(function (b) { hiddenObserver.observe(b, { attributes: true, attributeFilter: ['hidden'] }); });
     new MutationObserver(place).observe(app, { attributes: true, attributeFilter: ['data-scene'] });
     new MutationObserver(function () { requestAnimationFrame(function () { if (typeof marquee === 'function') marquee(); }); }).observe(app, { attributes: true, attributeFilter: ['data-scene'] });
     new MutationObserver(place).observe(shell, { attributes: true, attributeFilter: ['data-explore-mobile'] });
@@ -8949,14 +9015,39 @@ window.SceneProps=(()=>{
   const LEAVES=[['#24381f','#3e5e32','#5f8546','#8fb565'],['#263a24','#43603a','#68894c','#9ab86e'],['#2e3a1e','#4c5e2c','#748a40','#a8b866']];
   const AUTUMN=[['#4a2e14','#7a4a1c','#b07a30','#e0b45a'],['#4a3814','#7a6420','#b09a34','#e0cc66']];
   // 树冠：每团叶丛四层（暗影、底色、受光、亮点），左上受光；上半部的叶丛顶端可积雪。
+  // 一团叶子的轮廓：叶尖沿圆周外凸，半径各自不同，不会是正圆。
+  function leafy(r,x,y,R,flat,k){
+    const m=Math.max(7,Math.round(R*(k||.5))),a0=r()*6.28,p=[];
+    for(let i=0;i<m;i++){const t=a0+i/m*Math.PI*2,q=R*(.84+r()*.14);p.push([t,q]);}
+    let d='';
+    for(let i=0;i<m;i++){const[t,q]=p[i],[t2,q2]=p[(i+1)%m],u=(t+(i===m-1?t2+Math.PI*2:t2))/2,c=R*(1.2+r()*.14);
+      if(!i)d=`M${n(x+Math.cos(t)*q)} ${n(y+Math.sin(t)*q*flat)}`;
+      d+=`Q${n(x+Math.cos(u)*c)} ${n(y+Math.sin(u)*c*flat)} ${n(x+Math.cos(t2)*q2)} ${n(y+Math.sin(t2)*q2*flat)}`;}
+    return d+'Z';
+  }
   function crown(r,blobs,pal){
     let a='',s='';blobs.sort((p,q)=>p[1]-q[1]);
-    for(const[x,y,R]of blobs)a+=ell(x+3,y+4,R,R*.88,pal[0]);
-    for(const[x,y,R]of blobs)a+=ell(x,y,R*.95,R*.84,pal[1]);
-    for(const[x,y,R]of blobs)a+=ell(x-R*.18,y-R*.22,R*.68,R*.58,pal[2]);
-    for(const[x,y,R]of blobs)a+=ell(x-R*.36,y-R*.42,R*.3,R*.24,pal[3],'opacity=".85"');
-    const top=Math.min(...blobs.map(b=>b[1]));
-    for(const[x,y,R]of blobs)if(y<top+R*1.4)s+=ell(x-R*.1,y-R*.52,R*.72,R*.3,SNOW);
+    const ys=blobs.map(b=>b[1]),top=Math.min(...ys),span=Math.max(1,Math.max(...ys)-top),left=Math.min(...blobs.map(b=>b[0]-b[2])),right=Math.max(...blobs.map(b=>b[0]+b[2]));
+    // 整棵树的底：最暗的一层，向右下偏，当作树冠的背光面
+    a+=path(blobs.map(([x,y,R])=>leafy(r,x+2.5,y+4,R*1.04,.9)).join(''),pal[0],`stroke="${pal[0]}" stroke-width="1.5" stroke-linejoin="round"`);
+    // 由后往前三组，每组自己有暗、中、亮，前面的叶团会压在后面的亮面上
+    const G=blobs.length>6?3:2,per=Math.ceil(blobs.length/G);
+    for(let g=0;g<G;g++){const set=blobs.slice(g*per,(g+1)*per);if(!set.length)continue;
+      a+=path(set.map(([x,y,R])=>leafy(r,x+1.5,y+2.5,R*.97,.88)).join(''),pal[0],'opacity=".8"');
+      a+=path(set.map(([x,y,R])=>leafy(r,x,y,R*.9,.86)).join(''),pal[1]);
+      let hi='',tip='';
+      for(const[x,y,R]of set){
+        const up=1-(y-top)/span*.55,lt=1-(x-left)/(right-left)*.45,q=up*lt;   // 上方、左侧受光多
+        hi+=leafy(r,x-R*.2,y-R*.24,R*(.34+q*.34),.8,.62);
+        for(let k=0;k<Math.round(2+q*5);k++){const t=Math.PI*(1+r()*.75),e=R*(.2+r()*.6),lx=x+Math.cos(t)*e-R*.08,ly=y+Math.sin(t)*e*.85-R*.05,w=1.5+r()*1.7;
+          tip+=`M${n(lx-w)} ${n(ly+w*.5)}Q${n(lx)} ${n(ly-w*1.1)} ${n(lx+w*1.2)} ${n(ly-w*.2)}Q${n(lx+w*.2)} ${n(ly+w)} ${n(lx-w)} ${n(ly+w*.5)}Z`;}
+      }
+      a+=path(hi,pal[2],'opacity=".92"')+path(tip,pal[3],'opacity=".85"');
+    }
+    // 树冠里的暗隙，看得出叶团之间有深度
+    let gap='';for(let k=0;k<blobs.length;k++){const[x,y,R]=blobs[k];const gx=x+R*(.35+r()*.4),gy=y+R*(.35+r()*.3),w=2+r()*2.5;gap+=`M${n(gx-w)} ${n(gy)}Q${n(gx)} ${n(gy-w)} ${n(gx+w)} ${n(gy)}Q${n(gx)} ${n(gy+w*.8)} ${n(gx-w)} ${n(gy)}Z`;}
+    a+=path(gap,pal[0],'opacity=".7"');
+    for(const[x,y,R]of blobs)if(y<top+R*1.4)s+=path(leafy(r,x-R*.1,y-R*.5,R*.7,.42),SNOW);
     return {a,s};
   }
   function trunk(w0,w1,h,fill,shade){
@@ -8973,20 +9064,31 @@ window.SceneProps=(()=>{
   function willow(seed){
     const r=rnd(seed),s=.88+r()*.24,pal=choose(r,LEAVES),H=96*s;
     let a=ell(30*s,-8,62*s,16*s,SH,'opacity=".26"')+trunk(10*s,7*s,H*.62,'#5c5040','#2e281e');
-    const blobs=[];for(let i=0;i<8;i++){const t=Math.PI*(1.05+r()*.9),d=.4+r()*.6;blobs.push([Math.cos(t)*56*s*d,-H-12*s+Math.sin(t)*30*s*d,(16+r()*10)*s]);}
-    const c=crown(r,blobs,pal);a+=c.a;
-    for(let i=0;i<16;i++){const x=(-68+i*9+r()*4)*s,y0=-H+(Math.abs(x)/(70*s))**2*26*s-6*s,len=(46+r()*36)*s,w=(3.5+r()*2)*s,col=i%3?pal[1]:pal[2];
-      a+=path(`M${n(x-w)} ${n(y0)}Q${n(x-w*1.2)} ${n(y0+len*.6)} ${n(x+(r()-.5)*6)} ${n(y0+len)}Q${n(x+w*1.2)} ${n(y0+len*.6)} ${n(x+w)} ${n(y0)}Z`,col,`stroke="${pal[0]}" stroke-width=".5"`)+line(x-w*.3,y0+4,x-w*.2,y0+len*.7,pal[3],.7,'opacity=".6"');}
+    a+=path(`M${n(-4*s)} ${n(-H*.55)}q${n(-14*s)} ${n(-20*s)} ${n(-34*s)} ${n(-26*s)}M${n(4*s)} ${n(-H*.57)}q${n(14*s)} ${n(-18*s)} ${n(32*s)} ${n(-22*s)}`,'none','stroke="#4a4032" stroke-width="5" stroke-linecap="round"');
+    // 垂枝：从树冠往外弯再垂下，三层由暗到亮；中央留空，看得到树干
+    const curtain=(count,spread,len0,w0,open)=>{let d='';for(let i=0;i<count;i++){
+      const t=(i+.5+(r()-.5)*.7)/count*2-1,x0=t*spread*.72*s,x1=t*spread*s+(r()-.5)*5,y0=-H-10*s+t*t*24*s,mid=Math.abs(t)<open?.45:1,len=(len0+r()*24-Math.abs(t)*8)*s*mid,w=(w0+r()*1.2)*s,sway=(r()-.5)*7;
+      d+=`M${n(x0-w)} ${n(y0)}Q${n(x1-w*1.5)} ${n(y0+len*.35)} ${n(x1+sway)} ${n(y0+len)}Q${n(x1+w*1.5)} ${n(y0+len*.4)} ${n(x0+w)} ${n(y0)}Z`;}return d;};
+    a+=path(curtain(26,72,78,3.4,.2),pal[0])+path(curtain(24,69,66,2.7,.24),pal[1]);
+    const blobs=[];for(let i=0;i<8;i++){const t=Math.PI*(1.04+(i+r()*.5)/8*.92),d=.8+r()*.2;blobs.push([Math.cos(t)*52*s*d,-H-9*s+Math.sin(t)*28*s*d,(15+r()*6)*s]);}
+    for(let i=0;i<4;i++)blobs.push([(i-1.5)*20*s,-H-(12+r()*8)*s,(17+r()*5)*s]);
+    const c=crown(r,blobs,pal);a+=c.a+path(curtain(19,64,48,1.7,.3),pal[2],'opacity=".92"')+path(curtain(11,52,32,.8,.3),pal[3],'opacity=".7"');
     return {art:a,snow:c.s,emission:'',dy:.6,height:Math.ceil(H+60*s)};
   }
   function pine(seed){
-    const r=rnd(seed),s=.85+r()*.3,tiers=4+(r()<.5?1:0),top=-172*s,base=-22*s,dark='#1f3a2c',mid='#2f5440',hi='#4f7a5a';
-    let a=ell(18*s,-6,34*s,10*s,SH,'opacity=".28"')+rect(-4*s,base,8*s,-base,'#5a3a24','stroke="#1e160e" stroke-width=".7"'),sn='';
+    const r=rnd(seed),s=.85+r()*.3,tiers=5+(r()<.5?1:0),top=-172*s,base=-20*s,dark='#18302a',mid='#2b4f3d',hi='#406a50',tipc='#648c67';
+    let a=ell(18*s,-6,36*s,10*s,SH,'opacity=".3"')+rect(-4*s,base-6*s,8*s,-base+6*s,'#5a3a24','stroke="#1e160e" stroke-width=".7"')+rect(1*s,base-6*s,3*s,-base+6*s,'#38241a'),sn='';
+    const step=(base-top)/(tiers+.55);
     for(let i=0;i<tiers;i++){
-      const yb=base-i*(base-top)*.8/tiers,th=(62-i*7)*s,w=(42-i*(30/tiers))*s,apex=yb-th;
-      let d=`M0 ${n(apex)}L${n(w)} ${n(yb)}`;for(let k=1;k<8;k++)d+=`L${n(w-k*w*2/8)} ${n(yb+(k%2?5*s:-1*s))}`;d+=`L${n(-w)} ${n(yb)}Z`;
-      a+=path(d,dark,'stroke="#122219" stroke-width=".7"')+poly([[0,apex],[-w,yb],[-w*.1,yb+2]],mid,'opacity=".9"')+poly([[0,apex],[-w*.55,apex+th*.62],[-w*.1,apex+th*.5]],hi,'opacity=".8"');
-      sn+=path(`M0 ${n(apex-1)}L${n(w*.6)} ${n(apex+th*.55)}Q${n(w*.2)} ${n(apex+th*.42)} 0 ${n(apex+th*.5)}Q${n(-w*.25)} ${n(apex+th*.4)} ${n(-w*.62)} ${n(apex+th*.56)}Z`,SNOW);
+      const yb=base-i*step,th=step*1.75,w=(43-i*(33/tiers))*s,apex=Math.max(top,yb-th),m=9;
+      // 枝条下缘：叶尖下垂、长短不一
+      const tips=[];for(let k=0;k<=m;k++){const t=k/m*2-1;tips.push([t*w*(1+(r()-.5)*.08),yb+(1-t*t)*7*s+(r()-.5)*4*s]);}
+      const skirt=(from,to,lift,k0)=>{let d='';for(let k=from;k!==to;k+=Math.sign(to-from)){const p=tips[k],q=tips[k+Math.sign(to-from)];d+=`L${n(p[0]*k0)} ${n(p[1]-lift)}Q${n((p[0]+q[0])/2*k0)} ${n(Math.min(p[1],q[1])-7*s-lift)} ${n(q[0]*k0)} ${n(q[1]-lift)}`;}return d;};
+      a+=path(`M0 ${n(apex)}Q${n(w*.28)} ${n(apex+th*.62)} ${n(w)} ${n(tips[m][1])}${skirt(m,0,0,1)}Q${n(-w*.28)} ${n(apex+th*.62)} 0 ${n(apex)}Z`,dark,'stroke="#10211a" stroke-width=".7" stroke-linejoin="round"');
+      a+=path(`M0 ${n(apex+2)}Q${n(w*.12)} ${n(apex+th*.6)} ${n(tips[6][0]*.92)} ${n(tips[6][1]-4*s)}${skirt(6,0,4*s,.93)}Q${n(-w*.27)} ${n(apex+th*.6)} 0 ${n(apex+2)}Z`,mid);
+      let nd='',tp='';for(let k=0;k<13;k++){const t=-.9+r()*1.25,y=yb-th*(.1+r()*.42),x=t*w*.72*(1-(yb-y)/th*.9),l=(5+r()*5)*s;const d=`M${n(x)} ${n(y)}q${n(t*2.2-.8)} ${n(l*.4)} ${n(t*4-1)} ${n(l)}`;if(t<-.05&&r()<.55)tp+=d;else nd+=d;}
+      a+=path(nd,'none',`stroke="${hi}" stroke-width="${n(1.8*s)}" stroke-linecap="round"`)+path(tp,'none',`stroke="${tipc}" stroke-width="${n(1.3*s)}" stroke-linecap="round" opacity=".85"`);
+      sn+=path(`M0 ${n(apex-1)}Q${n(w*.2)} ${n(apex+th*.45)} ${n(w*.66)} ${n(apex+th*.72)}Q${n(w*.2)} ${n(apex+th*.6)} 0 ${n(apex+th*.62)}Q${n(-w*.25)} ${n(apex+th*.56)} ${n(-w*.68)} ${n(apex+th*.74)}Q${n(-w*.2)} ${n(apex+th*.45)} 0 ${n(apex-1)}Z`,SNOW);
     }
     return {art:a,snow:sn,emission:'',dy:.6,height:Math.ceil(-top+10)};
   }
@@ -9245,12 +9347,54 @@ window.SceneRenderer=(()=>{
     }else if(T==='woodland'){
       g+=path(edge,'#4a6340','fill-rule="nonzero"')+path(edge,'url(#v2-grass)','fill-rule="nonzero"');
       const core=cells.filter(c=>c.core);
-      // 用重叠椭圆取代格子边，小径轮廓才会圆顺；外圈较暗的草色当作踩踏边。
-      let rimPath='',dirt='';
-      for(const c of core){const p=centre(map,c.id),j=random();
-        rimPath+=ellipse(p.x+(j-.5)*6,p.y,STEP*.7,Y*.82,'#3c5434');
-        dirt+=ellipse(p.x+(j-.5)*6,p.y,STEP*.62,Y*.72,'url(#v2-dirt)');}
-      g+=rimPath+dirt;
+      // 小径：把主通路格子模糊成连续的场，再描出等高线，边缘圆顺、格子交角不会露出草地缝隙。
+      const trailRnd=rng(map.seed^0x51ed);for(const c of core)random();   // 用掉和原本相同的乱数，其他景物位置不变
+      const SUB=5,SG=.36,GX=map.cols*SUB+SUB*2,GY=map.rows*SUB+SUB*2,phi=t=>1/(1+Math.exp(-1.7*t));
+      // 地图边缘外侧视为小径的延伸，小径才会一直通到边界
+      const isCore=(x,y)=>{const c=x>=0&&y>=0&&x<map.cols&&y<map.rows&&map.cells[y*map.cols+x];if(c&&c.active)return c.core;
+        return [[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>act(x+a,y+b)&&map.cells[(y+b)*map.cols+x+a].core);};
+      const wob=[1,2,3,4].map(k=>[trailRnd()*6.3,trailRnd()*6.3,.9+k*.75]),field=new Float32Array((GX+1)*(GY+1));
+      for(let j=0;j<=GY;j++)for(let i=0;i<=GX;i++){
+        const u=i/SUB-1,v=j/SUB-1;let s=0;
+        for(let y=Math.floor(v)-1;y<=Math.floor(v)+1;y++)for(let x=Math.floor(u)-1;x<=Math.floor(u)+1;x++){
+          if(!isCore(x,y))continue;
+          s+=(phi((u-x)/SG)-phi((u-x-1)/SG))*(phi((v-y)/SG)-phi((v-y-1)/SG));}
+        let w=0;for(const[a,b,q]of wob)w+=Math.sin(u*q+a)*Math.cos(v*q*1.2+b);
+        field[j*(GX+1)+i]=s+(s>.02?w*.035:0);
+      }
+      const contour=lv=>{
+        const seg=new Map(),val=(i,j)=>field[j*(GX+1)+i]-lv,key=p=>p[0].toFixed(3)+','+p[1].toFixed(3);
+        const cut=(ax,ay,bx,by)=>{const a=val(ax,ay),t=a/(a-val(bx,by));return[ax+(bx-ax)*t,ay+(by-ay)*t];};
+        for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){
+          const q=[val(i,j)>0,val(i+1,j)>0,val(i+1,j+1)>0,val(i,j+1)>0],pts=[];
+          if(q[0]!==q[1])pts.push([cut(i,j,i+1,j),q[1]]);if(q[1]!==q[2])pts.push([cut(i+1,j,i+1,j+1),q[2]]);
+          if(q[2]!==q[3])pts.push([cut(i+1,j+1,i,j+1),q[3]]);if(q[3]!==q[0])pts.push([cut(i,j+1,i,j),q[0]]);
+          // 顺时针走到「外→内」就是起点，下一个「内→外」是终点
+          for(let k=0;k<pts.length;k++)if(pts[k][1]){const e=pts[(k+1)%pts.length];if(!e[1])seg.set(key(pts[k][0]),[pts[k][0],e[0]]);}
+        }
+        let d='';
+        while(seg.size){
+          const[k0,first]=seg.entries().next().value,loop=[first[0]];let k=k0,cur=first;
+          while(cur){seg.delete(k);loop.push(cur[1]);k=key(cur[1]);cur=seg.get(k);}
+          if(loop.length<7)continue;loop.pop();
+          const P=loop.map(([i,j])=>[LEFT+(i/SUB-1)*STEP,TOP+(j/SUB-1)*Y]),mid=(a,b)=>f((a[0]+b[0])/2)+' '+f((a[1]+b[1])/2);
+          d+='M'+mid(P[P.length-1],P[0]);for(let m=0;m<P.length;m++)d+=`Q${f(P[m][0])} ${f(P[m][1])} ${mid(P[m],P[(m+1)%P.length])}`;d+='Z';
+        }
+        return d;
+      };
+      const EO='fill-rule="evenodd"',outer=contour(.26),body=contour(.42),worn=[.6,.72,.84,.94].map(contour);
+      defs+=`<clipPath id="trail-clip">${path(body,'white','clip-rule="evenodd"')}</clipPath>`;
+      g+=path(outer,'#35492f',EO+' opacity=".55"')+path(body,'#4c3a26',EO);
+      g+=`<g clip-path="url(#trail-clip)">${path(body,'url(#v2-dirt)',EO+' transform="translate(0 3.5)"')}${worn.map(d=>path(d,'#dcc18c',EO+' opacity=".055"')).join('')}`;
+      let stones='',lit='';
+      for(const c of core){const p=at(c);for(let k=0;k<2;k++){const x=p.x+trailRnd()*STEP,y=p.y+trailRnd()*Y,w=1.6+trailRnd()*2.8,h=w*.62;
+        stones+=`M${f(x-w)} ${f(y)}a${f(w)} ${f(h)} 0 1 1 ${f(w*2)} 0a${f(w)} ${f(h)} 0 1 1 ${f(-w*2)} 0`;lit+=`M${f(x-w*.7)} ${f(y-h*.45)}q${f(w*.6)} ${f(-h*.6)} ${f(w*1.3)} ${f(-h*.1)}`;}}
+      g+=path(stones,'#4a3b28','opacity=".55" transform="translate(.8 1.3)"')+path(stones,'#9c8662')+path(lit,'none','stroke="#d9c49a" stroke-width=".9" opacity=".8" stroke-linecap="round"')+'</g>';
+      // 沿边缘长进小径的草丛
+      let tuftD='',tuftL='';const E=body.match(/Q[-\d.]+ [-\d.]+/g)||[];
+      for(const q of E){if(trailRnd()<.5)continue;const[x,y]=q.slice(1).split(' ').map(Number),h=5+trailRnd()*6,w=trailRnd()*4-2;
+        tuftD+=`M${f(x-3)} ${f(y+2)}l${f(-2+w)} ${f(-h*.8)}M${f(x+3)} ${f(y+2)}l${f(3+w)} ${f(-h*.75)}`;tuftL+=`M${f(x)} ${f(y+2)}l${f(w)} ${f(-h)}`;}
+      g+=path(tuftD,'none','stroke="#3f5a34" stroke-width="1.7" stroke-linecap="round"')+path(tuftL,'none','stroke="#7d9a55" stroke-width="1.3" stroke-linecap="round"');
       for(const c of core)for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){
         const n=act(c.x+dx,c.y+dy)&&map.cells[(c.y+dy)*map.cols+c.x+dx];if(!n||n.core||random()<.4)continue;
         const p=centre(map,c.id),tx=p.x+dx*STEP*.55+(random()-.5)*20,ty=p.y+dy*Y*.6+(random()-.5)*12;
@@ -9491,6 +9635,8 @@ window.SceneEnvironment=(()=>{
     let width=0,height=0,camera=null,overview=false,disposed=false,visible=true,buttons=[],props=[],walls=[],actors=[];
     let pose='poster',lastAt=null,timer=null,playerImage=null,playerArt=null,posterSource=null,posterKey=null;
     let motionEnabled=options.motionEnabled!==false,walkReady=false,occluded=[],seenKey='',bossArrow=null,revealCell=null,revealTimer=0;
+    // shown：主角在画面上的位置（走路时落后游戏位置）；want：镜头要去的位置；hits：点选格子所在的图层。
+    let shown=null,trail=[],want=null,hits=null,ordered=[],raf=0,lastTick=0,resizeRaf=0;
     // 游戏自己的「地图动态」设定（exploration-runtime/motion.js），不跟随系统的减少动态效果。
     const preference=(window.ExplorationMotion?window.ExplorationMotion.query('map'):{matches:false,addEventListener(){},removeEventListener(){}}), catalog=window.ExplorationActorAssets;
     const walkKey=catalog.player.walk, walkAsset=catalog.images[walkKey], loader=new Image();
@@ -9502,22 +9648,99 @@ window.SceneEnvironment=(()=>{
     function cellPath(id){const c=map.cells[id];return `M${V.LEFT+c.x*V.STEP} ${V.TOP+c.y*V.Y}h${V.STEP}v${V.Y}h-${V.STEP}Z`;}
     function stopMotion(){clearTimeout(timer);timer=null;if(pose==='poster')return;pose='poster';if(player)player.dataset.pose=pose;if(playerImage){playerImage.setAttribute('href',posterSource);playerArt.dataset.actorAsset=posterKey;}}
     function allowed(){return !disposed&&state?.phase==='explore'&&!overview&&!document.hidden&&!document.querySelector('dialog[open]')&&motionEnabled&&!preference.matches&&visible;}
-    function syncMotion(){if(!allowed())stopMotion();env.setVisible(!disposed&&visible&&!document.hidden&&!!state&&['explore','event'].includes(state.phase));}
+    function syncMotion(){if(!allowed())stopMotion();schedule();env.setVisible(!disposed&&visible&&!document.hidden&&!!state&&['explore','event'].includes(state.phase));}
     // The sprite is already mirrored to face right; a step to the left flips it back. Vertical steps keep the last facing.
     let facing=1;
     function applyFacing(){if(!player)return;player.dataset.facing=facing<0?'left':'right';if(!playerArt)return;if(facing<0)playerArt.setAttribute('transform','scale(-1 1)');else playerArt.removeAttribute('transform');}
     function faceToward(from,to){const dx=point(to).x-point(from).x;if(Math.abs(dx)<1)return;facing=dx<0?-1:1;applyFacing();}
     function stepMotion(){if(!playerImage||!walkReady||!allowed()){stopMotion();return;}if(pose!=='walk'){pose=player.dataset.pose='walk';playerImage.setAttribute('href',walkAsset.src);playerArt.dataset.actorAsset=walkKey;}clearTimeout(timer);timer=setTimeout(stopMotion,300);}
     preference.addEventListener('change',syncMotion);window.addEventListener('blur',stopMotion);
+    // 镜头与立体版相同（2026-12-23，照 scene3d.js 的 resize／placeCamera 换算）：地图框撑满可用空间（scene.css），
+    // 看得到的范围由框的大小决定：横向 框宽÷72 格（6～13 格），纵向至少 框高÷90 格（6～10 格），取需要看得比较远的一边。
+    // 45° 图的列高是格宽的 0.7 倍，等于立体版 44° 俯角的缩短比例，所以「格」在两版是同一个尺度。
+    const ELEV=44*Math.PI/180,LOOK_UP=.6*Math.cos(ELEV)*V.STEP;
+    const moveOK=()=>motionEnabled&&!preference.matches;
+    // 镜头紧贴主角（2026-12-23）：使用者比较后看不出「镜头缓慢跟上」的差别，拿掉后走一步的镜头移动帧数约少 80%。
+    // 只有目标一次跳开一格半以上（查看头目位置、看完回到主角）才滑过去，看得出方向；滑动开始后一路滑到定位。
+    let gliding=false;
+    function viewFrame(){
+      const bw=board.clientWidth,bh=board.clientHeight;
+      if(bw<2||bh<2)return camera&&!overview?{W:camera.width/V.STEP,H:camera.height/V.STEP}:{W:544/V.STEP,H:554/V.STEP};
+      const aspect=bw/bh,across=Math.max(6,Math.min(13,bw/72)),down=Math.max(6,Math.min(10,bh/90)),W=Math.max(across,down*aspect);
+      return {W,H:W/aspect};
+    }
+    // 镜头看向主角后方 1.2 格（主角在画面中央偏下）；贴地图左右边缘时最多露出半格；地图比画面小时置中。
+    function cameraFor(focus){
+      if(overview)return {x:0,y:0,width,height};
+      const f=viewFrame(),clamp=(v,a,b)=>a>b?(a+b)/2:Math.min(b,Math.max(a,v));
+      const halfW=f.W/2,halfD=f.H/2/Math.sin(ELEV)*.85,px=(focus.x-V.LEFT)/V.STEP,pz=(focus.y-V.TOP)/V.Y;
+      const xc=clamp(px,halfW-.5,map.cols-halfW+.5),zc=clamp(pz-1.2,halfD-1.5,Math.max(map.rows-halfD+.5,pz-halfD*.45));
+      const w=f.W*V.STEP,h=f.H*V.STEP;
+      return {x:V.LEFT+xc*V.STEP-w/2,y:V.TOP+zc*V.Y-LOOK_UP-h/2,width:w,height:h};
+    }
+    function applyCamera(){
+      art.setAttribute('viewBox',`${camera.x} ${camera.y} ${camera.width} ${camera.height}`);
+      // 点选格子整层跟着镜头平移、缩放（格子本身的位置在建立时就固定）。
+      hits.style.width=width/camera.width*100+'%';hits.style.height=height/camera.height*100+'%';
+      hits.style.transform=`translate(${-camera.x/width*100}%,${-camera.y/height*100}%)`;
+    }
+    function focusPoint(){return revealCell!==null&&!overview?point(revealCell):shown;}
+    function updateCamera(snap){
+      want=cameraFor(focusPoint());
+      if(snap||!camera||!moveOK()||camera.width!==want.width||camera.height!==want.height){camera={...want};gliding=false;}
+      applyCamera();schedule();
+    }
+    // 主角的画面位置、脚下圈与前后顺序（走路途中也要依目前位置排在物件前或后）。
+    function placePlayer(){
+      player.setAttribute('transform',`translate(${shown.x} ${shown.y})`);marker.setAttribute('cx',shown.x);marker.setAttribute('cy',shown.y);
+      let i=0;while(i<ordered.length&&ordered[i].depth<=shown.y)i++;
+      const ref=i<ordered.length?ordered[i].el:null;if(player.nextSibling!==ref)depth.insertBefore(player,ref);
+    }
+    function syncOcclusion(){
+      const p=shown;occluded=[];
+      props.forEach(({el,object,depth:d,height,on})=>{
+        const centre=V.LEFT+(object.x+object.cols/2)*V.STEP;
+        // 拼装建物带有实际画面高度；其他物件沿用固定范围。
+        const overlap=on&&d>p.y&&d-p.y<height&&Math.abs(centre-p.x)<object.cols*V.STEP*.5+(height===220?object.cols*V.STEP*.15+24:18);
+        el.classList.toggle('is-occluding',overlap);if(overlap)occluded.push(object.ids[0]);
+      });
+    }
+    // 每一帧（同立体版 tick）：主角沿走过的格子前进，每秒 4.2 格，落后 n 格就用 n 倍速追上；镜头每帧靠近目标 8%。
+    // 关闭地图动态时主角与镜头直接到位。
+    function tick(){
+      raf=0;if(disposed||!state||!art||!visible||document.hidden)return;
+      const now=performance.now(),dt=Math.min((now-lastTick)/1000,.05);lastTick=now;
+      if(!moveOK()&&trail.length){shown={...trail[trail.length-1]};trail=[];placePlayer();syncOcclusion();}
+      let moving=false,budget=4.2*Math.max(1,trail.length)*dt;
+      while(trail.length&&budget>0){
+        const t=trail[0],dx=(t.x-shown.x)/V.STEP,dz=(t.y-shown.y)/V.Y,d=Math.hypot(dx,dz);
+        if(d>.001){moving=true;if(Math.abs(dx)>.01&&facing!==(dx<0?-1:1)){facing=dx<0?-1:1;applyFacing();}}
+        if(d<=budget){shown={x:t.x,y:t.y};budget-=d;trail.shift();}else{shown={x:shown.x+dx/d*budget*V.STEP,y:shown.y+dz/d*budget*V.Y};budget=0;}
+      }
+      if(moving){stepMotion();placePlayer();syncOcclusion();}
+      want=cameraFor(focusPoint());
+      let camMoving=false;
+      if(moveOK()&&camera&&camera.width===want.width&&camera.height===want.height){
+        const ex=want.x-camera.x,ey=want.y-camera.y;
+        if(!gliding&&Math.hypot(ex/V.STEP,ey/V.Y)>1.5)gliding=true;
+        if(gliding&&(Math.abs(ex)>.5||Math.abs(ey)>.5)){camera={...camera,x:camera.x+ex*.08,y:camera.y+ey*.08};camMoving=true;}else{camera={...want};gliding=false;}
+      }else{camera={...want};gliding=false;}
+      applyCamera();syncBossArrow();
+      if(moving||trail.length||camMoving)raf=requestAnimationFrame(tick);
+    }
+    function schedule(){if(!raf&&!disposed&&state&&art){lastTick=performance.now();raf=requestAnimationFrame(tick);}}
     function build(next){
-      stopMotion();map=next.sceneMap;lastAt=null;seenKey='';
+      stopMotion();map=next.sceneMap;lastAt=null;seenKey='';shown=null;trail=[];camera=null;want=null;ordered=[];gliding=false;
       const rendered=V.render(map,Object.assign({},window.SCENE_MODULES,{actor:''}));
       width=rendered.width;height=rendered.height;
       board.classList.add('scene45','scene-generated');board.dataset.elevation='45';board.dataset.locationType=map.locationType;
-      board.style.setProperty('--scene-ratio','544 / 554');board.replaceChildren();
+      board.replaceChildren();
       board.insertAdjacentHTML('afterbegin',rendered.svg);art=board.querySelector('svg');art.classList.add('scene45-art');art.setAttribute('aria-hidden','true');
       depth=art.querySelector('#depth-objects');art.querySelector('#map-markers').remove();art.querySelector('#route-layer').remove();
       if(fog)fog.dispose();fog=window.ExplorationMist.create(art,depth,width,height);
+      // 物件（树、家具、机具）伸进未探索区的部分，再盖一层同样遮罩的薄雾，才不会像贴在雾上。
+      fog.veil=node('rect',{width,height,mask:fog.layer.getAttribute('mask'),fill:'var(--mist-base,#22383c)',opacity:'.46','pointer-events':'none','aria-hidden':'true'});
+      art.insertBefore(fog.veil,depth.nextSibling);
       route=node('path',{fill:'none',stroke:'#e5cf94','stroke-width':2,'stroke-dasharray':'4 7',class:'scene45-route'});art.insertBefore(route,depth);
       marker=node('ellipse',{rx:23,ry:10,fill:'none',stroke:'#eed299','stroke-width':2});art.insertBefore(marker,depth);
       props=Array.from(depth.querySelectorAll('[data-object-id]')).map(el=>({el,object:map.objects.find(o=>o.ids[0]===Number(el.dataset.objectId)),depth:Number(el.dataset.depth),height:Number(el.dataset.height)||220}));
@@ -9526,18 +9749,24 @@ window.SceneEnvironment=(()=>{
       player.innerHTML='<ellipse rx="17" ry="6.5" fill="#122624" opacity=".5"/>'+(A.mapSprite('player',48,64,'scene45-player-art')||'<use href="#p-player" x="-24" y="-64" width="48" height="64"/>')+'<path d="M-4-76h8l-4 6Z" fill="#eed7a0"/>';
       playerArt=player.querySelector('[data-actor-asset]');playerImage=playerArt?.querySelector('image');posterSource=playerImage?.getAttribute('href');posterKey=playerArt?.dataset.actorAsset;player.dataset.pose='poster';applyFacing();
       actors=[];buttons=[];
+      hits=document.createElement('div');hits.className='scene45-hits';board.append(hits);
       for(const c of map.cells){
         if(!c.active||c.blocked)continue;
-        const b=document.createElement('button');b.type='button';b.className='scene45-hit';b.dataset.tile=c.id;b.tabIndex=-1;board.append(b);buttons.push({el:b,id:c.id});
+        const b=document.createElement('button');b.type='button';b.className='scene45-hit';b.dataset.tile=c.id;b.tabIndex=-1;hits.append(b);buttons.push({el:b,id:c.id});
+        b.style.left=(V.LEFT+c.x*V.STEP)/width*100+'%';b.style.top=(V.TOP+c.y*V.Y)/height*100+'%';b.style.width=V.STEP/width*100+'%';b.style.height=V.Y/height*100+'%';
         if(['event','enemy'].includes(next.cells[c.id].kind)){
           const el=node('g',{'data-scene45-actor':c.id,class:'scene45-actor'},depth);const p=point(c.id);el.setAttribute('transform',`translate(${p.x} ${p.y})`);actors.push({el,id:c.id,depth:p.y,key:''});
         }
       }
       env.attach(art,rendered);overviewButton.disabled=false;
       bossArrow=document.createElement('button');bossArrow.type='button';bossArrow.className='boss-edge-arrow';bossArrow.hidden=true;
-      bossArrow.setAttribute('aria-label','头目方向，点击开启地景一览');bossArrow.title='头目方向（点击一览）';
+      bossArrow.setAttribute('aria-label','头目方向，点击查看位置');bossArrow.title='头目方向（点击查看）';
       bossArrow.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 12l14-7-4 7 4 7z" transform="rotate(180 12 12)"/></svg>';
-      bossArrow.addEventListener('click',e=>{e.stopPropagation();if(!disposed&&state?.phase==='explore'){overview=true;render(state,travel);}});
+      bossArrow.addEventListener('click',e=>{
+        e.stopPropagation();if(disposed||state?.phase!=='explore')return;
+        const id=Number(bossArrow.dataset.cell);if(!Number.isInteger(id))return;
+        if(moveOK())focusBoss([id]);else{overview=true;stopMotion();render(state,travel);}
+      });
       board.append(bossArrow);
     }
     function isBossCell(id){const enc=state&&state.encounters&&state.encounters.find(e=>!e.pending&&!e.cleared&&e.at===id);return Boolean(enc&&enc.enemies.length&&enc.enemies.every(x=>x.role==='boss'));}
@@ -9552,13 +9781,13 @@ window.SceneEnvironment=(()=>{
     function syncBossArrow(){
       if(!bossArrow||!state||!camera||overview||state.phase!=='explore'){if(bossArrow)bossArrow.hidden=true;return;}
       const visibleBosses=state.encounters.filter(e=>!e.pending&&!e.cleared&&e.enemies.every(x=>x.role==='boss')&&state.cells[e.at]&&state.cells[e.at].seen);
-      const P=point(state.player.at);let chosen=null,best=Infinity;
+      const P=point(state.player.at);let chosen=null,chosenAt=null,best=Infinity;
       for(const e of visibleBosses){
         const q=point(e.at);
         const inView=q.x>=camera.x+18&&q.x<=camera.x+camera.width-18&&q.y>=camera.y+18&&q.y<=camera.y+camera.height-18;
         if(inView)continue;
         const d=Math.hypot(q.x-P.x,q.y-P.y);
-        if(d<best){best=d;chosen=q;}
+        if(d<best){best=d;chosen=q;chosenAt=e.at;}
       }
       if(!chosen){bossArrow.hidden=true;return;}
       const cx=camera.x+camera.width/2,cy=camera.y+camera.height/2;
@@ -9568,26 +9797,34 @@ window.SceneEnvironment=(()=>{
       const scale=Math.min(Math.abs(dx)>1e-4?rx/Math.abs(dx):Infinity,Math.abs(dy)>1e-4?ry/Math.abs(dy):Infinity);
       bossArrow.style.left=Math.round(bw/2+dx*scale)+'px';bossArrow.style.top=Math.round(bh/2+dy*scale)+'px';
       bossArrow.style.setProperty('--boss-angle',(Math.atan2(dy,dx)*180/Math.PI).toFixed(1)+'deg');
+      bossArrow.dataset.cell=String(chosenAt);
       bossArrow.hidden=false;
     }
-    function onBossReveal(e){
-      const cells=e&&e.detail&&e.detail.cells;if(!Array.isArray(cells)||!cells.length||!art||!depth)return;
+    function onBossReveal(e){focusBoss(e&&e.detail&&e.detail.cells);}
+    function focusBoss(cells){
+      if(!Array.isArray(cells)||!cells.length||!art||!depth)return;
       if(allowed()){
         cells.forEach(id=>{
           const q=point(id),ring=node('ellipse',{cx:q.x,cy:q.y,rx:28,ry:13,class:'boss-reveal-ring'},art);
           art.insertBefore(ring,depth);
-          setTimeout(()=>ring.remove(),2300);
+          setTimeout(()=>ring.remove(),2200);
         });
         revealCell=cells[0];updateCamera();syncBossArrow();
-        clearTimeout(revealTimer);revealTimer=setTimeout(()=>{revealCell=null;if(!disposed&&state){updateCamera();syncBossArrow();}},1450);
+        clearTimeout(revealTimer);revealTimer=setTimeout(()=>{revealCell=null;if(!disposed&&state){updateCamera();syncBossArrow();}},1550);
       }
     }
     board.addEventListener('exploration-boss-reveal',onBossReveal);
-    function updateCamera(){
-      const p=point(revealCell!==null&&!overview?revealCell:state.player.at),w=overview?width:Math.min(width,544),h=overview?height:Math.min(height,554);
-      camera={x:overview?0:Math.max(0,Math.min(width-w,p.x-w/2)),y:overview?0:Math.max(0,Math.min(height-h,p.y-h*.62)),width:w,height:h};
-      art.setAttribute('viewBox',`${camera.x} ${camera.y} ${w} ${h}`);board.style.setProperty('--scene-ratio',`${w} / ${h}`);
+    function onPress(e){
+      if(revealCell===null||(e.target.closest&&e.target.closest('.boss-edge-arrow')))return;
+      revealCell=null;clearTimeout(revealTimer);if(!disposed&&state&&art){updateCamera();syncBossArrow();}
     }
+    board.addEventListener('pointerdown',onPress);
+    // 地图框大小改变（转向、视窗缩放、手机面板收合）时，镜头范围重算并直接到位。
+    const resizer=typeof ResizeObserver==='function'?new ResizeObserver(()=>{
+      if(resizeRaf)return;
+      resizeRaf=requestAnimationFrame(()=>{resizeRaf=0;if(disposed||!state||!art)return;updateCamera(true);syncHits();syncBossArrow();});
+    }):null;
+    if(resizer)resizer.observe(board);
     function render(next,nextTravel){
       if(disposed||!next?.sceneMap)return;
       const changed=state!==next,moved=!changed&&lastAt!==null&&lastAt!==next.player.at;
@@ -9595,22 +9832,23 @@ window.SceneEnvironment=(()=>{
       if(map!==state.sceneMap)build(state);
       if(changed)overview=false;
       if(moved&&revealCell!==null){revealCell=null;clearTimeout(revealTimer);}
-      syncMotion();if(moved){faceToward(lastAt,state.player.at);stepMotion();}lastAt=state.player.at;updateCamera();
+      // 主角走到相邻格子时沿路滑过去（同立体版）；换地图、读档、不相邻的跳动、关闭地图动态时直接到位。
+      const at=point(state.player.at);
+      if(!shown||changed||!moveOK()){shown={x:at.x,y:at.y};trail=[];}
+      else if(moved){
+        const last=trail.length?trail[trail.length-1]:shown;
+        if(Math.hypot((at.x-last.x)/V.STEP,(at.y-last.y)/V.Y)<1.05)trail.push({x:at.x,y:at.y});else{trail=[];shown={x:at.x,y:at.y};}
+      }
+      syncMotion();if(moved&&!trail.length){faceToward(lastAt,state.player.at);stepMotion();}lastAt=state.player.at;updateCamera(changed);
       overviewButton.textContent=overview?'返回探索':'地景一览';overviewButton.setAttribute('aria-pressed',String(overview));
       const evShown=(R.eventsEnabled&&R.eventsEnabled())||state.eventLimit>0;
-      note.textContent=overview?'完整地景 · 显示已发现的遭遇'+(evShown?'与事件':''):'点选地面前往 · 镜头随角色移动';
+      note.textContent=overview?'完整地景 · 显示已发现的遭遇'+(evShown?'与事件':''):'点选地面前往';   // 同 mobile.js 的电脑版文字（2026-12-23 起两版一致；原本依执行先后两种文字都可能出现）
       board.setAttribute('aria-label',overview?'完整地景预览，返回探索后可移动':'探索地图，点选已探索地面移动');
       const seen=map.cells.filter(c=>c.active&&(overview||state.cells[c.id].seen)).map(c=>c.id),key=seen.join(',');
       if(seenKey!==key){fog.update(seen,point,V.STEP*.9,V.Y*.9,state.config.seed);seenKey=key;}fog.setActive(!overview);
-      const p=point(state.player.at);player.setAttribute('transform',`translate(${p.x} ${p.y})`);player.dataset.cell=state.player.at;marker.setAttribute('cx',p.x);marker.setAttribute('cy',p.y);
-      occluded=[];
-      props.forEach(({el,object,depth:d,height})=>{
-        const shown=overview||object.ids.some(id=>state.cells[id].seen);el.style.display=shown?'':'none';
-        const centre=V.LEFT+(object.x+object.cols/2)*V.STEP;
-        // 拼装建物带有实际画面高度；其他物件沿用固定范围。
-        const overlap=shown&&d>p.y&&d-p.y<height&&Math.abs(centre-p.x)<object.cols*V.STEP*.5+(height===220?object.cols*V.STEP*.15+24:18);
-        el.classList.toggle('is-occluding',overlap);if(overlap)occluded.push(object.ids[0]);
-      });
+      player.dataset.cell=state.player.at;
+      props.forEach(o=>{o.on=overview||o.object.ids.some(id=>state.cells[id].seen);o.el.style.display=o.on?'':'none';});
+      syncOcclusion();
       walls.forEach(({el,id})=>{el.style.display=overview||state.cells[id].seen?'':'none';});
       // Encounters may appear after the scenery was built (deferred bosses).
       const actorIds=new Set(actors.map(a=>a.id));
@@ -9623,20 +9861,24 @@ window.SceneEnvironment=(()=>{
         const view=R.tileView(state,a.id),key=view.kind+':'+(view.species||'')+':'+(isBossCell(a.id)?1:0);
         if(key!==a.key){a.el.innerHTML=actorMarkup(view,a.id);a.key=key;}
       });
-      const order=props.concat(walls,actors,[{el:player,depth:p.y}]);order.sort((a,b)=>a.depth-b.depth);order.forEach(o=>depth.append(o.el));
+      ordered=props.concat(walls,actors);ordered.sort((a,b)=>a.depth-b.depth);ordered.forEach(o=>depth.append(o.el));depth.append(player);placePlayer();
       let routeD='',pen=false;
       if(!overview&&travel)for(const id of [state.player.at].concat(travel.path)){if(!state.cells[id].seen){pen=false;continue;}const q=point(id);routeD+=(pen?'L':'M')+q.x+' '+q.y;pen=true;}
       route.setAttribute('d',routeD);
+      syncHits();
+      syncBossArrow();
+    }
+    // 点选格子：镜头目标范围内的格子才能点（镜头还在移动时，以要去的位置为准）。
+    function syncHits(){
+      const evShown=(R.eventsEnabled&&R.eventsEnabled())||state.eventLimit>0;
       buttons.forEach(({el,id})=>{
-        const c=map.cells[id],v=R.tileView(state,id),current=id===state.player.at,x=V.LEFT+c.x*V.STEP-camera.x,y=V.TOP+c.y*V.Y-camera.y;
-        const inView=x>=0&&y>=0&&x+V.STEP<=camera.width&&y+V.Y<=camera.height;
+        const c=map.cells[id],v=R.tileView(state,id),current=id===state.player.at,x=V.LEFT+c.x*V.STEP-want.x,y=V.TOP+c.y*V.Y-want.y;
+        const inView=x>=0&&y>=0&&x+V.STEP<=want.width&&y+V.Y<=want.height;
         el.hidden=overview||!inView;el.disabled=overview||!inView||!v.seen||state.phase!=='explore';el.tabIndex=current&&!el.disabled?0:-1;
-        el.style.left=x/camera.width*100+'%';el.style.top=y/camera.height*100+'%';el.style.width=V.STEP/camera.width*100+'%';el.style.height=V.Y/camera.height*100+'%';
         el.className='scene45-hit'+(current?' is-current':v.kind==='enemy'||v.kind==='event'?' has-symbol':'');
         el.dataset.view=v.kind;el.setAttribute('aria-label',`${c.y+1} 排 ${c.x+1} 列，`+(current?'你的位置，点击停下'+(evShown?'或进入事件':''):v.kind==='enemy'?'敌人遭遇，点击前往交战':v.kind==='event'?'可选事件：'+v.name:v.seen?'可通行地面':'未探索'));
         if(current)el.setAttribute('aria-current','location');else el.removeAttribute('aria-current');
       });
-      syncBossArrow();
     }
     return {
       render,stopMotion,syncMotion,
@@ -9663,7 +9905,7 @@ window.SceneEnvironment=(()=>{
       },
       setOverview(value){if(disposed||state?.phase!=='explore')return false;overview=!!value;stopMotion();render(state,travel);return true;},
       inspect(){return {generated:true,elevation:45,azimuth:0,projection:'orthographic',cellSize:72,groundScaleY:.7,width,height,camera:camera&&{...camera},playerCell:lastAt,visibleCells:state?state.cells.filter(c=>c.seen).length:0,occludingWalls:occluded.slice(),overview,playerPose:pose,walkReady,staticCharacter:pose!=='walk',environment:env.get(),weatherAnimating:env.isAnimating(),area:map?SceneMap.audit(map):null,disposed};},
-      dispose(){if(disposed)return;clearTimeout(revealTimer);revealCell=null;stopMotion();disposed=true;board.removeEventListener('exploration-boss-reveal',onBossReveal);if(bossArrow)bossArrow.remove();if(fog)fog.dispose();env.dispose();observer?.disconnect();preference.removeEventListener('change',syncMotion);window.removeEventListener('blur',stopMotion);loader.onload=null;buttons.forEach(b=>{b.el.disabled=true;});}
+      dispose(){if(disposed)return;clearTimeout(revealTimer);revealCell=null;stopMotion();disposed=true;if(raf)cancelAnimationFrame(raf);raf=0;if(resizeRaf)cancelAnimationFrame(resizeRaf);resizeRaf=0;resizer?.disconnect();board.removeEventListener('pointerdown',onPress);board.removeEventListener('exploration-boss-reveal',onBossReveal);if(bossArrow)bossArrow.remove();if(fog)fog.dispose();env.dispose();observer?.disconnect();preference.removeEventListener('change',syncMotion);window.removeEventListener('blur',stopMotion);loader.onload=null;buttons.forEach(b=>{b.el.disabled=true;});}
     };
   }
   window.ExplorationGeneratedScene={create};
@@ -10611,7 +10853,7 @@ window.SceneEnvironment=(()=>{
   function renderExplore(){
     // 右上角计数：已完成的战斗 / 通关需要的战斗次数（2026-12-03 起以遭遇计，不再算敌人数）。
     var s=state,p=s.player,clearedBattles=s.encounters.filter(function(e){return e.cleared;}).length;
-    $('explore-title').textContent=s.config.title;$('explore-title').hidden=!s.config.title;$('world-health').innerHTML=hpHTML(p,'体力');
+    $('explore-title').textContent=s.config.title;$('explore-title').hidden=!s.config.title;$('world-health').innerHTML=hpHTML(p,'HP');   // 同战斗的血条（2026-12-23）
     $('encounters-left').textContent=clearedBattles+' / '+s.encounters.length;
     $('event-budget').textContent=s.eventRemaining+' / '+s.eventLimit;$('event-budget').parentElement.hidden=s.eventLimit===0;var evShown=eventsShown();$('legend-event').hidden=!evShown;
     renderBoard();
@@ -10867,7 +11109,7 @@ window.SceneEnvironment=(()=>{
       presentation.bind(enemy.id,node.querySelector('.combat-portrait'),enemy.species,A.enemyKey(enemy));
     });
     $('hero-profile').textContent=tierText(s.config.tier)+' · '+R.SPECTRA[s.config.spectrum].name;
-    $('battle-health').innerHTML=hpHTML(p,'体力');
+    $('battle-health').innerHTML=hpHTML(p,'HP');
     var sp=b.spectrum,red=s.config.spectrum==='red',blue=s.config.spectrum==='blue';
     $('hero-status').innerHTML='<span class="status-chip">'+(s.config.spectrum==='green'?'普通护盾 '+(p.shield-sp.green.shield):'护盾 '+p.shield)+'</span>'+weakStatus(p.weak)+dotStatus(p);
     refreshStatusTip();

@@ -66,7 +66,8 @@ function loadTexture(url,done,blank='#fff'){
   })).then(img=>{t.image=img;},e=>{
     note('贴图无法使用，改用空白',url,e);
     const c=document.createElement('canvas');c.width=c.height=1;const g=c.getContext('2d');g.fillStyle=blank;g.fillRect(0,0,1,1);t.image=c;
-  }).then(()=>{t.needsUpdate=true;if(done)done(t);});
+  // 闲置省电时画面已停止重画：贴图较晚到（例如主角的走路图）要再画一次，否则主角要走一步才会出现。
+  }).then(()=>{t.needsUpdate=true;if(done)done(t);renderer.shadowMap.needsUpdate=true;schedule();});
   return t;
 }
 /* 模型：重试下载后交给 GLTFLoader 解析（gltfLoader 在「精细素材」一段建立）。 */
@@ -539,6 +540,33 @@ function loadFactory(){
     for(const c of g.scene.children)FACTORY.models[c.name]=c;
   }).catch(e=>console.warn('工厂模型载入失败',e));
 }
+/* 街道与室内小物（Blender，tools/build_props_kit.py）：每个物件名称就是地图物件的 key。
+   kit＝street（街灯、长椅、花台）或 parlour（室内家具），进到那种地点才下载；载入失败时沿用方块造型。 */
+const PROPS={models:{},mats:{},glass:null};
+function loadProps(kit){
+  const ao=loadTexture(ASSET+'props-'+kit+'-ao.webp');ao.flipY=false;ao.channel=1;ao.colorSpace=THREE.NoColorSpace;
+  return loadModel(ASSET+'props-'+kit+'.glb').then(g=>{
+    g.scene.traverse(o=>{
+      if(!o.isMesh)return;const m=o.material;PROPS.mats[m.name]=m;
+      if(m.map){m.map.magFilter=THREE.NearestFilter;m.map.minFilter=THREE.NearestMipmapLinearFilter;m.map.anisotropy=4;}
+      m.aoMap=ao;m.emissive.set(0);m.emissiveIntensity=0;
+      if(m.name==='PropGlass'){m.emissive.set(0xffc070);m.emissiveIntensity=.2;m.aoMap=null;PROPS.glass=m;}
+      else if(m.name==='PropDial'){m.emissive.set(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=.18;}   // 钟面在暗处也看得出来
+    });
+    for(const c of [...g.scene.children])PROPS.models[c.name]=c;
+  }).catch(e=>console.warn('街道与室内小物载入失败，改用方块造型',e));
+}
+function placeProp(g,o,r,AP){
+  // 用掉和方块造型相同次数的乱数，同一张地图的其他东西才不会跟着变
+  const n={'f-sofa':1,'f-armchair':1,'f-plant':20,planter:8}[o.key]||0,k=Array.from({length:n},()=>r()),q=k[0]||0;
+  const m=PROPS.models[o.key].clone(true),v=q<.5?PROPS.mats.PropVelvetR:PROPS.mats.PropVelvetG;
+  const seat=o.key==='f-sofa'||o.key==='f-armchair';
+  m.traverse(c=>{if(!c.isMesh)return;c.castShadow=c.material!==PROPS.glass;c.receiveShadow=true;if(seat&&/^PropVelvet/.test(c.material.name))c.material=v;});
+  // 盆栽、花台各自转一个角度，成排时不会一模一样
+  if(o.key==='f-plant'||o.key==='planter'){const p=new THREE.Group();p.position.set(.5,0,.5);p.rotation.y=o.key==='planter'?Math.floor(q*4)*Math.PI/2:q*Math.PI*2;m.position.set(-.5,0,-.5);p.add(m);g.add(p);}
+  else g.add(m);
+  if(o.key==='lamp'){addHalo(g,.5,1.93,.5,2.2,0xffc070);AP(.5,1.9,.5,0xffb860,14,7,PROPS.glass,{dayFactor:0});lights.points[lights.points.length-1].matBase=4;}
+}
 function loadFireplace(){
   // 预先算好的凹处阴影，贴在模型的第二组 UV 上（glTF 的 UV 不需上下翻转）
   const ao=loadTexture(ASSET+'fireplace-ao.webp');ao.flipY=false;ao.channel=1;ao.colorSpace=THREE.NoColorSpace;
@@ -698,6 +726,7 @@ function furniture(o,r){
     if(o.key==='m-furnace'){addFlames(g,1,.28,.9);addHalo(g,1,.5,.95,1.4,0xff8030);AP(1,.6,1.5,0xff7a30,6,6,FACTORY.embers,{flick:.25,dayFactor:.6});}
     return;
   }
+  if(state.detail&&PROPS.models[o.key]){placeProp(g,o,r,AP);return;}
   const W=o.cols,D=o.rows,brass=plain(0xc9a14a,{metalness:.7,roughness:.35}),dark=plain(0x2a1a10);
   const legs=(x0,z0,w,d,h,m=dark)=>{for(const[a,b]of[[x0,z0],[x0+w-.06,z0],[x0,z0+d-.06],[x0+w-.06,z0+d-.06]])block(g,a,0,b,.06,h,.06,m);};
   const front=(m,frontMat)=>[m,m,m,m,frontMat,m];
@@ -1170,6 +1199,8 @@ function syncRoute(st,travel){
 
 /* ---------- 镜头 ---------- */
 const camTarget=new THREE.Vector3();
+// 镜头紧贴主角（2026-12-23，同平面版）：只有目标一次跳开一格半以上（查看头目、看完回到主角）才滑过去，滑动开始后一路滑到定位。
+let camGlide=false;
 let viewCells=7.5,revealFocus=null,revealPulses=[];
 function clearRevealPulses(){for(const p of revealPulses){world.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();}revealPulses=[];}
 function spawnRevealPulse(cellId){
@@ -1246,7 +1277,9 @@ function placeCamera(snap){
     const clamp=(v,a,b)=>a>b?(a+b)/2:Math.min(b,Math.max(a,v));
     want=new THREE.Vector3(clamp(P.x,halfW-.5,map.cols-halfW+.5),0,clamp(P.z-1.2,halfD-1.5,Math.max(map.rows-halfD+.5,P.z-halfD*.45)));
   }
-  camTarget.lerp(want,snap?1:.08);
+  const gap=Math.hypot(want.x-camTarget.x,want.z-camTarget.z);
+  if(!snap&&moveOK()&&(camGlide||gap>1.5)&&gap>.0125){camGlide=true;camTarget.lerp(want,.08);}   // 剩不到约 1 像素就到位
+  else{camGlide=false;camTarget.copy(want);}   // 平常紧贴主角；关闭地图动态时也直接到位
   camera.position.set(camTarget.x,camTarget.y+Math.sin(ELEV)*dist+.6,camTarget.z+Math.cos(ELEV)*dist);
   camera.lookAt(camTarget.x,.6,camTarget.z);
   const far=Math.max(200,dist*3);if(camera.far!==far){camera.far=far;camera.updateProjectionMatrix();}
@@ -1263,7 +1296,7 @@ function ensureBiome(loc){
   const key=biomeKey(loc);
   if(biomeLoaded[key])return Promise.resolve(false);
   if(!biomePromises[key]){
-    const fn=key==='woodland'?loadWoodland:key==='factory'?loadFactory:key==='residence'?loadFireplace:loadKit;
+    const fn=key==='woodland'?loadWoodland:key==='factory'?loadFactory:key==='residence'?()=>Promise.all([loadFireplace(),loadProps('parlour')]):()=>Promise.all([loadKit(),loadProps('street')]);
     biomePromises[key]=Promise.resolve(fn()).finally(()=>{biomeLoaded[key]=true;});
   }
   return biomePromises[key].then(()=>true);
@@ -1417,7 +1450,7 @@ function render(next,nextTravel){
   if(changed)overviewMode=false;
   const st=next,R=host.rules,evShown=(R.eventsEnabled&&R.eventsEnabled())||st.eventLimit>0;
   host.overviewButton.textContent=overviewMode?'返回探索':'地景一览';host.overviewButton.setAttribute('aria-pressed',String(overviewMode));
-  host.note.textContent=overviewMode?'完整地景 · 显示已发现的遭遇'+(evShown?'与事件':''):'点选地面前往 · 镜头随角色移动';
+  host.note.textContent=overviewMode?'完整地景 · 显示已发现的遭遇'+(evShown?'与事件':''):'点选地面前往';   // 同 mobile.js 的电脑版文字（2026-12-23 起两版一致；原本依执行先后两种文字都可能出现）
   host.board.setAttribute('aria-label',overviewMode?'完整地景预览，返回探索后可移动':'探索地图，点选已探索地面移动');
   syncMarkers(st);syncRoute(st,nextTravel);
   const key=(overviewMode?'all':'')+st.cells.filter(c=>c.seen).length;
