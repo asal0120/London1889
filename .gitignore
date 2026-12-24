@@ -55,6 +55,8 @@
 /img/**
 !/img/**/
 !/img/**/*.webp
+# 玩家頭像「預設二」的原圖；主檔載入的是裁好的 img/Char/user2-avatar.webp（2026-12-25）
+/img/user2.webp
 
 # 探索與戰鬥：只上傳執行時載入的檔案
 !/exploration-runtime/
