@@ -1463,6 +1463,15 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell #battle-view.bl[data-bl-mode="tall"] .skill-kind { font-size: 12px; }
 .game-shell #battle-view.bl[data-bl-mode="tall"] .skill-facts { gap: 3px; margin-top: 5px; }
 .game-shell #battle-view.bl[data-bl-mode="tall"] .skill-fact { padding: 1px 5px; font-size: 12px; }
+/* 招式卡的数字标签不超出卡片（超出的部分会被技能区裁掉，2026-12-26）。
+   标签比卡片宽时先缩左右留白（两侧的 ::before／::after 可缩到 0，文字不缩）；文字本身比卡片宽才换行：只在词与词之间、两行平均
+   （数字和单位由 factLabel 连住）。手机版标签可用到卡片左右内距，边框可多出卡片 1px，文字塞得下卡片宽就不换行。
+   换行后卡片放不下时，和其他过长内容相同：常态裁在卡片下缘，选中后卡片延伸。 */
+.game-shell #battle-view.bl[data-bl-mode="tall"] #skill-buttons .skill-facts { margin-inline: -5px; }
+.game-shell #battle-view.bl #skill-buttons .skill-fact { --fact-edge: 5px; display: flex; justify-content: center; max-width: 100%; padding-inline: 0; }
+.game-shell #battle-view.bl[data-bl-mode="wide"] #skill-buttons .skill-fact { --fact-edge: .5cqw; }
+.game-shell #battle-view.bl #skill-buttons .skill-fact::before, .game-shell #battle-view.bl #skill-buttons .skill-fact::after { content: ""; flex: 0 1 var(--fact-edge); min-width: 0; }
+.game-shell #battle-view.bl #skill-buttons .skill-fact-text { flex: 0 0 auto; min-width: 0; max-width: 100%; white-space: normal; word-break: keep-all; overflow-wrap: normal; text-wrap: balance; }
 /* 翻到说明：技能名改为仅供辅助技术读取，整张卡片用来叙述效果。 */
 .game-shell #battle-view.bl .skill-button.is-flipped { justify-content: flex-start; }
 .game-shell #battle-view.bl .skill-button.is-flipped > .skill-name { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -3817,15 +3826,27 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     var cell=s.cells[id];
     return cell.kind==='enemy'&&s.encounters.some(function(e){return e.id===cell.encounterId&&!e.cleared;});
   }
-  function movementPath(s,destination,avoidEnemies){
-    var start=s.player.at,parents=new Map([[start,null]]),queue=[start];
-    for(var i=0;i<queue.length;i++){
-      var at=queue[i];if(at===destination)break;
-      neighbors(at,s).forEach(function(next){
-        if(parents.has(next)||s.cells[next].kind==='wall')return;
-        if(avoidEnemies&&next!==destination&&enemyOn(s,next))return;
-        parents.set(next,at);queue.push(next);
+  // 看得见、还没击败的敌人；迷雾里的不算。
+  function visibleEnemy(s,id){return s.cells[id].seen&&enemyOn(s,id);}
+  // 自动行走的下一步被看得见的敌人挡住（目的地本身是敌人时照常走进去开战）。
+  // 迷雾里的敌人在角色走到牠前一格时才揭露，所以行走时每一步都要再查一次。
+  function stepBlocked(s,id,destination){return Number.isInteger(id)&&!!s.cells[id]&&id!==destination&&visibleEnemy(s,id);}
+  // 最短路线，不为了避开敌人绕远路（2026-12-26 使用者决定：玩家点下去之前猜不到路线，所以路上有敌人就停在牠前面）。
+  // 同样短的路线中，选经过最少「看得见」敌人的那条；迷雾里的敌人不列入，路线不透露迷雾里有什么。
+  // 一层一层往外找（每层多一步）：同一层里经过的敌人较少就换掉来源格；一样少时保留照邻格顺序先找到的。
+  function movementPath(s,destination){
+    var start=s.player.at,parents=new Map([[start,null]]),crossed=new Map([[start,0]]),layer=[start];
+    while(layer.length&&!parents.has(destination)){
+      var next=[],fresh=new Set();
+      layer.forEach(function(at){
+        neighbors(at,s).forEach(function(id){
+          if(s.cells[id].kind==='wall')return;
+          var count=crossed.get(at)+(id!==destination&&visibleEnemy(s,id)?1:0);
+          if(!parents.has(id)){parents.set(id,at);crossed.set(id,count);next.push(id);fresh.add(id);}
+          else if(fresh.has(id)&&count<crossed.get(id)){parents.set(id,at);crossed.set(id,count);}
+        });
       });
+      layer=next;
     }
     if(!parents.has(destination))return null;
     var path=[];
@@ -3838,12 +3859,12 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     if(!s.cells[destination].seen)return{ok:false,reason:'请选择已揭露的目的地。'};
     if(s.cells[destination].kind==='wall')return{ok:false,reason:'此处无法通行，请选择其他格子。'};
     // 目的地必须可见，但中途格子可以仍在迷雾中；寻路不会提前揭露地图。
-    var path=movementPath(s,destination,true);
-    if(path)return{ok:true,destination:destination,path:path,blockedAt:null};
-    path=movementPath(s,destination,false);
+    var path=movementPath(s,destination);
     if(!path)return{ok:false,reason:'没有可通往该格的路线。'};
-    // 无法绕过敌人时，只走到最短路线上第一个敌人之前。
-    var blocked=path.findIndex(function(id){return enemyOn(s,id);});
+    // 路线上有看得见的敌人时，只走到第一个之前；路线与剩余步数也停在那里。
+    // 迷雾里的敌人不在这里截断（剩余步数会透露牠的位置），改由行走时的 stepBlocked 停下。
+    var blocked=path.findIndex(function(id){return stepBlocked(s,id,destination);});
+    if(blocked<0)return{ok:true,destination:destination,path:path,blockedAt:null};
     return{ok:true,destination:destination,path:path.slice(0,blocked),blockedAt:path[blocked]};
   }
   function reveal(s,at,radius){var p=coord(at,s);s.cells.forEach(function(c){var q=coord(c.id,s);if(Math.max(Math.abs(p.x-q.x),Math.abs(p.y-q.y))<=radius)c.seen=true;});}
@@ -4755,7 +4776,7 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     CYAN_TRIAL:CYAN_TRIAL,CYAN_LAYOUTS:CYAN_LAYOUTS,cyanRun:cyanRun,cyanState:cyanState,cyanVisibleSkills:cyanVisibleSkills,cyanUpkeep:cyanUpkeep,cyanRefund:cyanRefund,cyanForecast:cyanForecast,
     SPECTRUM_TRIAL:SPECTRUM_TRIAL,YELLOW_TRIAL:YELLOW_TRIAL,GREEN_TRIAL:GREEN_TRIAL,greenCaps:greenCaps,PURPLE_TRIAL:PURPLE_TRIAL,PURPLE_MEMBERS:PURPLE_MEMBERS,purpleMember:purpleMember,purpleReady:purpleReady,purpleTarget:purpleTarget,purpleVisibleSkills:purpleVisibleSkills,assignPurpleTarget:assignPurpleTarget,skillPlan:skillPlan,describeSkill:describeSkill,hasBoost:hasBoost,actionCount:actionCount,
     clone:clone,normalize:normalize,create:create,playerStats:playerStats,learnedSkills:learnedSkills,playerSkills:playerSkills,commandGroups:commandGroups,entryReason:entryReason,effectAmount:effectAmount,dotSummary:dotSummary,dimensions:dimensions,coord:coord,adjacent:adjacent,neighbors:neighbors,reachable:reachable,tileView:tileView,encounter:encounter,living:living,
-    planMove:planMove,interact:interact,chooseEvent:chooseEvent,skillCost:skillCost,inspectAction:inspectAction,act:act,endTurn:endTurn,advanceEnemy:advanceEnemy,retreat:retreat,validSnapshot:validSnapshot,battlePlan:battlePlan,MAX_BATTLE_ENEMIES:MAX_BATTLE_ENEMIES,SCENE_LOCATION:SCENE_LOCATION};
+    planMove:planMove,stepBlocked:stepBlocked,interact:interact,chooseEvent:chooseEvent,skillCost:skillCost,inspectAction:inspectAction,act:act,endTurn:endTurn,advanceEnemy:advanceEnemy,retreat:retreat,validSnapshot:validSnapshot,battlePlan:battlePlan,MAX_BATTLE_ENEMIES:MAX_BATTLE_ENEMIES,SCENE_LOCATION:SCENE_LOCATION};
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <!-- BEGIN_EXPLORATION_PRESENTATION_ASSETS -->
@@ -6899,7 +6920,7 @@ window.ExplorationResourceIcons = {"momentum":"./assets/ui/resource/red-buff4.we
   'use strict';
   var mapOverride = false;
   function setMapOverride(value) { mapOverride = value === true; }
-  var generationVersion = 'b21f00ff47ce8c561ce6d0dda45218fdb6fa3a4f955e94cc20d8ec73ce2e4c54';
+  var generationVersion = '068f3d785abf95fb127863894b18b1a74ba5d913b3cc1c81c4fb4643f3407ccd';
   function copy(value) { return JSON.parse(JSON.stringify(value)); }
   function accepted(state, meta) {
     var a = meta && meta.accepted;
@@ -10744,9 +10765,12 @@ window.SceneEnvironment=(()=>{
   // 技能卡常态只显示数字；完整说明由卡上的「i」翻面查看。数字直接取自规则产生的说明文字，两者不会不一致。
   var FACT_PATTERN=/(\d+) 段，每段 (\d+) 伤害|(\d+) 伤害 × (\d+) 次|(\d+) 伤害|取得 (\d+) (普通护盾|绿盾|护盾)|(?:恢复|回复|本次回复) (\d+) 体力|取得 (\d+) 烈势|返还 (\d+) Cost|每轮支付 (\d+) Cost|回避下(一)次|直接伤害降低 (\d+)%|(\d+)% 回复|本局剩 (\d+) 次|下回合 Cost \+(\d+)/g;
   // base：未强化时的说明。有传时，和它不同的数字标成机变强化。
+  // 标签比卡片宽时先缩左右留白（文字另包一层，见 battle-layout.css）；文字本身也放不下才在词与词之间换行（「12 ×4｜伤害」「维持｜3 Cost」）。
+  // 数字和后面的 ×段数、次、Cost 用不换行空格连住，「剩 6 次」整段不拆（2026-12-26）。
+  function factLabel(text){return text.replace(/(\d) (?=×|次|Cost)/g,'$1\u00a0').replace(/^剩 /,'剩\u00a0');}
   function skillFacts(text,base){
     var facts=factList(text),before=base?factList(base):null;
-    return facts.length?'<span class="skill-facts" aria-hidden="true">'+facts.map(function(f){var changed=before&&!before.some(function(b){return b.text===f.text;});return'<span class="skill-fact'+(f.damage?' damage':'')+(changed?' is-boosted':'')+'">'+esc(f.text)+'</span>';}).join('')+'</span>':'';
+    return facts.length?'<span class="skill-facts" aria-hidden="true">'+facts.map(function(f){var changed=before&&!before.some(function(b){return b.text===f.text;});return'<span class="skill-fact'+(f.damage?' damage':'')+(changed?' is-boosted':'')+'"><span class="skill-fact-text">'+esc(factLabel(f.text))+'</span></span>';}).join('')+'</span>':'';
   }
   function factList(text){
     var facts=[],m,all=/每名敌人|所有存活敌人/.test(text);FACT_PATTERN.lastIndex=0;
@@ -11266,6 +11290,8 @@ window.SceneEnvironment=(()=>{
   function walkStep(){
     walkTimer=null;
     if(!travel||!canWalk()){cancelWalking();return;}
+    // 迷雾里的敌人在前一步才揭露：下一步是牠就停在这里，不踏进去（2026-12-26）。
+    if(R.stepBlocked(state,travel.path[0],travel.destination)){stopWalking();renderExplore();focusPlayer();reportBlocked();return;}
     var next=travel.path.shift(),blockedAt=travel.blockedAt,result=R.interact(state,next);
     if(!result.ok){stopWalking();if(scene45)scene45.stopMotion();refresh();announce(result.reason);return;}
     if(state.phase!=='explore'||travel.path.length===0)stopWalking();
