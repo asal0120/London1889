@@ -3552,9 +3552,14 @@
 @container rpg-card (max-width: 560px) {
   .rpg-v7-root.d-material-ui .dpSheet .infoCol > .nameplate .charName { max-width: none; margin-right: -24px; }
 }
-/* 经验两组：区块够宽才并排，320 的窄栏改成上下排列。并排时依名称长短分宽度，短名称那组最多占一半。 */
+/* 经验两组：区块够宽才并排，320 的窄栏改成上下排列。
+   并排时第一组占约 40%（2026-12-27 使用者要求；原本依名称长短分宽度，宽版时第一组只有约 20%）。
+   第二组的长名称放不下时，第一组先让出宽度（缩小比重设得很大），最窄到标题的宽度；再放不下，长名称才在括号前换行。 */
 @container dp-profile (min-width: 150px) {
-  .rpg-v7-root .expGroups { grid-template-columns: fit-content(50%) minmax(0, 1fr); }
+  .rpg-v7-root .expGroups { display: flex; align-items: flex-start; }
+  .rpg-v7-root .expGroup { flex: 1 1 auto; }
+  .rpg-v7-root .expGroup:first-child:not(:last-child) { flex: 0 1000 40%; }
+  .rpg-v7-root .expGroup h4 { white-space: nowrap; }
 }
 @container dp-profile (min-width: 300px) {
   .rpg-v7-root .profileFace > .profileGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -6892,7 +6897,7 @@ var NewCardAlbumData = (function () {
         profileFields: [{"key": "种族", "label": "种族"}, {"key": "生日", "label": "生日"}, {"key": "身高", "label": "身高"}, {"key": "喜好", "label": "喜好"}, {"key": "位阶", "label": "位阶"}],
         experienceGroups: [
             { label: '侍奉经验', items: [{ key: '口', label: '口' }, { key: '手', label: '手' }, { key: '足', label: '足' }, { key: '股', label: '股' }, { key: '乳', label: '乳' }] },
-            { label: '亲密经验', items: [{ key: '接吻', label: '接吻' }, { key: '胸部', label: '胸部' }, { key: '爱抚', label: '小穴（爱抚）' }, { key: '插入', label: '小穴（插入）' }, { key: '菊穴', label: '菊穴' }] }
+            { label: '亲密经验', items: [{ key: '接吻', label: '接吻' }, { key: '胸部', label: '胸部' }, { key: '爱抚', label: '爱抚' }, { key: '插入', label: '插入' }, { key: '菊穴', label: '菊穴' }] }
         ],
         album: {"companion-1": [], "companion-2": [], "companion-3": [], "companion-4": [], "companion-5": []},
         albumPortraits: {"companion-1": {"phone": {"left": -21.5, "top": 15.6, "height": 84.1}, "wide": {"center": 50, "bottom": 0, "height": 98.9}}, "companion-2": {"phone": {"left": -19.9, "top": 16.3, "height": 84.0}, "wide": {"center": 50, "bottom": 0, "height": 98.9}}, "companion-3": {"phone": {"left": -22.6, "top": 16.6, "height": 82.4}, "wide": {"center": 50, "bottom": 0, "height": 98.9}}, "companion-4": {"phone": {"left": -22.3, "top": 16.2, "height": 83.8}, "wide": {"center": 50, "bottom": 0, "height": 98.9}}, "companion-5": {"phone": {"left": -14.4, "top": 17.6, "height": 82.5}, "wide": {"center": 50, "bottom": 0, "height": 98.9}}}
