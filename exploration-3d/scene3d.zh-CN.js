@@ -544,7 +544,55 @@ const dracoInit=draco._initDecoder.bind(draco);
 draco._initDecoder=()=>{const p=dracoInit();p.catch(()=>{if(draco.decoderPending===p)draco.decoderPending=null;});return p;};
 const gltfLoader=new GLTFLoader().setDRACOLoader(draco);
 const FIREPLACE={scene:null};
-/* 工厂机具（Blender，assets/factory-kit.glb）：每个物件名称就是地图物件的 key（m-furnace 等） */
+/* 材质图阵列（2026-12-26）：一套模型的材质图叠成一组，每个顶点记着用第几张图、粗糙度、金属度、自身亮度（kit 属性），
+   整台机具合并后只要画一次。图案、重复方式、光影和原本一样（小张的图用最近点放大到同尺寸，看起来不变）。
+   着色程式换掉 three 0.170 的 map／roughness／metalness／emissive 片段；换 three 版本时要确认这几个片段名称还在。 */
+class KitMaterial extends THREE.MeshStandardMaterial{
+  constructor(p){super(p);this.kitMap=null;}
+  copy(s){super.copy(s);this.kitMap=s.kitMap;return this;}
+  onBeforeCompile(sh){
+    sh.uniforms.kitMap={value:this.kitMap};
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 kit;\nvarying vec4 vKit;\nvarying vec2 vKitUv;')
+      .replace('#include <uv_vertex>','#include <uv_vertex>\nvKit=kit;vKitUv=uv;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform highp sampler2DArray kitMap;\nvarying vec4 vKit;\nvarying vec2 vKitUv;')
+      .replace('#include <map_fragment>','vec4 kitTexel=texture(kitMap,vec3(vKitUv,vKit.x));diffuseColor*=kitTexel;')
+      .replace('#include <roughnessmap_fragment>','float roughnessFactor=vKit.y;')
+      .replace('#include <metalnessmap_fragment>','float metalnessFactor=vKit.z;')
+      .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=kitTexel.rgb*vKit.w;');
+  }
+}
+/* 把模型里的材质换成 KitMaterial（单面、双面各一个，共用同一组材质图）。换不了的维持原样：
+   有底色、半透明、法线图的材质，自身亮度不是「白色、亮度图＝材质图」的材质（炭火、火焰），尺寸不是整数倍的图（琴键、炉膛）。
+   回传 retint(geometry, 材质)：复制一份模型，改记另一个材质（沙发换绒布颜色用）。 */
+function toKit(root,ao){
+  const all=[];
+  root.traverse(o=>{const m=o.isMesh&&o.material;if(!m||!m.isMeshStandardMaterial||!m.map||all.includes(m))return;
+    const glow=m.emissive.getHex();
+    if(m.color.getHex()!==0xffffff||m.transparent||m.alphaTest||m.normalMap||m.vertexColors||m.aoMap!==ao||m.aoMapIntensity!==1)return;
+    if(glow&&(glow!==0xffffff||m.emissiveMap!==m.map))return;
+    all.push(m);});
+  const S=Math.max(0,...all.map(m=>Math.max(m.map.image.width,m.map.image.height)));
+  const use=all.filter(m=>S%m.map.image.width===0&&S%m.map.image.height===0);
+  if(!use.length)return null;
+  const cv=document.createElement('canvas');cv.width=cv.height=S;
+  const cx=cv.getContext('2d',{willReadFrequently:true});cx.imageSmoothingEnabled=false;
+  const data=new Uint8Array(S*S*4*use.length);
+  use.forEach((m,i)=>{cx.clearRect(0,0,S,S);cx.drawImage(m.map.image,0,0,S,S);data.set(cx.getImageData(0,0,S,S).data,i*S*S*4);});
+  const arr=new THREE.DataArrayTexture(data,S,S,use.length);
+  Object.assign(arr,{colorSpace:THREE.SRGBColorSpace,wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping,magFilter:THREE.NearestFilter,
+    minFilter:THREE.NearestMipmapLinearFilter,generateMipmaps:true,anisotropy:4});
+  arr.needsUpdate=true;
+  const layer=new Map(use.map((m,i)=>[m,i])),kits={};
+  const kitFor=side=>kits[side]||(kits[side]=Object.assign(new KitMaterial({side,aoMap:ao,roughness:1,metalness:0}),{kitMap:arr}));
+  const attr=(n,m)=>{const a=new Float32Array(n*4),v=[layer.get(m),m.roughness,m.metalness,m.emissive.getHex()?m.emissiveIntensity:0];for(let i=0;i<n;i++)a.set(v,i*4);return new THREE.BufferAttribute(a,4);};
+  root.traverse(o=>{
+    if(!o.isMesh||!layer.has(o.material))return;
+    o.geometry.setAttribute('kit',attr(o.geometry.attributes.position.count,o.material));o.material=kitFor(o.material.side);
+  });
+  return {retint:(geo,m)=>{if(!layer.has(m))return null;const c=geo.clone();c.setAttribute('kit',attr(c.attributes.position.count,m));return c;}};
+}
+/* 工厂机具（Blender，assets/factory-kit.glb）：每个物件名称就是地图物件的 key（m-furnace 等）。
+   炭火会闪烁，维持独立材质；其他材质换成材质图阵列（toKit）。 */
 const FACTORY={models:{},embers:null};
 function loadFactory(){
   const ao=loadTexture(ASSET+'factory-kit-ao.webp');ao.flipY=false;ao.channel=1;ao.colorSpace=THREE.NoColorSpace;
@@ -557,12 +605,14 @@ function loadFactory(){
       else if(m.name==='Gauge'){m.emissive.set(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=.25;}
       else{m.emissive.set(0);m.emissiveIntensity=0;}
     });
+    toKit(g.scene,ao);
     for(const c of g.scene.children)FACTORY.models[c.name]=c;
   }).catch(e=>console.warn('工厂模型载入失败',e));
 }
 /* 街道与室内小物（Blender，tools/build_props_kit.py）：每个物件名称就是地图物件的 key。
-   kit＝street（街灯、长椅、花台）或 parlour（室内家具），进到那种地点才下载；载入失败时沿用方块造型。 */
-const PROPS={models:{},mats:{},glass:null};
+   kit＝street（街灯、长椅、花台）或 parlour（室内家具），进到那种地点才下载；载入失败时沿用方块造型。
+   室内家具换成材质图阵列（toKit）；街道小物维持原样。velvet：绒布部分的模型 → 红、绿两种版本（沙发随机选色）。 */
+const PROPS={models:{},mats:{},glass:null,velvet:new Map()};
 function loadProps(kit){
   const ao=loadTexture(ASSET+'props-'+kit+'-ao.webp');ao.flipY=false;ao.channel=1;ao.colorSpace=THREE.NoColorSpace;
   return loadModel(ASSET+'props-'+kit+'.glb').then(g=>{
@@ -573,6 +623,13 @@ function loadProps(kit){
       if(m.name==='PropGlass'){m.emissive.set(0xffc070);m.emissiveIntensity=.2;m.aoMap=null;PROPS.glass=m;}
       else if(m.name==='PropDial'){m.emissive.set(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=.18;}   // 钟面在暗处也看得出来
     });
+    if(kit==='parlour'){
+      const velvet=[];g.scene.traverse(o=>{if(o.isMesh&&/^PropVelvet/.test(o.material.name))velvet.push(o);});
+      const k=toKit(g.scene,ao);
+      if(k)for(const o of velvet){if(!o.material.kitMap)continue;const alt={};
+        for(const name of ['PropVelvetR','PropVelvetG'])alt[name]=k.retint(o.geometry,PROPS.mats[name]);
+        if(alt.PropVelvetR&&alt.PropVelvetG)PROPS.velvet.set(o.geometry,alt);}
+    }
     for(const c of [...g.scene.children])PROPS.models[c.name]=c;
   }).catch(e=>console.warn('街道与室内小物载入失败，改用方块造型',e));
 }
@@ -581,7 +638,8 @@ function placeProp(g,o,r,AP){
   const n={'f-sofa':1,'f-armchair':1,'f-plant':20,planter:8}[o.key]||0,k=Array.from({length:n},()=>r()),q=k[0]||0;
   const m=PROPS.models[o.key].clone(true),v=q<.5?PROPS.mats.PropVelvetR:PROPS.mats.PropVelvetG;
   const seat=o.key==='f-sofa'||o.key==='f-armchair';
-  m.traverse(c=>{if(!c.isMesh)return;c.castShadow=c.material!==PROPS.glass;c.receiveShadow=true;if(seat&&/^PropVelvet/.test(c.material.name))c.material=v;});
+  m.traverse(c=>{if(!c.isMesh)return;c.castShadow=c.material!==PROPS.glass;c.receiveShadow=true;if(!seat)return;
+    const alt=PROPS.velvet.get(c.geometry);if(alt)c.geometry=alt[v.name];else if(/^PropVelvet/.test(c.material.name))c.material=v;});
   // 盆栽、花台各自转一个角度，成排时不会一模一样
   if(o.key==='f-plant'||o.key==='planter'){const p=new THREE.Group();p.position.set(.5,0,.5);p.rotation.y=o.key==='planter'?Math.floor(q*4)*Math.PI/2:q*Math.PI*2;m.position.set(-.5,0,-.5);p.add(m);g.add(p);}
   else g.add(m);
@@ -600,6 +658,7 @@ function loadFireplace(){
       else if(m.name==='Mirror'){m.emissive.set(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=.3;}  // 镜面带一点自身亮度，像反射房间
       else{m.emissive.set(0);m.emissiveIntensity=0;}
     });
+    toKit(g.scene,ao);   // 炭火、火焰、炉膛维持独立材质
     FIREPLACE.scene=g.scene;
   }).catch(e=>console.warn('壁炉模型载入失败',e));
 }
@@ -761,7 +820,8 @@ function furniture(o,r){
     case 'f-fireplace':if(state.detail&&FIREPLACE.scene){
       // Blender 做的精细壁炉（assets/fireplace.glb）；火焰、光晕、光源在这里加上
       const m=FIREPLACE.scene.clone(true);let coals=null;
-      m.traverse(c=>{if(!c.isMesh)return;c.castShadow=c.receiveShadow=true;c.userData.keep=true;if(c.material.name==='Coals')coals=c.material;});
+      // 换成材质图阵列的部分照一般家具合并；其他部分（炭火、火焰、炉膛）和原本一样不合并
+      m.traverse(c=>{if(!c.isMesh)return;c.castShadow=c.receiveShadow=true;c.userData.keep=!c.material.kitMap;if(c.material.name==='Coals')coals=c.material;});
       g.add(m);
       addFlames(g,1,.24,.12);addHalo(g,1,.34,.3,1.3,0xff8030);
       for(const x of [.52,1.48])addHalo(g,x,1.51,.22,.35,0xffc070);
@@ -922,9 +982,9 @@ function bucketMesh(o,buckets,inv=null,flat=false){
   const groups=Array.isArray(o.material)&&o.geometry.groups.length?o.geometry.groups:[{start:0,count:total,materialIndex:0}];
   for(const gr of groups){
     let m=mats[gr.materialIndex];if(!m)continue;
-    const plainColor=flat&&m.isMeshStandardMaterial&&!m.map&&!m.vertexColors&&m.metalness<.1&&m.emissive.getHex()===0;
+    const plainColor=flat&&m.isMeshStandardMaterial&&!m.map&&!m.kitMap&&!m.vertexColors&&m.metalness<.1&&m.emissive.getHex()===0;
     const piece=new THREE.BufferGeometry(),end=Math.min(total,gr.start+gr.count);
-    for(const name of plainColor?['position','normal']:['position','normal','uv','uv1','color']){const a=src.attributes[name];if(!a)continue;piece.setAttribute(name,new THREE.BufferAttribute(a.array.slice(gr.start*a.itemSize,end*a.itemSize),a.itemSize));}
+    for(const name of plainColor?['position','normal']:['position','normal','uv','uv1','color','kit']){const a=src.attributes[name];if(!a)continue;piece.setAttribute(name,new THREE.BufferAttribute(a.array.slice(gr.start*a.itemSize,end*a.itemSize),a.itemSize));}
     piece.applyMatrix4(inv?new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld):o.matrixWorld);
     if(plainColor){
       const n=piece.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=m.color.r;a[i*3+1]=m.color.g;a[i*3+2]=m.color.b;}
@@ -944,7 +1004,7 @@ function mergeBuckets(buckets,parent){
 }
 /* 一组物件（室内的一段墙、一件高家具）合并成少数几块，登记为可变半透明。
    窗玻璃、灯火维持不透明（半透明时变成灰色方块；材质也由时段与闪烁控制），光束、光晕、火苗维持原样。
-   标了 keep 的模型（壁炉）不合并，直接移进这一组。 */
+   标了 keep 的模型（壁炉的炭火、火焰、炉膛）不合并，直接移进这一组。 */
 function fadeGroup(g){
   g.updateMatrixWorld(true);
   const live=new Set(lights.windows.filter(w=>!w.facade));for(const p of lights.points)if(p.mat)live.add(p.mat);
