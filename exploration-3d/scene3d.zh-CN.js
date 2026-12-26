@@ -214,12 +214,13 @@ function block(parent,x,y,z,w,h,d,material,o){const m=mesh(box(w,h,d),material,o
 
 /* ---------- 场景 ---------- */
 let scene,map,world,lights,actors,fadeables;
+const near={key:'',hits:new Set(),cache:new Map(),cand:new Map(),boxes:null};   // 主角附近被挡住的地面（见 nearGroundHits）
 const cellCenter=id=>({x:map.cells[id].x+.5,z:map.cells[id].y+.5});
 
 function build(){
   if(scene)scene.traverse(o=>{if(o.geometry)o.geometry.dispose();});
   scene=new THREE.Scene();world=new THREE.Group();scene.add(world);
-  lights={points:[],windows:[],shafts:[],lampHalos:[]};fadeables=[];
+  lights={points:[],windows:[],shafts:[],lampHalos:[]};fadeables=[];Object.assign(near,{key:'',cache:new Map(),cand:new Map(),boxes:null});
   if(KIT.ready)lights.windows.push({facade:KIT.glassEve,dusk:.6,night:0},{facade:KIT.glassLate,dusk:.6,night:.9},{facade:KIT.glassWarm,dusk:.6,night:1});
   map=generateMap();
   // 地图外的暗色底面
@@ -421,7 +422,7 @@ function buildResidence(){
   const groups=new Map();
   for(const c of map.cells){if(!c.active)continue;const ri=roomOf(c),key=ri<0?'hall':floorKeys[(ri+map.seed)%floorKeys.length];if(!groups.has(key))groups.set(key,[]);groups.get(key).push(c);}
   for(const[key,cells]of groups)floorTiles(cells,key==='hall'?(factory?mat('concrete',{color:0x9a968c}):mat('planks',{color:0xb0a090})):mat(key,{roughness:key==='checker'?.45:.8}));
-  if(factory){buildWalls(r);for(const o of map.objects)furniture(o,r);return;}   // 工厂：没有地毯
+  if(factory){buildWalls(r);for(const o of map.objects)fadeFurniture(o,r);return;}   // 工厂：没有地毯
   // 走廊地毯
   for(const c of groups.get('hall')||[]){const m=mesh(new THREE.PlaneGeometry(.56,1),plain(0x6e3a32,{roughness:1}),{cast:false});m.rotation.x=-Math.PI/2;m.position.set(c.x+.5,.006,c.y+.5);world.add(m);}
   // 房间地毯
@@ -440,7 +441,23 @@ function buildResidence(){
     m.rotation.x=-Math.PI/2;m.position.set(room.x+room.w/2,.01,room.y+room.h/2);world.add(m);
   });
   buildWalls(r);
-  for(const o of map.objects)furniture(o,r);
+  for(const o of map.objects)fadeFurniture(o,r);
+}
+/* 室内家具：高、而且北边有可走地面（见 floorBehind）的自成一组，
+   挡住主角附近的地面时变半透明（2026-12-26）。其余照常合并，少画几次。furniture() 第一步就把自己的组加进 world */
+const TALL_FURN=1;
+function fadeFurniture(o,r){
+  const n=world.children.length;furniture(o,r);const g=world.children[n];
+  if(!g||!g.isGroup)return;
+  g.updateMatrixWorld(true);let top=0;const b=new THREE.Box3();
+  g.traverse(c=>{if(c.isMesh)top=Math.max(top,b.setFromObject(c).max.y);});
+  if(top>=TALL_FURN&&floorBehind(o.x-1,o.x+o.cols,o.y,top))fadeGroup(g);
+}
+/* 第 y 列以北、h 格内（镜头仰角 44°，高 h 约挡住后方 h 格），x0～x1 栏有没有可走的地面 */
+function floorBehind(x0,x1,y,h){
+  for(let yy=y-1;yy>=Math.max(0,y-Math.ceil(h));yy--)for(let x=Math.max(0,x0);x<=Math.min(map.cols-1,x1);x++){
+    const c=map.cells[yy*map.cols+x];if(c&&c.active&&!c.blocked)return true;}
+  return false;
 }
 
 function buildWalls(r){
@@ -448,20 +465,22 @@ function buildWalls(r){
   const wallMats=papers.map(p=>[plain(0x2a2018),plain(0x2a2018),plain(0x17110c,{roughness:1}),plain(0x2a2018),mat(p),plain(0x2a2018)]);
   const lowMat=factory?mat('treadplate',{color:0xb8b8b8}):mat('wainscot');   // 墙脚：工厂用铁板，住宅用护墙板
   const T_=.22;
-  // 北墙：沿每一列合并成连续一段
+  // 北墙：沿每一列合并成连续一段。每段墙连同窗户、壁灯自成一组：
+  // 挡住主角附近的地面时整段变半透明（下方房间的后墙会挡住上方房间最下面 1～2 排，2026-12-26 使用者选定）
   for(let y=0;y<map.rows;y++){let start=-1;
     for(let x=0;x<=map.cols;x++){const need=x<map.cols&&isActive(x,y)&&!isActive(x,y-1);
       if(need&&start<0)start=x;
       if(!need&&start>=0){
-        const len=x-start,wm=wallMats[(y+map.seed)%2];
-        const w=block(world,start-T_,0,y-T_,len+T_*2,WALL_H,T_,wm);
-        block(world,start,0,y-.02,len,.85,.06,[plain(0x2a1a10),plain(0x2a1a10),plain(0x6e4a2e),plain(0x2a1a10),lowMat,plain(0x2a1a10)]);
-        block(world,start,WALL_H-.12,y-.02,len,.1,.08,plain(0x4a3020));
+        const len=x-start,wm=wallMats[(y+map.seed)%2],seg=new THREE.Group();world.add(seg);
+        block(seg,start-T_,0,y-T_,len+T_*2,WALL_H,T_,wm);
+        block(world,start,0,y-.02,len,.85,.06,[plain(0x2a1a10),plain(0x2a1a10),plain(0x6e4a2e),plain(0x2a1a10),lowMat,plain(0x2a1a10)]);   // 墙脚护板矮，不挡地面，不变透明
+        block(seg,start,WALL_H-.12,y-.02,len,.1,.08,plain(0x4a3020));
         // 窗户：每段墙随机开 1–2 扇
         const n=len>=4?1+(r()<.5?1:0):len>=2?1:0,used=new Set();
-        for(let k=0;k<n;k++){let wx=start+Math.floor(r()*(len-1))+.5;if(used.has(wx))continue;used.add(wx);addWindow(wx,y);}
+        for(let k=0;k<n;k++){let wx=start+Math.floor(r()*(len-1))+.5;if(used.has(wx))continue;used.add(wx);addWindow(wx,y,seg);}
         // 壁灯
-        if(len>=3&&r()<.7){const sx=start+len/2+(r()<.5?-1:1)*Math.min(1.5,len/2-.5);addSconce(sx,y);}
+        if(len>=3&&r()<.7){const sx=start+len/2+(r()<.5?-1:1)*Math.min(1.5,len/2-.5);addSconce(sx,y,seg);}
+        if(floorBehind(start-1,x,y,WALL_H))fadeGroup(seg);   // 地图最北边的墙后面没有地面：照常合并
         start=-1;}
     }
   }
@@ -470,7 +489,8 @@ function buildWalls(r){
     for(let y=0;y<=map.rows;y++){
       const need=y<map.rows&&((isActive(x,y)&&!isActive(x-1,y))||(isActive(x-1,y)&&!isActive(x,y)));
       if(need&&start<0)start=y;
-      if(!need&&start>=0){block(world,x-T_/2,0,start,T_,WALL_H,y-start,[plain(0x3a2c22),plain(0x3a2c22),plain(0x17110c,{roughness:1}),plain(0x2a2018),plain(0x2a2018),plain(0x2a2018)]);start=-1;}
+      if(!need&&start>=0){const seg=new THREE.Group();world.add(seg);   // 每段自成一组，和北墙一样会变半透明
+        block(seg,x-T_/2,0,start,T_,WALL_H,y-start,[plain(0x3a2c22),plain(0x3a2c22),plain(0x17110c,{roughness:1}),plain(0x2a2018),plain(0x2a2018),plain(0x2a2018)]);fadeGroup(seg);start=-1;}
     }
   }
   // 南墙：切开成矮墙，像剖面模型一样看得到房内
@@ -482,8 +502,8 @@ function buildWalls(r){
   }
 }
 
-function addWindow(x,y){
-  const g=new THREE.Group();g.position.set(x,0,y);world.add(g);
+function addWindow(x,y,parent=world){
+  const g=new THREE.Group();g.position.set(x,0,y);parent.add(g);
   const frame=plain(0xd8cdb0,{roughness:.7});
   block(g,-.42,.95,-.02,.84,.08,.12,frame);block(g,-.42,2.05,-.02,.84,.08,.12,frame);
   block(g,-.45,.95,-.02,.07,1.18,.12,frame);block(g,.38,.95,-.02,.07,1.18,.12,frame);block(g,-.035,1.03,-.02,.07,1.02,.1,frame);block(g,-.38,1.5,-.02,.76,.05,.1,frame);
@@ -496,8 +516,8 @@ function addWindow(x,y){
   shaft.position.set(0,1.0,.85);shaft.rotation.x=-.75;g.add(shaft);
   lights.windows.push(pane);lights.shafts.push(shaft);
 }
-function addSconce(x,y){
-  const g=new THREE.Group();g.position.set(x,0,y);world.add(g);
+function addSconce(x,y,parent=world){
+  const g=new THREE.Group();g.position.set(x,0,y);parent.add(g);
   block(g,-.05,1.55,0,.1,.18,.08,plain(0xc9a14a,{metalness:.7,roughness:.35}));
   const flame=new THREE.MeshStandardMaterial({color:0xffe0a0,emissive:0xffb050,emissiveIntensity:3});
   const b=mesh(new THREE.SphereGeometry(.06,6,4),flame,{cast:false});b.position.set(0,1.82,.08);g.add(b);
@@ -887,22 +907,59 @@ function mergeStatic(){
     if(!o.isMesh||o.isInstancedMesh||skip.has(o)||o.userData.keep)return;
     const mats=Array.isArray(o.material)?o.material:[o.material];
     if(mats.some(m=>m.transparent))return;
-    const flat=o.geometry.index?o.geometry.toNonIndexed():o.geometry;
-    const total=flat.attributes.position.count;
-    const groups=Array.isArray(o.material)&&o.geometry.groups.length?o.geometry.groups:[{start:0,count:total,materialIndex:0}];
-    for(const gr of groups){
-      const m=mats[gr.materialIndex];if(!m)continue;
-      const piece=new THREE.BufferGeometry(),end=Math.min(total,gr.start+gr.count);
-      for(const name of ['position','normal','uv','uv1','color']){const a=flat.attributes[name];if(!a)continue;piece.setAttribute(name,new THREE.BufferAttribute(a.array.slice(gr.start*a.itemSize,end*a.itemSize),a.itemSize));}
-      piece.applyMatrix4(o.matrixWorld);
-      const key=m.uuid+'|'+o.castShadow+'|'+o.receiveShadow;
-      if(!buckets.has(key))buckets.set(key,{m,cast:o.castShadow,recv:o.receiveShadow,list:[]});
-      buckets.get(key).list.push(piece);
-    }
-    remove.push(o);
+    bucketMesh(o,buckets);remove.push(o);
   });
   for(const o of remove)o.parent.remove(o);
-  for(const b of buckets.values()){const g=mergeGeometries(b.list,false);if(!g)continue;const m=new THREE.Mesh(g,b.m);m.castShadow=b.cast;m.receiveShadow=b.recv;world.add(m);}
+  mergeBuckets(buckets,world);
+}
+/* 把一个模型依材质切开、换成世界座标（给 inv 就换成那一组的座标），放进同材质的一堆。
+   flat：没有贴图、不发光、非金属的纯色材质改用顶点颜色，合成同一种材质（少画几次） */
+let FLAT_MAT=null;
+function bucketMesh(o,buckets,inv=null,flat=false){
+  const mats=Array.isArray(o.material)?o.material:[o.material];
+  const src=o.geometry.index?o.geometry.toNonIndexed():o.geometry;
+  const total=src.attributes.position.count;
+  const groups=Array.isArray(o.material)&&o.geometry.groups.length?o.geometry.groups:[{start:0,count:total,materialIndex:0}];
+  for(const gr of groups){
+    let m=mats[gr.materialIndex];if(!m)continue;
+    const plainColor=flat&&m.isMeshStandardMaterial&&!m.map&&!m.vertexColors&&m.metalness<.1&&m.emissive.getHex()===0;
+    const piece=new THREE.BufferGeometry(),end=Math.min(total,gr.start+gr.count);
+    for(const name of plainColor?['position','normal']:['position','normal','uv','uv1','color']){const a=src.attributes[name];if(!a)continue;piece.setAttribute(name,new THREE.BufferAttribute(a.array.slice(gr.start*a.itemSize,end*a.itemSize),a.itemSize));}
+    piece.applyMatrix4(inv?new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld):o.matrixWorld);
+    if(plainColor){
+      const n=piece.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=m.color.r;a[i*3+1]=m.color.g;a[i*3+2]=m.color.b;}
+      piece.setAttribute('color',new THREE.BufferAttribute(a,3));
+      m=FLAT_MAT||(FLAT_MAT=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9}));
+    }
+    const key=m.uuid+'|'+o.castShadow+'|'+o.receiveShadow;
+    if(!buckets.has(key))buckets.set(key,{m,cast:o.castShadow,recv:o.receiveShadow,list:[]});
+    buckets.get(key).list.push(piece);
+  }
+}
+/* 每堆合并成一个模型，加进 parent（座标要和 bucketMesh 换成的一致） */
+function mergeBuckets(buckets,parent){
+  const out=[];
+  for(const b of buckets.values()){const g=mergeGeometries(b.list,false);if(!g)continue;const m=new THREE.Mesh(g,b.m);m.castShadow=b.cast;m.receiveShadow=b.recv;parent.add(m);out.push(m);}
+  return out;
+}
+/* 一组物件（室内的一段墙、一件高家具）合并成少数几块，登记为可变半透明。
+   窗玻璃、灯火维持不透明（半透明时变成灰色方块；材质也由时段与闪烁控制），光束、光晕、火苗维持原样。
+   标了 keep 的模型（壁炉）不合并，直接移进这一组。 */
+function fadeGroup(g){
+  g.updateMatrixWorld(true);
+  const live=new Set(lights.windows.filter(w=>!w.facade));for(const p of lights.points)if(p.mat)live.add(p.mat);
+  const inv=g.matrixWorld.clone().invert(),buckets=new Map(),remove=[],parts=[];
+  g.traverse(o=>{
+    if(!o.isMesh||o.isInstancedMesh)return;
+    const mats=Array.isArray(o.material)?o.material:[o.material];
+    if(mats.some(m=>m.transparent||live.has(m)))return;   // 留给 mergeStatic，和改动前一样
+    if(o.userData.keep){parts.push(o);return;}
+    bucketMesh(o,buckets,inv,true);remove.push(o);
+  });
+  for(const o of remove)o.parent.remove(o);
+  parts.push(...mergeBuckets(buckets,g));
+  for(const o of parts){if(o.parent!==g)g.attach(o);fadeables.push(o);}
+  if(parts.length)g.userData.parts=parts;
 }
 
 /* ---------- 光源与时段 ---------- */
@@ -1259,8 +1316,19 @@ function syncBossIndicator(){
 function resize(){
   if(!host)return;const w=Math.max(1,host.board.clientWidth),h=Math.max(1,host.board.clientHeight);
   renderer.setSize(w,h,false);composer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
-  viewCells=Math.max(6,Math.min(13,w/72));
+  viewCells=Math.max(6,Math.min(13,w/72));near.cache.clear();near.key='';   // 镜头距离跟着画面大小
   const pr=renderer.getPixelRatio();tiltH.uniforms.h.value=1.6/(w*pr);tiltV.uniforms.v.value=1.6/(h*pr);
+}
+/* 一般探索时，看向 (px,pz) 的镜头目标与距离（placeCamera 与 nearGroundHits 共用）。
+   镜头在目标南方上空：(want.x, sin(ELEV)·dist+0.6, want.z+cos(ELEV)·dist) */
+function followView(px,pz){
+  const tanV=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),tanH=tanV*camera.aspect;
+  const h=Math.max(1,host.board.clientHeight);
+  const minVCells=Math.max(6,Math.min(10,h/90));
+  const dist=Math.max((viewCells/2)/tanH,(minVCells/2)/tanV);
+  const halfW=dist*tanH,halfD=dist*tanV/Math.sin(ELEV)*.85;
+  const clamp=(v,a,b)=>a>b?(a+b)/2:Math.min(b,Math.max(a,v));
+  return {dist,want:new THREE.Vector3(clamp(px,halfW-.5,map.cols-halfW+.5),0,clamp(pz-1.2,halfD-1.5,Math.max(map.rows-halfD+.5,pz-halfD*.45)))};
 }
 function placeCamera(snap){
   const tanV=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),tanH=tanV*camera.aspect;let dist,want;
@@ -1268,14 +1336,9 @@ function placeCamera(snap){
     dist=Math.max((map.cols+1)/2/tanH,(map.rows+1)*Math.sin(ELEV)/2/tanV*1.05);
     want=new THREE.Vector3(map.cols/2,0,map.rows/2+.4);
   }else{
-    const h=Math.max(1,host.board.clientHeight);
-    const minVCells=Math.max(6,Math.min(10,h/90));
-    dist=Math.max((viewCells/2)/tanH,(minVCells/2)/tanV);
-    const halfW=dist*tanH,halfD=dist*tanV/Math.sin(ELEV)*.85;
     if(revealFocus&&performance.now()>revealFocus.until)revealFocus=null;
     const P=revealFocus||actors.player.g.position;
-    const clamp=(v,a,b)=>a>b?(a+b)/2:Math.min(b,Math.max(a,v));
-    want=new THREE.Vector3(clamp(P.x,halfW-.5,map.cols-halfW+.5),0,clamp(P.z-1.2,halfD-1.5,Math.max(map.rows-halfD+.5,P.z-halfD*.45)));
+    ({dist,want}=followView(P.x,P.z));
   }
   const gap=Math.hypot(want.x-camTarget.x,want.z-camTarget.z);
   if(!snap&&moveOK()&&(camGlide||gap>1.5)&&gap>.0125){camGlide=true;camTarget.lerp(want,.08);}   // 剩不到约 1 像素就到位
@@ -1306,6 +1369,45 @@ function schedule(){
   if(idleTimer){clearTimeout(idleTimer);idleTimer=0;}
   if(!rafId&&running()){clock.getDelta();rafId=requestAnimationFrame(tick);}
 }
+/* 主角周围 NEAR_R 格内、已探索的可走地面：从镜头看过去被哪些可变透明的物件挡住。
+   镜头永远在主角后上方同一个位置（贴地图边时也固定），所以「主角站在某格时哪几格被谁挡住」是固定的：
+   第一次走到那格时算一次记下（near.cache），之后只查表，再依目前探索到哪里挑出来。
+   每格先用外框筛掉不可能挡到它的物件（near.cand），只对剩下的几个做精确判断。换地图、视窗大小改变时清掉。 */
+const NEAR_R=4;
+function nearCandidates(id){
+  let list=near.cand.get(id);if(list)return list;
+  if(!near.boxes){near.boxes=new Map();world.updateMatrixWorld(true);
+    for(const o of fadeables){const g=o.parent;if(!near.boxes.has(g))near.boxes.set(g,new THREE.Box3());near.boxes.get(g).expandByObject(o);}}
+  const c=map.cells[id],tx=c.x+.5,tz=c.y+.5;list=[];
+  for(const[g,b]of near.boxes){
+    const ahead=b.min.z-(tz+.5),reach=b.max.y/Math.tan(ELEV)+.5;   // 物件在这格南边多远；高 h 最多挡到后方约 h 格
+    if(b.max.y<.12||b.max.z<tz-.5||ahead>reach)continue;
+    const side=Math.max(0,ahead)*.6+1.5;                     // 镜头最多偏左右约半个画面宽
+    if(b.max.x<tx-side||b.min.x>tx+side)continue;
+    list.push(...g.userData.parts);
+  }
+  near.cand.set(id,list);return list;
+}
+function nearGroundHits(st,P){
+  const cx=Math.floor(P.x),cz=Math.floor(P.z),key=cx+','+cz;
+  if(key===near.key)return near.hits;
+  let pairs=near.cache.get(key);
+  if(!pairs){
+    pairs=[];near.cache.set(key,pairs);
+    const {dist,want}=followView(cx+.5,cz+.5),eye=new THREE.Vector3(want.x,Math.sin(ELEV)*dist+.6,want.z+Math.cos(ELEV)*dist),dir=new THREE.Vector3();
+    for(let y=Math.max(0,cz-NEAR_R);y<=Math.min(map.rows-1,cz+NEAR_R);y++)for(let x=Math.max(0,cx-NEAR_R);x<=Math.min(map.cols-1,cx+NEAR_R);x++){
+      const id=y*map.cols+x,c=map.cells[id];if(!c||!c.active||c.blocked)continue;
+      const cand=nearCandidates(id);if(!cand.length)continue;
+      dir.set(x+.5,.05,y+.5).sub(eye);const len=dir.length();
+      ray.set(eye,dir.normalize());ray.far=len-.05;
+      const gs=new Set();for(const h of ray.intersectObjects(cand,false))gs.add(h.object.parent);
+      for(const g of gs)pairs.push(id,g);
+    }
+  }
+  near.key=key;near.hits=new Set();
+  for(let i=0;i<pairs.length;i+=2)if(st.cells[pairs[i]]&&st.cells[pairs[i]].seen)near.hits.add(pairs[i+1]);
+  return near.hits;
+}
 function tick(){
   rafId=0;if(!running())return;
   const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
@@ -1330,7 +1432,8 @@ function tick(){
   actors.player.sprite.position.y=moving&&!WALK?Math.abs(Math.sin(t*12))*.06:0;   // 没有走路图时才用上下晃动代替
   actors.ring.position.set(P.x,groundAt(P.x,P.z)+.02,P.z);lights.lantern.position.set(P.x,1.7,P.z+.9);actors.ring.visible=!overviewMode;
   for(const m of actors.markers.values()){m.gem.position.y=m.gemY+(moveOK()?Math.sin(t*2.4+m.g.position.x)*.04:0);if(moveOK())m.gem.rotation.y=t*1.2;}
-  // 挡在主角、敌人、事件前面的高树变半透明（敌人躲在树冠后面很难找，2026-11-27 使用者回报）
+  // 挡在主角、敌人、事件前面的高树变半透明（敌人躲在树冠后面很难找，2026-11-27 使用者回报）；
+  // 挡住主角附近地面的墙、建物、树也一样（看不出物件后面还有路，2026-12-26 使用者选定）
   if(fadeables.length){
     const hit=new Set();
     if(!overviewMode){
@@ -1340,6 +1443,7 @@ function tick(){
       const v=new THREE.Vector3();
       for(const m of actors.markers.values()){const q=m.g.position;v.set(q.x,.6,q.z).project(camera);
         if(Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1&&v.z<1)look(q.x,.6,q.z);}   // 只检查画面内的
+      for(const g of nearGroundHits(game.state,P))hit.add(g);
     }
     for(const o of fadeables)o.parent.userData.fade=hit.has(o.parent)?.28:1;
     const seen=new Set();for(const o of fadeables){const g=o.parent;if(seen.has(g))continue;seen.add(g);setGroupOpacity(g,g.userData.fade??1);}
@@ -1445,7 +1549,7 @@ function newMap(st){
 
 function render(next,nextTravel){
   if(!host||host.disposed||!next||!next.sceneMap)return;
-  const changed=game.state!==next;game.state=next;game.travel=nextTravel;
+  const changed=game.state!==next;game.state=next;game.travel=nextTravel;near.key='';   // 探索范围可能变了：从记下的表重新挑
   if(game.map!==next.sceneMap)newMap(next);
   if(changed)overviewMode=false;
   const st=next,R=host.rules,evShown=(R.eventsEnabled&&R.eventsEnabled())||st.eventLimit>0;

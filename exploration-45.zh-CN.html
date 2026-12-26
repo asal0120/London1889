@@ -9646,6 +9646,7 @@ window.SceneEnvironment=(()=>{
     let width=0,height=0,camera=null,overview=false,disposed=false,visible=true,buttons=[],props=[],walls=[],actors=[];
     let pose='poster',lastAt=null,timer=null,playerImage=null,playerArt=null,posterSource=null,posterKey=null;
     let motionEnabled=options.motionEnabled!==false,walkReady=false,occluded=[],seenKey='',bossArrow=null,revealCell=null,revealTimer=0;
+    let runs=[],cover=null,seenRev=0,nearKey='',nearSet=new Set();   // 挡住地面的物件与墙（见 buildCover）
     // shown：主角在画面上的位置（走路时落后游戏位置）；want：镜头要去的位置；hits：点选格子所在的图层。
     let shown=null,trail=[],want=null,hits=null,ordered=[],raf=0,lastTick=0,resizeRaf=0;
     // 游戏自己的「地图动态」设定（exploration-runtime/motion.js），不跟随系统的减少动态效果。
@@ -9707,14 +9708,56 @@ window.SceneEnvironment=(()=>{
       let i=0;while(i<ordered.length&&ordered[i].depth<=shown.y)i++;
       const ref=i<ordered.length?ordered[i].el:null;if(player.nextSibling!==ref)depth.insertBefore(player,ref);
     }
-    function syncOcclusion(){
-      const p=shown;occluded=[];
-      props.forEach(({el,object,depth:d,height,on})=>{
-        const centre=V.LEFT+(object.x+object.cols/2)*V.STEP;
-        // 拼装建物带有实际画面高度；其他物件沿用固定范围。
-        const overlap=on&&d>p.y&&d-p.y<height&&Math.abs(centre-p.x)<object.cols*V.STEP*.5+(height===220?object.cols*V.STEP*.15+24:18);
-        el.classList.toggle('is-occluding',overlap);if(overlap)occluded.push(object.ids[0]);
+    // 物件挡住画面上的点 p（脚下）：拼装建物带有实际画面高度；其他物件沿用固定范围。
+    function blocks({object,depth:d,height},p){
+      const centre=V.LEFT+(object.x+object.cols/2)*V.STEP;
+      return d>p.y&&d-p.y<height&&Math.abs(centre-p.x)<object.cols*V.STEP*.5+(height===220?object.cols*V.STEP*.15+24:18);
+    }
+    // 物件图案实际占的范围（地图座标，不含灯光）。上面「挡住主角」的范围为了人物身高放得比较宽，判断地面用实际图案。
+    function artBox(el){
+      const b=(el.querySelector('.graded')||el).getBBox();if(!b.width||!b.height)return null;
+      const m=el.transform.baseVal.consolidate(),M=m&&m.matrix;
+      const pts=[[b.x,b.y],[b.x+b.width,b.y],[b.x,b.y+b.height],[b.x+b.width,b.y+b.height]].map(([x,y])=>M?[M.a*x+M.c*y+M.e,M.b*x+M.d*y+M.f]:[x,y]);
+      const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]);return {x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)};
+    }
+    // 挡住地面的物件与墙（2026-12-26 使用者选定，同立体版）：平面图固定，第一次需要时算一次每个可走格子被谁挡住，之后只查表。
+    // 地图没显示在画面上时量不到图案范围，下次再算。墙依同一列相连的格子分段（同立体版），整段一起变半透明。
+    function buildCover(){
+      if(!depth.getBBox().width)return false;
+      runs=[];cover=new Map();nearKey='';let run=null;
+      walls.slice().sort((a,b)=>a.id-b.id).forEach(w=>{
+        const c=map.cells[w.id],r=w.el.querySelector('.graded > rect'),top=r?Number(r.getAttribute('y')):w.depth-125;
+        if(run&&c.y===run.row&&c.x===run.x1){run.x1++;run.els.push(w.el);}else runs.push(run={row:c.y,x0:c.x,x1:c.x+1,top,base:w.depth,els:[w.el]});
       });
+      const boxes=props.map(o=>artBox(o.el));
+      for(const c of map.cells){
+        if(!c.active||c.blocked)continue;
+        const p=point(c.id),x=(p.x-V.LEFT)/V.STEP;
+        // 物件底部在这格南边、图案盖住格子中心（左右各内缩一成，图案边角多半是空的）
+        const list=props.filter((o,i)=>{const b=boxes[i],inset=b?(b.x1-b.x0)*.1:0;return b&&o.depth>p.y&&p.x>b.x0+inset&&p.x<b.x1-inset&&p.y>b.y0&&p.y<b.y1;});
+        for(const r of runs)if(x>=r.x0&&x<=r.x1&&p.y>r.top&&p.y<r.base)list.push(r);
+        if(list.length)cover.set(c.id,list);
+      }
+      return true;
+    }
+    // 主角周围 4 格内、已探索的可走地面被谁挡住：主角换格或探索范围改变时才重新从表里挑。总览时不变透明。
+    const NEAR_R=4;
+    function nearCover(){
+      if(overview||!shown||(!cover&&!buildCover())){if(nearSet.size){nearSet=new Set();nearKey='';}return nearSet;}
+      const cx=Math.floor((shown.x-V.LEFT)/V.STEP),cy=Math.floor((shown.y-V.TOP)/V.Y),key=cx+','+cy+','+seenRev;
+      if(key===nearKey)return nearSet;nearKey=key;nearSet=new Set();
+      for(let y=Math.max(0,cy-NEAR_R);y<=Math.min(map.rows-1,cy+NEAR_R);y++)for(let x=Math.max(0,cx-NEAR_R);x<=Math.min(map.cols-1,cx+NEAR_R);x++){
+        const id=y*map.cols+x,list=cover.get(id);if(list&&state.cells[id].seen)list.forEach(o=>nearSet.add(o));
+      }
+      return nearSet;
+    }
+    function syncOcclusion(){
+      const p=shown,near=nearCover();occluded=[];
+      props.forEach(o=>{
+        const overlap=o.on&&(blocks(o,p)||near.has(o));
+        o.el.classList.toggle('is-occluding',overlap);if(overlap)occluded.push(o.object.ids[0]);
+      });
+      runs.forEach(r=>{const on=near.has(r);r.els.forEach(el=>{el.classList.toggle('is-occluding',on);if(on)occluded.push('wall:'+el.dataset.wallCell);});});
     }
     // 每一帧（同立体版 tick）：主角沿走过的格子前进，每秒 4.2 格，落后 n 格就用 n 倍速追上；镜头每帧靠近目标 8%。
     // 关闭地图动态时主角与镜头直接到位。
@@ -9756,6 +9799,7 @@ window.SceneEnvironment=(()=>{
       marker=node('ellipse',{rx:23,ry:10,fill:'none',stroke:'#eed299','stroke-width':2});art.insertBefore(marker,depth);
       props=Array.from(depth.querySelectorAll('[data-object-id]')).map(el=>({el,object:map.objects.find(o=>o.ids[0]===Number(el.dataset.objectId)),depth:Number(el.dataset.depth),height:Number(el.dataset.height)||220}));
       walls=Array.from(depth.querySelectorAll('[data-wall-cell]')).map(el=>({el,id:Number(el.dataset.wallCell),depth:Number(el.dataset.depth)}));
+      cover=null;runs=[];nearKey='';nearSet=new Set();
       player=node('g',{'data-scene45-player':'',class:'scene45-actor'},depth);
       player.innerHTML='<ellipse rx="17" ry="6.5" fill="#122624" opacity=".5"/>'+(A.mapSprite('player',48,64,'scene45-player-art')||'<use href="#p-player" x="-24" y="-64" width="48" height="64"/>')+'<path d="M-4-76h8l-4 6Z" fill="#eed7a0"/>';
       playerArt=player.querySelector('[data-actor-asset]');playerImage=playerArt?.querySelector('image');posterSource=playerImage?.getAttribute('href');posterKey=playerArt?.dataset.actorAsset;player.dataset.pose='poster';applyFacing();
@@ -9856,7 +9900,7 @@ window.SceneEnvironment=(()=>{
       note.textContent=overview?'完整地景 · 显示已发现的遭遇'+(evShown?'与事件':''):'点选地面前往';   // 同 mobile.js 的电脑版文字（2026-12-23 起两版一致；原本依执行先后两种文字都可能出现）
       board.setAttribute('aria-label',overview?'完整地景预览，返回探索后可移动':'探索地图，点选已探索地面移动');
       const seen=map.cells.filter(c=>c.active&&(overview||state.cells[c.id].seen)).map(c=>c.id),key=seen.join(',');
-      if(seenKey!==key){fog.update(seen,point,V.STEP*.9,V.Y*.9,state.config.seed);seenKey=key;}fog.setActive(!overview);
+      if(seenKey!==key){fog.update(seen,point,V.STEP*.9,V.Y*.9,state.config.seed);seenKey=key;seenRev++;}fog.setActive(!overview);
       player.dataset.cell=state.player.at;
       props.forEach(o=>{o.on=overview||o.object.ids.some(id=>state.cells[id].seen);o.el.style.display=o.on?'':'none';});
       syncOcclusion();
