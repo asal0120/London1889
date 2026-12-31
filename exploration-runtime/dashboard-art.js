@@ -365,12 +365,14 @@
     function drawFrame(){
       var rect=dashboard.getBoundingClientRect(),heading=dashboard.querySelector('.dashboard-heading');
       var hy=heading?heading.offsetTop+heading.offsetHeight/2:24,isLight=light();
+      // 畫布可能比儀表板大（CSS 往外留邊）：框仍依儀表板的大小與位置畫，凸出的裝飾畫進留邊。
+      var fb=frame.getBoundingClientRect(),bx=rect.left-fb.left,by=rect.top-fb.top;
       art=readArt();
-      var key=[Math.round(rect.width),Math.round(rect.height),view.color,isLight,Math.round(hy),heading?heading.textContent:'',art.scale,art.inner].join('|');
+      var key=[Math.round(rect.width),Math.round(rect.height),Math.round(fb.width),Math.round(fb.height),view.color,isLight,Math.round(hy),heading?heading.textContent:'',art.scale,art.inner].join('|');
       if(key===frameKey||!rect.width)return;
       frameKey=key;
-      var f=fit(frame),p=palette(view.color,isLight),k=art.scale?Math.max(.5,f.w/424):1,w=f.w/k,h=f.h/k,m=w<360?7:9;
-      f.ctx.save();f.ctx.scale(k,k);
+      var f=fit(frame),p=palette(view.color,isLight),k=art.scale?Math.max(.5,rect.width/424):1,w=rect.width/k,h=rect.height/k,m=w<360?7:9;
+      f.ctx.save();f.ctx.translate(bx,by);f.ctx.scale(k,k);
       (FRAMES[p.frame]||FRAMES.plain)(f.ctx,w,h,p.c,m);
       if(heading&&heading.textContent)drawTitlePlate(f.ctx,w/2,hy/k,w,p.c,p.frame,titleFit(heading,k));
       f.ctx.restore();
