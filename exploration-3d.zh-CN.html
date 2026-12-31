@@ -343,11 +343,15 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell .danger-button { color: #f7e2c5; border-color: #ac7563; background: #713f33; }
 .game-shell .prep-note { color: var(--muted); font-size: 12px; line-height: 1.85; }
 .game-shell .history-note { margin: 16px 0 0; padding: 12px 14px; border-left: 2px solid var(--gold); background: var(--control); color: var(--text); font-size: 12px; line-height: 1.85; }
+/* 色谱读取失败（不能出击）：左线改红色，和一般说明区分；第一行是结论、第二行是原因。 */
+.game-shell .history-note.is-blocking { border-left-color: var(--red-51); white-space: pre-line; }
 .game-shell .prep-hint { color: var(--muted); font-size: 12px; line-height: 1.8; white-space: nowrap; }
 /* 提示、工具键与出击钮同一列放不下时（手机），提示自己占一行，按键移到下一行；不再把提示压成一两字一行。 */
 .game-shell .prep-controls { flex-wrap: wrap; row-gap: 10px; }
 /* 整备页出击按钮下方的说明文字（上次行动、案件、色谱说明、历练、指定敌人）不显示；内容仍照常更新。 */
 .game-shell .prep-controls ~ p { display: none !important; }
+/* 例外：色谱读取失败要写出原因（读不到的原因很多），这一则照常显示（2026-12-31）。 */
+.game-shell .prep-controls ~ p.is-blocking:not([hidden]) { display: block !important; }
 .game-shell .loadout > .loadout-stats { padding-top: 3px; }
 
 /* Seven by nine survey grid. Coordinate rails never cover a tile. */
@@ -998,6 +1002,15 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
   /* 窄版：固定两行，第一行人名、第二行技能名，不在字中间断开 */
   .game-shell .loadout .support-copy b > .support-name, .game-shell .loadout .support-copy b > .support-role { display: block; white-space: nowrap; text-align: center; }
   .game-shell .loadout .support-copy b > .support-role::before { content: none; }
+}
+/* 更窄时每格头像只有 42～50px，四字技能名 12px（48px）会碰到隔壁：缩小字级，保留间隔（2026-12-31）。 */
+@container game (max-width: 339px) {
+  .game-shell .loadout .support-copy b { font-size: 11px; }
+}
+@container game (max-width: 319px) {
+  .game-shell .loadout .support-copy b { font-size: 10px; }
+  /* 「Cost 上限」栏宽不足：字距缩小，不把「上限」拆开。 */
+  .game-shell .loadout .loadout-stats span { letter-spacing: .08em; }
 }
 @media (prefers-reduced-motion: reduce) {
   .game-shell .loadout .support-option .tick, .game-shell .loadout .support-seal, .game-shell .loadout .support-seal > * { transition: none; }
@@ -4533,6 +4546,15 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     var bucketC=yNum(opts.skillScale,1);
     return Math.max(1,Math.round(base*bucketA*bucketB*bucketC*yellowDotOutMult(s.config)));
   }
+  // 万蚀震鸣对每名带侵蚀敌人的伤害（依各自的侵蚀层数与易伤而不同），与结算同一算法；说明的合计与技能卡的范围都用它。
+  function yellowResonanceHits(s){
+    var skill=SKILLS.yellow_resonance_burst,y=yellowState(s),essence=y?(y.essence||0):0;
+    var upgrade=activeUpgrades(s.config).includes('yellow_detonate_plus')?yNum(UPGRADES.yellow_detonate_plus.skills.yellow_resonance_burst,.2):0;
+    var scale=yNum(skill.baseScale,1.1)+essence*yNum(skill.perEssScale,.22)+upgrade;
+    return living(s).filter(function(enemy){return(enemy.blight||0)>0;}).map(function(enemy){
+      return{id:enemy.id,amount:yellowCalcBlightDamage(s,enemy,{isActive:true,isSingleActive:false,skillScale:scale})};
+    });
+  }
   function yellowAddBlight(s,enemy,amount,events,opts){
     opts=opts||{};
     if(!enemy||enemy.hp<=0||!(amount>0))return{added:0,crossed:0};
@@ -6747,11 +6769,9 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
         text='对单体施加衰弱 1 次与厄咒 1 轮（敌人本轮每次行动后自受当前侵蚀 100% 穿盾反噬）'+(yjAdd>0?'，并施加 ＋'+yjAdd+' 层侵蚀':'')+'。每回合限一次。';
       }else if(id==='yellow_resonance_burst'){
         var yrSt=yellowState(s),yrEss=yrSt?(yrSt.essence||0):0;
-        var yrUp=activeUpgrades(s.config).includes('yellow_detonate_plus')?yNum(UPGRADES.yellow_detonate_plus.skills.yellow_resonance_burst,.2):0;
-        var yrSc=yNum(skill.baseScale,1.1)+yrEss*yNum(skill.perEssScale,.22)+yrUp;
-        var yrTgts=living(s).filter(function(en){return (en.blight||0)>0;});
-        var yrSum=yrTgts.reduce(function(sum,en){return sum+yellowCalcBlightDamage(s,en,{isActive:true,isSingleActive:false,skillScale:yrSc});},0);
-        text='耗尽全部蚀粹（目前 '+yrEss+' 点），对场上 '+yrTgts.length+' 名带侵蚀敌人不扣层引毒（合计约 '+yrSum+' 伤害，无视护盾），对 ≥'+Math.floor(yNum(skill.jinxThreshold,4))+' 层者挂厄咒 1 轮'+(plan.refund?'，返还 '+plan.refund+' Cost':'')+'。每回合限一次。';
+        var yrHits=yellowResonanceHits(s);
+        var yrSum=yrHits.reduce(function(sum,hit){return sum+hit.amount;},0);
+        text='耗尽全部蚀粹（目前 '+yrEss+' 点），对场上 '+yrHits.length+' 名带侵蚀敌人不扣层引毒（合计约 '+yrSum+' 伤害，无视护盾），对 ≥'+Math.floor(yNum(skill.jinxThreshold,4))+' 层者挂厄咒 1 轮'+(plan.refund?'，返还 '+plan.refund+' Cost':'')+'。每回合限一次。';
       }else if(id==='yellow_corpse_abyss'){
         var yaSt=yellowState(s),yaEss=yaSt?(yaSt.essence||0):0,yaTgt=living(s).find(function(en){return en.id===action.target;});
         var yaPre=yaTgt?(yaTgt.blight||0):0,yaCat=Math.min(yellowBlightMax(),Math.ceil(yaPre*(1+yaEss*yNum(skill.perEssCatalyst,.2))));
@@ -8124,7 +8144,7 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
   }
   root.ExplorationRules={VERSION:VERSION,CONFIG:CONFIG,ENEMY_TIERS:ENEMY_TIERS,UPGRADES:UPGRADES,PASSIVES:PASSIVES,LOADOUT_SLOTS:LOADOUT_SLOTS,slotCost:slotCost,slotCapacity:slotCapacity,loadoutSlots:loadoutSlots,overloadPenalties:overloadPenalties,learnedUpgrades:learnedUpgrades,activeUpgrades:activeUpgrades,learnedPassives:learnedPassives,activePassives:activePassives,hasPassive:hasPassive,runUses:runUses,SUMMON:SUMMON,enemyLabel:enemyLabel,SHIELD_KEEP:SHIELD_KEEP,eventsEnabled:function(){return EVENTS_ENABLED;},setEventsEnabled:setEventsEnabled,DIFFICULTIES:DIFFICULTIES,SPECTRUM_ENEMY_SCALE:SPECTRUM_ENEMY_SCALE,GROUPS_BY_SIZE:GROUPS_BY_SIZE,MAX_GROUP_ENEMIES:MAX_GROUP_ENEMIES,groupRange:function(config){return groupRange(normalize(config));},SPECTRA:SPECTRA,SUPPORTS:SUPPORTS,SKILLS:SKILLS,ENEMY_SKILLS:ENEMY_SKILLS,CLASSES:CLASSES,SPECIES:SPECIES,EVENTS:EVENTS,OUTCOMES:OUTCOMES,RESULT_WORDS:RESULT_WORDS,PROMPT_WORDS:PROMPT_WORDS,resultContext:resultContext,sceneText:sceneText,resultText:resultText,historyText:historyText,
     CYAN_TRIAL:CYAN_TRIAL,cyanRun:cyanRun,cyanState:cyanState,cyanVisibleSkills:cyanVisibleSkills,cyanHandCount:cyanHandCount,cyanFocusMult:cyanFocusMult,cyanArrayPlusRate:cyanArrayPlusRate,cyanEvokePlusRate:cyanEvokePlusRate,cyanWillEvokeFront:cyanWillEvokeFront,cyanChannelOrb:cyanChannelOrb,cyanTriggerOrbPassive:cyanTriggerOrbPassive,cyanTriggerOrbEvoke:cyanTriggerOrbEvoke,
-    SPECTRUM_TRIAL:SPECTRUM_TRIAL,rNum:rNum,redMomentumMax:redMomentumMax,redHoldThreshold:redHoldThreshold,redHoldScale:redHoldScale,redOverloadMult:redOverloadMult,redSplashRate:redSplashRate,redEffectiveHarvest:redEffectiveHarvest,redIsDefHold:redIsDefHold,BLUE_TRIAL:BLUE_TRIAL,bNum:bNum,blueFlowThreshold:blueFlowThreshold,blueEvadeCap:blueEvadeCap,blueBoostCap:blueBoostCap,blueOverloadBoostMult:blueOverloadBoostMult,blueCounterScale:blueCounterScale,boostCount:boostCount,eligibleBoostPool:eligibleBoostPool,YELLOW_TRIAL:YELLOW_TRIAL,yellowState:yellowState,yellowShallowThreshold:yellowShallowThreshold,yellowDeepThreshold:yellowDeepThreshold,yellowEssenceMax:yellowEssenceMax,yellowBlightMax:yellowBlightMax,yellowFieldMaxPulses:yellowFieldMaxPulses,yellowCalcBlightDamage:yellowCalcBlightDamage,yellowEnemyDamageReduction:yellowEnemyDamageReduction,yellow2BActiveBonus:yellow2BActiveBonus,yellowUndeadSurviveTarget:yellowUndeadSurviveTarget,GREEN_TRIAL:GREEN_TRIAL,gNum:gNum,greenState:greenState,greenCaps:greenCaps,greenShieldCap3:greenShieldCap3,greenCarryLine3:greenCarryLine3,greenVitalityMax3:greenVitalityMax3,greenCanUseVitalDiscount:greenCanUseVitalDiscount,PURPLE_TRIAL:PURPLE_TRIAL,PURPLE_MEMBERS:PURPLE_MEMBERS,purpleRun:purpleRun,purpleState:purpleState,purpleMember:purpleMember,purpleMaxMembers:purpleMaxMembers,purplePossessionTurns:purplePossessionTurns,purpleHostId:purpleHostId,purpleFieldMembers:purpleFieldMembers,isPurpleBound:isPurpleBound,purpleBindReduction:purpleBindReduction,purpleCarryMembers:purpleCarryMembers,purpleReady:purpleReady,purpleReadyList:purpleReadyList,purpleOrderMult:purpleOrderMult,purpleAutoMult:purpleAutoMult,purpleAssistMult:purpleAssistMult,purplePossessSkillMult:purplePossessSkillMult,purpleWillResonate:purpleWillResonate,purpleWillOverflow1c:purpleWillOverflow1c,purpleBindAutoTarget:purpleBindAutoTarget,purpleTarget:purpleTarget,purpleVisibleSkills:purpleVisibleSkills,assignPurpleTarget:assignPurpleTarget,returnPurpleMember:returnPurpleMember,skillPlan:skillPlan,describeSkill:describeSkill,hasBoost:hasBoost,actionCount:actionCount,
+    SPECTRUM_TRIAL:SPECTRUM_TRIAL,rNum:rNum,redMomentumMax:redMomentumMax,redHoldThreshold:redHoldThreshold,redHoldScale:redHoldScale,redOverloadMult:redOverloadMult,redSplashRate:redSplashRate,redEffectiveHarvest:redEffectiveHarvest,redIsDefHold:redIsDefHold,BLUE_TRIAL:BLUE_TRIAL,bNum:bNum,blueFlowThreshold:blueFlowThreshold,blueEvadeCap:blueEvadeCap,blueBoostCap:blueBoostCap,blueOverloadBoostMult:blueOverloadBoostMult,blueCounterScale:blueCounterScale,boostCount:boostCount,eligibleBoostPool:eligibleBoostPool,YELLOW_TRIAL:YELLOW_TRIAL,yellowState:yellowState,yellowShallowThreshold:yellowShallowThreshold,yellowDeepThreshold:yellowDeepThreshold,yellowEssenceMax:yellowEssenceMax,yellowBlightMax:yellowBlightMax,yellowFieldMaxPulses:yellowFieldMaxPulses,yellowCalcBlightDamage:yellowCalcBlightDamage,yellowResonanceHits:yellowResonanceHits,yellowEnemyDamageReduction:yellowEnemyDamageReduction,yellow2BActiveBonus:yellow2BActiveBonus,yellowUndeadSurviveTarget:yellowUndeadSurviveTarget,GREEN_TRIAL:GREEN_TRIAL,gNum:gNum,greenState:greenState,greenCaps:greenCaps,greenShieldCap3:greenShieldCap3,greenCarryLine3:greenCarryLine3,greenVitalityMax3:greenVitalityMax3,greenCanUseVitalDiscount:greenCanUseVitalDiscount,PURPLE_TRIAL:PURPLE_TRIAL,PURPLE_MEMBERS:PURPLE_MEMBERS,purpleRun:purpleRun,purpleState:purpleState,purpleMember:purpleMember,purpleMaxMembers:purpleMaxMembers,purplePossessionTurns:purplePossessionTurns,purpleHostId:purpleHostId,purpleFieldMembers:purpleFieldMembers,isPurpleBound:isPurpleBound,purpleBindReduction:purpleBindReduction,purpleCarryMembers:purpleCarryMembers,purpleReady:purpleReady,purpleReadyList:purpleReadyList,purpleOrderMult:purpleOrderMult,purpleAutoMult:purpleAutoMult,purpleAssistMult:purpleAssistMult,purplePossessSkillMult:purplePossessSkillMult,purpleWillResonate:purpleWillResonate,purpleWillOverflow1c:purpleWillOverflow1c,purpleBindAutoTarget:purpleBindAutoTarget,purpleTarget:purpleTarget,purpleVisibleSkills:purpleVisibleSkills,assignPurpleTarget:assignPurpleTarget,returnPurpleMember:returnPurpleMember,skillPlan:skillPlan,describeSkill:describeSkill,hasBoost:hasBoost,actionCount:actionCount,
     clone:clone,normalize:normalize,create:create,playerStats:playerStats,learnedSkills:learnedSkills,playerSkills:playerSkills,commandGroups:commandGroups,entryReason:entryReason,effectAmount:effectAmount,dotSummary:dotSummary,dimensions:dimensions,coord:coord,adjacent:adjacent,neighbors:neighbors,reachable:reachable,tileView:tileView,encounter:encounter,living:living,
     planMove:planMove,stepBlocked:stepBlocked,interact:interact,chooseEvent:chooseEvent,skillCost:skillCost,inspectAction:inspectAction,act:act,endTurn:endTurn,advanceEnemy:advanceEnemy,retreat:retreat,validSnapshot:validSnapshot,battlePlan:battlePlan,MAX_BATTLE_ENEMIES:MAX_BATTLE_ENEMIES,SCENE_LOCATION:SCENE_LOCATION};
 })(typeof window!=='undefined'?window:globalThis);
@@ -10341,7 +10361,7 @@ window.ExplorationResourceIcons = {"momentum":"./assets/ui/resource/red-buff4.we
   'use strict';
   var mapOverride = false;
   function setMapOverride(value) { mapOverride = value === true; }
-  var generationVersion = 'ae404de032a06f4f020a10769cc95fe2982aaf3f00a74c28949850457e890b8f';
+  var generationVersion = '5d7008af48172a784f4d806e17fcd6c6ab0b47e73a4d894493b59afafa3a7aef';
   function copy(value) { return JSON.parse(JSON.stringify(value)); }
   function accepted(state, meta) {
     var a = meta && meta.accepted;
@@ -10600,21 +10620,15 @@ window.BattleSceneKeys = {"street":"london","woodland":"woodland","factory":"fac
     function forecast(s,ctx){
       var skill=R.SKILLS[ctx.skill],alive=R.living(s),preview={},kill={};
       if(!ctx.playerTurn||!skill||skill.target==='self')return{preview:preview,kill:kill};
-      if(skill.target==='enemy'){
-        alive.forEach(function(enemy){
-          var after=simulate(s,{skill:ctx.skill,target:enemy.id,spend:ctx.spend,convergeMode:ctx.convergeMode});
-          if(!after)return;
-          if(after[enemy.id]<=0)kill[enemy.id]=true;
-          if(enemy.id===ctx.target&&after[enemy.id]<enemy.hp)preview[enemy.id]=after[enemy.id];
-        });
-      }else{
-        var after=simulate(s,{skill:ctx.skill,target:ctx.target,spend:ctx.spend,convergeMode:ctx.convergeMode});
-        // 随机目标的结果依当下乱数状态；只预告击杀，不标示单一目标数字。
-        if(after)alive.forEach(function(enemy){
-          if(after[enemy.id]<=0)kill[enemy.id]=true;
-          if((skill.target==='allEnemies'||skill.focus)&&after[enemy.id]<enemy.hp)preview[enemy.id]=after[enemy.id];
-        });
-      }
+      // 随机抽目标的招式（乱舞）在两名以上敌人时不预告：试算用的是当下的乱数，标出来等于先透露随机结果（2026-12-31）。
+      if(alive.length>1&&skill.effects.some(function(effect){return effect.target==='randomEnemy';}))return{preview:preview,kill:kill};
+      // 只试算目前的目标。骷髅标在这一击会打倒的敌人：目标本身，加上固定会波及的敌人（余威溅射、全体震波、破阵余波等）。
+      var after=simulate(s,{skill:ctx.skill,target:ctx.target,spend:ctx.spend,convergeMode:ctx.convergeMode});
+      if(after)alive.forEach(function(enemy){
+        if(after[enemy.id]<=0)kill[enemy.id]=true;
+        var shown=skill.target==='enemy'?enemy.id===ctx.target:(skill.target==='allEnemies'||skill.focus);
+        if(shown&&after[enemy.id]<enemy.hp)preview[enemy.id]=after[enemy.id];
+      });
       return{preview:preview,kill:kill};
     }
     // 所有敌人共用地面阵型（飞行的敌人也站在地面站位，不另分空中组合）；超过表格人数时沿用最后一格往左错开。
@@ -13939,6 +13953,18 @@ window.SceneEnvironment=(()=>{
   var R=window.ExplorationRules,A=window.ExplorationActors,P=window.ExplorationSavePolicy,storageKey='newcard.exploration.scene3d.v1';
   var theme='dark',themeStorageKey='newcard.exploration.scene3d.theme.v1';
   var state=null,meta=null,lastResult=null,config=normalizeConfig45({seed:newSeed(),spectrum:'basic',supports:[]}),bridge=null;
+  // 卡片读不到色谱时（configure 的 spectrumIssue）：整备页显示读取失败，不能出击（2026-12-31）。
+  // reason 'player'＝MVU 没有玩家数据；'colour'＝色谱不是六色之一（value＝读到的值）。试玩页、单独开启时不传，维持 null。
+  var spectrumIssue=null;
+  function readSpectrumIssue(input){
+    if(!input||typeof input!=='object')return null;
+    if(input.reason==='player')return{reason:'player'};
+    return{reason:'colour',value:typeof input.value==='string'?input.value.slice(0,24):''};
+  }
+  function spectrumIssueText(){
+    if(!spectrumIssue)return'';
+    return'色谱读取失败，无法出击。\n'+(spectrumIssue.reason==='player'?'读不到 MVU 的玩家数据。':spectrumIssue.value?'读到的色谱是「'+spectrumIssue.value+'」。':'读不到色谱。');
+  }
   // 历练只保存来源识别及结果概况；不含经验值、奖励或完整战报。
   var exitFlow=null,exitOrigin=null,mapOverride=true;
   try{mapOverride=localStorage.getItem('newcard.exploration.mapOverride')!=='false';}catch(_){}
@@ -14200,10 +14226,12 @@ window.SceneEnvironment=(()=>{
   function hpHTML(p,label){return'<div class="hp-label"><span>'+label+'</span><b>'+p.hp+' / '+p.maxHP+'</b></div><div class="hp-track"><div class="hp-fill" style="width:'+Math.round(p.hp/p.maxHP*100)+'%"></div></div>';}
   function renderPrep(){
     $('case-title').textContent=config.title;$('case-description').textContent=config.description;$('case-title').hidden=!config.title;$('case-description').hidden=!config.description;
-    $('prep-profile').textContent=tierText(config.tier)+' · '+R.SPECTRA[config.spectrum].name;
-    $('prep-combat').textContent=R.entryReason(config)||(config.spectrum==='basic'?'共通技巧：攻击、防御、回复。护盾持续到下个玩家回合；回复的体力可带入后续遭遇。':'');
-    if(R.SPECTRA[config.spectrum].prototype&&!R.entryReason(config))$('prep-combat').textContent=R.SPECTRA[config.spectrum].description;
+    $('prep-profile').textContent=spectrumIssue?(spectrumIssue.reason==='player'?'玩家数据读取失败':'色谱读取失败'):tierText(config.tier)+' · '+R.SPECTRA[config.spectrum].name;
+    $('prep-combat').textContent=spectrumIssueText()||R.entryReason(config)||(config.spectrum==='basic'?'共通技巧：攻击、防御、回复。护盾持续到下个玩家回合；回复的体力可带入后续遭遇。':'');
+    if(R.SPECTRA[config.spectrum].prototype&&!R.entryReason(config)&&!spectrumIssue)$('prep-combat').textContent=R.SPECTRA[config.spectrum].description;
     $('prep-combat').hidden=!$('prep-combat').textContent;
+    $('prep-combat').classList.toggle('is-blocking',!!spectrumIssue);
+    $('start-button').disabled=!!spectrumIssue&&!resultParked;
     var stats=R.playerStats(config);
     // 单次遭遇战：简化整备页，只选支援队友；候选＝好感已解锁者，剧情有列出在场者时再取交集。
     // 候选＝好感已解锁者（宿主没提供时全部）；单次遭遇战有列出在场者时再取交集。
@@ -14235,7 +14263,7 @@ window.SceneEnvironment=(()=>{
       $('prep-history').textContent='已保留 '+savedRuns.length+' 次历练，下次送出地图行动时会一起送出。';
     }
     // 剧情列出的同行者全部对不上时，改为只依好感开放，并在整备页提示一行（单次遭遇战才有此提示）。
-    if(solo){var notes=[R.entryReason(config),allies.needsNotice?'剧情列出的同行者都对不上，改为依好感开放。':''].filter(Boolean);$('prep-combat').textContent=notes.join(' ');$('prep-combat').hidden=!notes.length;}
+    if(solo){var notes=[spectrumIssueText(),R.entryReason(config),allies.needsNotice?'剧情列出的同行者都对不上，改为依好感开放。':''].filter(Boolean);$('prep-combat').textContent=notes.join(' ');$('prep-combat').hidden=!notes.length;}
     $('prep-combat').dataset.kind=solo?'allies-notice':'';
     $('prep-encounter').hidden=!config.encounter;
     // 单次遭遇战只列实际上场的敌人（超过上限的部分已略过，不另外提示）。
@@ -14434,14 +14462,26 @@ window.SceneEnvironment=(()=>{
   // base：未强化时的说明。有传时，和它不同的数字标成机变强化。
   // 标签比卡片宽时先缩左右留白（文字另包一层，见 battle-layout.css）；文字本身也放不下才在词与词之间换行（「12 ×4｜伤害」「维持｜3 Cost」）。
   // 数字和后面的 ×段数、次、Cost 用不换行空格连住，「剩 6 次」整段不拆（2026-12-26）。
-  function factLabel(text){return text.replace(/(\d) (?=×|次|Cost)/g,'$1\u00a0').replace(/^剩 /,'剩\u00a0');}
-  function skillFacts(text,base){
-    var facts=factList(text),before=base?factList(base):null;
+  // 范围「33–65」整段不拆。
+  function factLabel(text){return text.replace(/(\d) (?=×|次|Cost)/g,'$1\u00a0').replace(/^剩 /,'剩\u00a0').replace(/(\d)–(\d)/g,'$1\u2060–\u2060$2');}
+  // 卡面伤害只写每名敌人受到的数字。万蚀震鸣的说明写的是全场合计，卡面改用规则算出的每名敌人伤害；
+  // 各敌人侵蚀层数不同时显示范围，没有带侵蚀的敌人（含战斗外）不显示伤害（2026-12-31）。
+  function damageOverride(id,s){
+    if(id!=='yellow_resonance_burst'||!s||typeof R.yellowResonanceHits!=='function')return null;
+    var amounts=R.yellowResonanceHits(s).map(function(hit){return hit.amount;});
+    if(!amounts.length)return'';
+    var low=Math.min.apply(null,amounts),high=Math.max.apply(null,amounts);
+    return'全体 '+(low===high?low:low+'–'+high)+' 伤害';
+  }
+  function skillFacts(text,base,damage){
+    var facts=factList(text,damage),before=base?factList(base,damage):null;
     return facts.length?'<span class="skill-facts" aria-hidden="true">'+facts.map(function(f){var changed=before&&!before.some(function(b){return b.text===f.text;});return'<span class="skill-fact'+(f.damage?' damage':'')+(changed?' is-boosted':'')+'"><span class="skill-fact-text">'+esc(factLabel(f.text))+'</span></span>';}).join('')+'</span>':'';
   }
-  function factList(text){
-    var facts=[],m,all=/每名敌人|所有存活敌人/.test(text);FACT_PATTERN.lastIndex=0;
+  // damage：damageOverride 的结果。有传时（含空字串）说明里的伤害数字一律不用，改放这一个。
+  function factList(text,damage){
+    var replace=typeof damage==='string',facts=replace&&damage?[{damage:true,text:damage}]:[],m,all=/每名敌人|所有存活敌人|对全体造成/.test(text);FACT_PATTERN.lastIndex=0;
     while((m=FACT_PATTERN.exec(text))&&facts.length<3){
+      if(replace&&(m[1]||m[3]||m[5]))continue;
       var fact=m[1]?{damage:true,text:m[2]+' ×'+m[1]+' 伤害'}:m[3]?{damage:true,text:m[3]+' ×'+m[4]+' 侵蚀'}:m[5]?{damage:true,text:(all&&!facts.length?'全体 ':'')+m[5]+' 伤害'}:
         m[6]?{text:'+'+m[6]+' '+m[7]}:m[8]?{text:'+'+m[8]+' 体力'}:m[9]?(m[9]==='0'?null:{text:'+'+m[9]+' 烈势'}):m[10]?{text:'+'+m[10]+' Cost'}:m[11]?{text:'维持 '+m[11]+' Cost'}:
         m[12]?{text:'回避 1 次'}:m[13]?{text:'伤害 −'+m[13]+'%'}:m[14]?{text:'汲取 '+m[14]+'%'}:m[15]?{text:'剩 '+m[15]+' 次'}:m[16]?{text:'+'+m[16]+' 流闪'}:
@@ -14502,7 +14542,7 @@ window.SceneEnvironment=(()=>{
     }
     var cost=R.skillCost(s,id),cheaper=(boosted&&cost!==R.skillCost(s,id,false))||(redFormOn&&id==='red_reap'&&cost<skill.cost)||(s.config.spectrum==='purple'&&skill.spiritMember&&cost<skill.cost),landed=boosted?boostLandedFor(id):-1,willTarget=selectedBoostTarget===id;
     var isPressed=!selectedPurpleReturn&&selectedSkill===id;
-    return'<div class="skill-card'+(extraCardClass?' '+extraCardClass:'')+'"'+(enterDelay?' style="--enter-delay:'+enterDelay+'ms"':'')+'><button class="skill-button'+((boosted||purpleTrueName)?' is-boosted'+(boostArriving===id?' is-arriving':landed>=0?' boost-arrive':''):'')+(redFormCard?' is-red-form':'')+(willTarget?' is-will-target':'')+(flipped?' is-flipped':'')+(info.ok?'':' is-unavailable')+'" data-skill="'+id+'" aria-pressed="'+isPressed+'" '+(combatVisual||!info.ok?'disabled ':'')+(info.ok||s.battle&&s.battle.turn==='player'?'title="'+esc(info.ok?text:info.reason)+'"':'')+'>'+((boosted||redFormCard||purpleTrueName)?'<span class="skill-boost-glow"'+(landed>0?' style="--arrive-delay:-'+Math.round(landed)+'ms"':'')+' aria-hidden="true"></span>':'')+(willTarget?'<span class="skill-will-badge" aria-hidden="true">✦ 将获机变</span>':'')+(cyanCopies>1?'<span class="skill-hand-count" aria-label="手牌 '+cyanCopies+' 张">×'+cyanCopies+'</span>':'')+'<span class="skill-price'+(cheaper?' is-boosted':'')+'" aria-label="'+cost+' Cost">'+(cheaper?'<i>'+cost+'</i>':cost)+'</span>'+art('i-'+(skill.icon||icons[id]||'seal'),'skill-glyph')+'<span class="skill-name">'+(boosted?(stacks>1?'✦×'+stacks+' ':'✦ '):purpleTrueName?'★ ':purpleRes?'✦ ':cyanRetainTag?'◈ ':redFormOn&&id==='red_reap'?'✦ ':'')+esc(displayName)+'</span><span class="skill-kind">'+esc(kind||'主动招式')+'</span>'+skillFacts(text,boosted?skillDescription(id,s,true):null)+'<small class="skill-detail">'+esc(text)+'</small></button>'+skillInfoButton(id,displayName)+'</div>';
+    return'<div class="skill-card'+(extraCardClass?' '+extraCardClass:'')+'"'+(enterDelay?' style="--enter-delay:'+enterDelay+'ms"':'')+'><button class="skill-button'+((boosted||purpleTrueName)?' is-boosted'+(boostArriving===id?' is-arriving':landed>=0?' boost-arrive':''):'')+(redFormCard?' is-red-form':'')+(willTarget?' is-will-target':'')+(flipped?' is-flipped':'')+(info.ok?'':' is-unavailable')+'" data-skill="'+id+'" aria-pressed="'+isPressed+'" '+(combatVisual||!info.ok?'disabled ':'')+(info.ok||s.battle&&s.battle.turn==='player'?'title="'+esc(info.ok?text:info.reason)+'"':'')+'>'+((boosted||redFormCard||purpleTrueName)?'<span class="skill-boost-glow"'+(landed>0?' style="--arrive-delay:-'+Math.round(landed)+'ms"':'')+' aria-hidden="true"></span>':'')+(willTarget?'<span class="skill-will-badge" aria-hidden="true">✦ 将获机变</span>':'')+(cyanCopies>1?'<span class="skill-hand-count" aria-label="手牌 '+cyanCopies+' 张">×'+cyanCopies+'</span>':'')+'<span class="skill-price'+(cheaper?' is-boosted':'')+'" aria-label="'+cost+' Cost">'+(cheaper?'<i>'+cost+'</i>':cost)+'</span>'+art('i-'+(skill.icon||icons[id]||'seal'),'skill-glyph')+'<span class="skill-name">'+(boosted?(stacks>1?'✦×'+stacks+' ':'✦ '):purpleTrueName?'★ ':purpleRes?'✦ ':cyanRetainTag?'◈ ':redFormOn&&id==='red_reap'?'✦ ':'')+esc(displayName)+'</span><span class="skill-kind">'+esc(kind||'主动招式')+'</span>'+skillFacts(text,boosted?skillDescription(id,s,true):null,damageOverride(id,s))+'<small class="skill-detail">'+esc(text)+'</small></button>'+skillInfoButton(id,displayName)+'</div>';
   }
   function renderPurpleSpiritDeck(s,carried){
     if(!carried.length)return'';
@@ -15693,6 +15733,7 @@ window.SceneEnvironment=(()=>{
     if(disposed||sending)return false;
     if(resultParked){resultParked=false;refresh();return true;}
     if(state)return false;
+    if(spectrumIssue){announce(spectrumIssueText());return false;}
     if(storageReadOnly){announce('存档受保护，请先备份。');return false;}
     if(!currentEncounter()){encounterFailure('STALE','正文遭遇已变更或尚未重新核对，请先取得有效的敌人数据。');return false;}
     var id=activeEventKey()||(opening&&opening.id)||'local-'+Date.now().toString(36)+'-'+newSeed().toString(36);
@@ -15828,7 +15869,7 @@ window.SceneEnvironment=(()=>{
       return'<li class="skill-layout-row'+(hidden?' is-hidden':'')+(fresh?' is-new':'')+'" data-layout-skill="'+esc(id)+'">'+
         '<label class="skill-layout-show"><input type="checkbox" data-layout-toggle="'+esc(id)+'"'+(hidden?'':' checked')+(only?' disabled':'')+'>'+
         '<span class="skill-layout-cost" aria-label="'+cost+' Cost">'+cost+'</span><b>'+esc(skill.name)+'</b>'+(fresh?'<span class="skill-layout-new" aria-label="新学会">新</span>':'')+(exPas?'<span class="skill-layout-slot-tag">互斥：'+esc(exPas)+'</span>':'')+'<span class="skill-layout-slot-tag">'+need+' 槽</span></label>'+
-        (text?skillFacts(text):'')+
+        (text?skillFacts(text,null,damageOverride(id,s)):'')+
         '<button type="button" class="skill-layout-grip" data-layout-grip aria-label="第'+(index+1)+'招'+esc(skill.name)+'，拖动或按上下键调整顺序"'+(ids.length>1?'':' disabled')+'>'+LAYOUT_GRIP_SVG+'</button>'+
         (text?'<p class="skill-layout-desc">'+esc(text)+'</p>':'')+'</li>';
     }).join('');
@@ -15979,7 +16020,7 @@ window.SceneEnvironment=(()=>{
   // 宿主用 configure 带入已学技能之后才比对；载入时的预设招式不算（否则第一次开启会把真正的招式误判为新招）。
   var newLayoutSkills=[],layoutSkillsKnown=false;
   function showNewSkills(){
-    if(disposed||!layoutSkillsKnown||resultParked||$('app').dataset.scene!=='prep'||uiRoot.querySelector('dialog[open]'))return;
+    if(disposed||!layoutSkillsKnown||resultParked||spectrumIssue||$('app').dataset.scene!=='prep'||uiRoot.querySelector('dialog[open]'))return;
     var ids;try{ids=R.learnedSkills(config);}catch(_){return;}
     if(!skillLayout.seen){skillLayout.seen=ids.slice();saveSkillLayout();return;}
     var fresh=ids.filter(function(id){return skillLayout.seen.indexOf(id)<0;});
@@ -16230,12 +16271,14 @@ window.SceneEnvironment=(()=>{
       if(disposed||state||sending)return false;options=options||{};
       if(Object.prototype.hasOwnProperty.call(options,'source')&&!['map','story'].includes(options.source))return false;
       var next,mode;
+      var issue=Object.prototype.hasOwnProperty.call(options,'spectrumIssue')?readSpectrumIssue(options.spectrumIssue):undefined;
+      options=Object.assign({},options);delete options.spectrumIssue;
       try{mode=modeConfig(Object.assign({},config,options),options.source||entrySource);next=mode.config;}catch(error){encounterFailure(error.code||'ENCOUNTER_FORMAT',error.message);return false;}
       // 已核对的候选只能透过专用入口替换，避免一般整备设定解除来源关联。
       if(Object.prototype.hasOwnProperty.call(options,'encounter')&&encounterOrigin)return false;
       try{P.eventKey(options.source||entrySource,encounterOrigin,next.encounter,options.eventId==null?explicitEventId:options.eventId);}catch(_){return false;}
       if(options.eventId!==undefined){explicitEventId=options.eventId;opening=null;}
-      scenePrior=mode.prior;config=next;encounterIssue=null;if(options.source)entrySource=options.source;
+      scenePrior=mode.prior;config=next;encounterIssue=null;if(options.source)entrySource=options.source;if(issue!==undefined)spectrumIssue=issue;
       if(Array.isArray(options.skills))layoutSkillsKnown=true;
       if(opening){opening.config=R.clone(config);opening.source=entrySource;}refresh();return true;
     },

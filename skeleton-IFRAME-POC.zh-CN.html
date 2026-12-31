@@ -2270,6 +2270,8 @@
 .rpg-v7-root .rpg-xb-anchor, .rpg-v7-root .rpg-chatu8-anchor, .rpg-v7-root .rpg-ld-anchor { display: block; text-align: center; text-indent: 0; color: var(--ink-dim); font: 12px/1.6 var(--sans, sans-serif); letter-spacing: normal; overflow-wrap: anywhere; }
 .rpg-v7-root .rpg-xb-anchor .xb-nd-img { margin: 0 auto; }
 .rpg-v7-root .rpg-xb-anchor .xb-nd-img img, .rpg-v7-root .rpg-chatu8-anchor img, .rpg-v7-root .rpg-chatu8-anchor video { max-width: 100%; max-height: var(--bbi-image-height, 330px); width: auto; height: auto; margin: 0 auto; }
+/* chatu8 依键放在页尾、正文另有同一张图的按钮和图（见 createChatuRestore）。 */
+.rpg-v7-root .text-display .rpg-ct-dup { display: none !important; }
 .rpg-v7-root .text-display.show-drop-cap > p:first-child:has(.rpg-xb-anchor, .rpg-chatu8-anchor, .rpg-ld-anchor)::first-letter { font-size: inherit; float: none; padding: 0; color: inherit; font-weight: inherit; font-family: inherit; }
 @media (pointer: coarse) { .rpg-v7-root .rpg-bbi-fab { width: 40px; height: 40px; } .rpg-v7-root .rpg-bbi-page { width: 36px; height: 36px; } .rpg-v7-root .rpg-bbi-pager:not([hidden]) ~ .rpg-bbi-status { right: 128px; } .rpg-v7-root .rpg-bbi-bar { min-height: 44px; } .rpg-v7-root .rpg-bbi-pill { min-height: 40px; } .rpg-v7-root .rpg-bbi-ghost { min-height: 36px; } }
 @media (prefers-reduced-motion: reduce) { .rpg-v7-root .rpg-bbi-spin { animation: none; } }
@@ -2322,6 +2324,9 @@
 .rpg-v7-root .ruleActions { display:flex; gap:6px; margin-top:8px; }
 .rpg-v7-root .ruleActions .setOptBtn { flex:1 1 0; min-height:36px; }
 .rpg-v7-root .ruleStatus:empty { display:none; }
+/* 规则区的说明与状态只在标点、空格处换行（放不下才在字间换行），平均分行、不留孤字；场景分隔的符号不拆行（2026-12-31）。 */
+.rpg-v7-root .ruleSection .setHint { text-wrap:balance; word-break:keep-all; overflow-wrap:anywhere; }
+.rpg-v7-root .ruleMark { white-space:nowrap; }
 .rpg-v7-root .st-regex-status:empty { display:none; }
 .rpg-v7-root .st-regex-status.is-error { color:var(--ink, var(--card-fg)); opacity:1; }
 @media (pointer:coarse) { .rpg-v7-root .st-regex-label { min-height:40px; } }
@@ -5257,6 +5262,18 @@
                 </div>
 
                 <div class="setSection ruleSection">
+                    <div class="setLabel">场景分隔</div>
+                    <div class="setHint">正文中单独一行、表示场景或时间转换的符号，世界书的回复格式也会改用它。内置的 <span class="ruleMark">---</span>、<span class="ruleMark">***</span>、<span class="ruleMark">＊＊＊</span> 一直有效；留空时世界书用 <span class="ruleMark">---</span>。建议用全形符号，例如 <span class="ruleMark">◇◇◇</span>。</div>
+                    <div class="ruleList"><div class="ruleRow">
+                        <input type="text" data-role="scene-break-input" spellcheck="false" maxlength="20" aria-label="场景分隔符号" placeholder="---">
+                    </div></div>
+                    <div class="ruleActions">
+                        <button type="button" class="setOptBtn" data-role="scene-break-save">储存</button>
+                    </div>
+                    <div class="setHint ruleStatus" data-role="scene-break-status" role="status" aria-live="polite"></div>
+                </div>
+
+                <div class="setSection ruleSection">
                     <div class="setLabel">过滤规则</div>
                     <div class="setHint">从开头到结尾的整段内容不显示。只填开头：删到回复结束；只填结尾：从回复开头删到结尾。</div>
                     <div class="ruleList" data-role="rule-list-filter" data-empty="尚未设定。"></div>
@@ -8146,6 +8163,7 @@ var NewCardAlbumData = (function () {
             }
             function hydrate() {
                 syncXb(); resetChatu(); syncLd();
+                if (ctModule) ctModule.afterRender();
                 if (closed || !context.bbi) return;
                 textEl().querySelectorAll('[data-rpg-bbi-token]').forEach(function (placeholder) {
                     var token = placeholder.dataset.rpgBbiToken;
@@ -8499,6 +8517,50 @@ var NewCardAlbumData = (function () {
                 syncTagNames();
                 status.textContent = '已储存。其他楼层在重新载入后套用。';
                 reprocessText();
+            }, function (error) {
+                if (!destroyed) status.textContent = '储存失败：' + (error && error.message || error);
+            });
+        }
+
+        // 场景分隔（2026-12-31）：玩家自订一个符号，存在全域变量，所有聊天共用；世界书 98_回复格式 读同一个变量。
+        // 内置的 ---、***、＊＊＊（SCENE_BREAK）一直有效。比对时去掉空白、统一全形与半形。
+        // 世界书用 String.raw`…` 读这个值，所以不接受 ` $ { } \；< > 会被酒馆当成标签删掉。
+        var SCENE_BREAK_KEY = '手札分隔线', SCENE_BREAK_MAX = 20, SCENE_BREAK_BAD = /[`${}\\<>]/;
+        var sceneBreak = {text: '', key: ''};
+        function sceneBreakKey(text) { return String(text).normalize('NFKC').replace(/\s+/g, ''); }
+        function readSceneBreak(raw) {
+            var value = raw;
+            // 斜线指令写入的值会多包一层引号。
+            try { while (typeof value === 'string' && /^\s*"/.test(value)) value = JSON.parse(value); } catch (_) { return ''; }
+            if (typeof value !== 'string') return '';
+            value = value.trim();
+            return value && value !== '0' && value.length <= SCENE_BREAK_MAX && !SCENE_BREAK_BAD.test(value) ? value : '';
+        }
+        // value：已去掉头尾空白的一行或一段。
+        function isSceneBreak(value) {
+            if (SCENE_BREAK.test(value)) return true;
+            return !!sceneBreak.key && value.length <= SCENE_BREAK_MAX * 3 && sceneBreakKey(value) === sceneBreak.key;
+        }
+        function applySceneBreak(text) {
+            var key = text ? sceneBreakKey(text) : '', changed = key !== sceneBreak.key;
+            sceneBreak = {text: text, key: key};
+            var input = $('scene-break-input');
+            if (input) input.value = text;
+            if (changed) { blockCache.clear(); refreshDialogueText(); }
+        }
+        function loadSceneBreak() {
+            Promise.resolve().then(function () { return readGlobalVar(SCENE_BREAK_KEY); }).then(function (raw) {
+                if (!destroyed) applySceneBreak(readSceneBreak(raw));
+            }).catch(function () {});
+        }
+        function saveSceneBreak() {
+            var status = $('scene-break-status'), text = $('scene-break-input').value.trim();
+            if (SCENE_BREAK_BAD.test(text)) { status.textContent = '不能使用 ` $ { } \\ < > 这些符号。'; return; }
+            status.textContent = '储存中…';
+            Promise.resolve().then(function () { return writeGlobalVar(SCENE_BREAK_KEY, text); }).then(function () {
+                if (destroyed) return;
+                applySceneBreak(text);
+                status.textContent = '已储存。其他楼层在重新载入后套用。';
             }, function (error) {
                 if (!destroyed) status.textContent = '储存失败：' + (error && error.message || error);
             });
@@ -9045,7 +9107,9 @@ var NewCardAlbumData = (function () {
             var story = Math.round(Number(player.阶梯));
             var nodes = SKILL_TREES.common.nodes.map(function (node) { return Object.assign({branch: 'B'}, node); })
                 .concat(colour ? colour.nodes.map(function (node) { return Object.assign({branch: 'A'}, node); }) : []);
-            return {tier: tier, story: story >= 1 ? story : tier, spectrum: colour ? colour.name : '', game: colour ? colour.game : 'basic', shape: colour && colour.shape || null, nodes: nodes};
+            // colourRead：MVU 里读到的 玩家.色谱 原值，读取失败时显示在小游戏整备页。
+            return {tier: tier, story: story >= 1 ? story : tier, spectrum: colour ? colour.name : '', game: colour ? colour.game : 'basic', shape: colour && colour.shape || null, nodes: nodes,
+                colourRead: player.色谱 == null ? '' : String(player.色谱)};
         }
         function skillCost(node) {
             if (node.start) return 0;
@@ -9081,15 +9145,60 @@ var NewCardAlbumData = (function () {
             if (typeof context.getChatMessages !== 'function' || !Number.isInteger(floor)) return empty;
             try { return skillProgressResolve(floor) || empty; } catch (_) { return empty; }
         }
-        // 与 MVU 同时读（载入、非串流更新与生成结束）。
+        // 这一楼的 MVU 读不到可用的玩家数据（例如 MVU 初始化失败）时，从其他数据推出玩家状况（2026-12-31）：
+        // 1. 往回找最近一楼 stat_data.玩家 的色谱是六色之一的（开局页不经过 MVU，直接写进第 0 楼）；
+        // 2. 都找不到时看 手札技能（不在 MVU 里）：已学的色谱节点都属于同一色时用那一色。
+        // 技能阶梯取读得到的最大值，且不低于已学节点的最高阶；都读不到时是二阶（开局的阶梯）。推不出色谱时回传 null。
+        function skillEarlierPlayer() {
+            var floor = mapCardFloor();
+            if (typeof context.getChatMessages !== 'function' || !Number.isInteger(floor)) return null;
+            try {
+                for (var end = floor; end >= 0; end -= 40) {
+                    var list = context.getChatMessages(Math.max(0, end - 39) + '-' + end);
+                    if (!Array.isArray(list)) return null;
+                    var found = null;
+                    list.slice().sort(function (a, b) { return b.message_id - a.message_id; }).some(function (message) {
+                        if (message.message_id > floor) return false;
+                        var data = mapPlain(message.data) || {}, player = mapPlain(mapPlain(data.stat_data) && data.stat_data.玩家);
+                        if (player && SKILL_TREES.spectra[player.色谱]) found = player;
+                        return !!found;
+                    });
+                    if (found) return found;
+                }
+            } catch (_) {}
+            return null;
+        }
+        function skillFallbackPlayer(current, stored) {
+            var found = skillEarlierPlayer(), learned = stored.learned;
+            var colours = Object.keys(SKILL_TREES.spectra).filter(function (key) {
+                return SKILL_TREES.spectra[key].nodes.some(function (node) { return learned.indexOf(node.id) >= 0; });
+            });
+            var colour = found ? found.色谱 : colours.length === 1 ? colours[0] : null;
+            if (!colour) return null;
+            var tiers = [current && current.技能阶梯, found && found.技能阶梯].map(Number).filter(function (n) { return n >= 1; });
+            SKILL_TREES.common.nodes.concat(SKILL_TREES.spectra[colour].nodes).forEach(function (node) {
+                if (learned.indexOf(node.id) >= 0) tiers.push(node.tier);
+            });
+            var tier = tiers.length ? Math.max.apply(null, tiers) : 2;
+            var story = [current && current.阶梯, found && found.阶梯].map(Number).filter(function (n) { return n >= 1; })[0];
+            return {色谱: colour, 技能阶梯: tier, 阶梯: story || tier};
+        }
+        // 与 MVU 同时读（载入、非串流更新、生成结束、开小游戏时）。
         function refreshSkillProgress(stat) {
-            var built = skillBuiltInTree(stat);
+            var player = mapPlain(stat && stat.玩家), stored = skillStored();
+            var built = player && SKILL_TREES.spectra[player.色谱] ? skillBuiltInTree(stat) : null;
+            if (!built) {
+                var fallback = skillFallbackPlayer(player, stored);
+                built = skillBuiltInTree(fallback ? {玩家: fallback} : stat);
+            }
             if (!built) return;
             skillBuiltIn = built;
-            setSkillTree(skillTreeData(built, skillStored()));
+            setSkillTree(skillTreeData(built, stored));
             // 只有剧情阶梯改变时技能树数据相同，setSkillTree 不会更新星图；在这里补送，晋阶钮才会解除锁定。
             // （写成 !== null：skills_build.py 重建时会删掉以「if (skillPresentation)」开头的行。）
             if (skillPresentation !== null) skillPresentation.sync();
+            // 小游戏停在整备页时跟着更新阶梯、色谱与招式（开小游戏时重读的 MVU 晚一步才到）。
+            syncExplorationLoadout();
         }
         function canLearnSkill() {
             var floor = mapCardFloor();
@@ -9156,8 +9265,10 @@ var NewCardAlbumData = (function () {
         }
         // 开小游戏时传入：阶梯、色谱与已学技能（start 节点一律带上；阶梯不到二时由小游戏挡下）。
         // 没有内置树（读不到 MVU 玩家）时清掉上次留下的技能清单。
+        // spectrumIssue：读不到色谱时的原因，小游戏在整备页显示读取失败、不能出击（2026-12-31）；读得到时是 null。
+        //   reason 'player'＝MVU 没有 玩家 数据；'colour'＝玩家.色谱 不是有技能树的六色之一（value＝读到的值）。
         function skillLoadout() {
-            if (!skillBuiltIn || !skillTree) return {skills: null, upgrades: null, passives: null};
+            if (!skillBuiltIn || !skillTree) return {skills: null, upgrades: null, passives: null, spectrumIssue: {reason: 'player'}};
             var learned = skillTree.progress.learned;
             var skills = skillBuiltIn.nodes.filter(function (node) { return node.skill && (node.start || learned.indexOf(node.id) >= 0); })
                 .map(function (node) { return node.skill; });
@@ -9168,7 +9279,8 @@ var NewCardAlbumData = (function () {
             var passives = skillBuiltIn.nodes.filter(function (node) { return node.passive && learned.indexOf(node.id) >= 0; })
                 .map(function (node) { return node.passive; });
             // tierProgress：本阶进度，小游戏用它决定敌人比玩家低一阶、同阶或高一阶的比例。
-            return {tier: Math.max(1, skillBuiltIn.tier), spectrum: skillBuiltIn.game, skills: skills, upgrades: upgrades, passives: passives, tierProgress: skillTree.progress.points ? skillTree.progress.points.tierProgress : 0};
+            return {tier: Math.max(1, skillBuiltIn.tier), spectrum: skillBuiltIn.game, skills: skills, upgrades: upgrades, passives: passives, tierProgress: skillTree.progress.points ? skillTree.progress.points.tierProgress : 0,
+                spectrumIssue: skillBuiltIn.game === 'basic' ? {reason: 'colour', value: skillBuiltIn.colourRead} : null};
         }
 /* END_FRONTEND_SKILL_PROGRESS */
 
@@ -11673,13 +11785,20 @@ var NewCardAlbumData = (function () {
         function refreshMvu() {
             if (destroyed) return;
             refreshMapEvents();
+            readMvu();
+        }
+        // 读这一楼的 MVU 变量并套用（不更新地图事件）；开小游戏时也会读一次（2026-12-31）。
+        // 读取失败或没有读取函式时，技能进度仍用其他数据推出玩家状况（见 refreshSkillProgress）。
+        function readMvu() {
+            if (destroyed) return;
             var ticket = ++mvuReadVersion;
             var apply = function (variables) { if (!destroyed && ticket === mvuReadVersion) applyMvu(variables); };
+            var failed = function () { if (!destroyed && ticket === mvuReadVersion) refreshSkillProgress(mvuStat || {}); };
             try {
                 var read = context.getAllVariables || context.getVariables;
-                if (typeof read !== 'function') return;
-                Promise.resolve(read.call(context, context.variableOptions)).then(apply, function () {});
-            } catch (_) {}
+                if (typeof read !== 'function') { failed(); return; }
+                Promise.resolve(read.call(context, context.variableOptions)).then(apply, failed);
+            } catch (_) { failed(); }
         }
 
         function markActive(groupRole, attr, value) {
@@ -12149,6 +12268,7 @@ var NewCardAlbumData = (function () {
             if (root.classList.contains('paged-mode') === paged) return;
             cancelEdgeTurn();
             repagTimer = clearTimer(repagTimer);
+            if (ctModule) ctModule.refresh();
             root.classList.toggle('paged-mode', paged);
             if (paged) paginate();
             else showAllText(!isGenerating);
@@ -12837,6 +12957,7 @@ var NewCardAlbumData = (function () {
         function paginate() {
             if (root.classList.contains('sheet-open')) { sheetPageDirty = true; return; }
             if (destroyed || !root.classList.contains('paged-mode')) return;
+            if (ctModule) ctModule.refresh();
             var previousPageContent = pages[currPage], previousScroll = stageEl().scrollTop;
             var anchor = readingAnchor();
             // 生成中整份重新分页（换高度、宽度、字体）：记住的页码属于旧版面，清掉后在新版面重新记。
@@ -13802,6 +13923,37 @@ var NewCardAlbumData = (function () {
             });
             return {ids: ids, reasons: reasons};
         }
+        // 剧情遭遇预选同行（2026-12-31）：从这一楼正文最后一条场景分隔之后找队友的名字，找到的人预先勾选；
+        // 没有分隔线时从正文开头找，一个都没找到时全部不选。判断错了，玩家在整备页自己改。
+        // 分隔线后面没有文字（正文最后一行就是分隔线）时，改用前一条。不能同行的人由整备页取消，这里不管。
+        // 名字用 talkKey 比对，繁简两种写法都认得；对话角色设定里的别名也算。
+        function storySupportGuess(text) {
+            var lines = String(text || '').split(/\r?\n/), start = 0;
+            for (var i = lines.length - 1; i >= 0; i--) {
+                if (!isSceneBreak(lines[i].trim())) continue;
+                if (lines.slice(i + 1).join('').trim()) { start = i + 1; break; }
+                lines = lines.slice(0, i);
+            }
+            var scene = talkKey(lines.slice(start).join('\n'));
+            return Object.keys(SUPPORT_MEMBERS).filter(function (id) {
+                var name = SUPPORT_MEMBERS[id], key = talkKey(name), names = [name];
+                dialogueRows.forEach(function (row) { if (row.name && talkKey(row.name) === key) names = names.concat(row.aliases); });
+                return names.some(function (alias) { var k = talkKey(alias); return !!k && scene.indexOf(k) >= 0; });
+            });
+        }
+        // 同一场遭遇只预选一次：关闭后再开，保留玩家在整备页改过的勾选（小游戏自己存着）。
+        // 同一楼、同一回复版本、敌人数据与找到的名字都相同，就是同一场：插件只在正文插入图片时不重新预选；
+        // 重新生成时回复版本可能不变，名字不同就重新预选。卡片重新载入后会再预选一次。
+        var storySupportPresets = {};
+        function presetStorySupports(game, record) {
+            var source = record && record.source;
+            if (!source) return;
+            var text = lastRenderedText !== null ? lastRenderedText : pendingRaw !== null ? extractContent(pendingRaw) : '';
+            var ids = storySupportGuess(text);
+            var key = [source.messageId, source.scopeKey, source.variantId, JSON.stringify(record.battle), ids.join(',')].join('|');
+            if (storySupportPresets[key]) return;
+            if (game.configure({supports: ids})) storySupportPresets[key] = true;
+        }
         // 整备封面便条：地图事件写事件发生的日期与分区；正文遭遇写 MVU 的日期与地点。读不到时留空（不显示）。
         function explorationNote(mapEvent) {
             var world = mvuObject(mvuStat && mvuStat.世界) || {}, now = mvuObject(world.当前) || {};
@@ -14047,10 +14199,21 @@ var NewCardAlbumData = (function () {
             } else revealExploration(current);
         }
         // 带入这次的遭遇。失败时关闭探索（地图事件回报进入失败）并回传 false。
+        // 小游戏停在整备页、还没出击时，送去最新的阶梯、色谱与招式（开小游戏时重读的 MVU 可能晚一步才到）。
+        // 遭遇带入之前（applyExplorationEntry 还没跑完）与显示上次结算时不送；那两处会自己读最新的值。内容没变时不重送。
+        function syncExplorationLoadout() {
+            var current = exploration;
+            if (!current || !current.game || !current.loadoutReady || current.resumed) return;
+            var loadout = skillLoadout(), sent = JSON.stringify(loadout);
+            if (sent === current.loadoutSent) return;
+            try { if (!current.game.getState() && current.game.configure(loadout)) current.loadoutSent = sent; } catch (_) {}
+        }
         function applyExplorationEntry(current) {
             var game = current.game, map = current.mapEvent, result;
             // 玩家的阶梯、色谱与已学技能（内置技能树）；读不到 MVU 玩家时清掉上次的技能清单。
-            game.configure(skillLoadout());
+            var loadout = skillLoadout();
+            game.configure(loadout);
+            current.loadoutSent = JSON.stringify(loadout);
             // 地图事件不指定敌人：清掉上次的遭遇，再设定场景、地图大小与该区的敌人比重；光影依事件的时间标签。
             // 正文遭遇要先核对仍是同一楼同一版本，并清掉地图事件留下的敌人与街区风格比重。
             if (map) {
@@ -14061,8 +14224,9 @@ var NewCardAlbumData = (function () {
                 game.configure({enemyWeights: null, streetWeights: null});
                 game.setSceneEnvironment(storyEnvironment());
                 result = game.useEncounter(current.record, {source: 'story', isCurrent: explorationCurrent});
+                if (result && result.ok) presetStorySupports(game, current.record);
             }
-            if (result && result.ok) return true;
+            if (result && result.ok) { current.loadoutReady = true; return true; }
             closeExploration();
             if (map) mapEnterFailed(result, map.id);
             else storyEnterFailed(result && result.reason ? result.reason : '探索未能套用这场遭遇，请稍后再试。');
@@ -14137,6 +14301,8 @@ var NewCardAlbumData = (function () {
             dialog.showModal();
             // 在点击当下开始播放（浏览器只在使用者操作时允许出声）。
             if (musicUi) musicUi.enterBattle();
+            // 重读一次 MVU：卡片上次读取时可能还没有数据（2026-12-31）。读到时若已在整备页，由 syncExplorationLoadout 更新。
+            readMvu();
             var fetchExploration = function () {
                 return explorationHtml(host, url).then(function (html) { return {html: html, url: url}; }, function (error) {
                     if (explorePage === '3d') {
@@ -14312,6 +14478,237 @@ var NewCardAlbumData = (function () {
             return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         }
 
+        // ── chatu8 图片找回（2026-12-31，移植自旧作 RPGMVU1226 测试版）──
+        // 在手札里手动生成的 chatu8 图片不存进楼层：载入器把 iframe 放在 .mes_text 前面，chatu8 找不到楼层，
+        // 改存在聊天档的 chatMetadata['st-chatu8'].data.image_groups，键是「那一页（全文模式＝全部正文）中间 20 字」。
+        // 本作依高度分页，换宽度、字体、阅读模式后每页的字不同，键就对不上；卡片移除后原生楼层也看不到。
+        //   1. 归属：图片记下的那段文字（regex）和键，都只在同一则 AI 讯息里找到，才算那一楼的图。
+        //   2. 正文：这一楼的图（extra.images 与 1 的结果）接在那段文字所在段落的后面，单独一页（同其他 chatu8 图）。
+        //      chatu8 自己依键放在页尾的同一张图藏起来，不出现两次。
+        //   3. 原生楼层：1 的结果复制到 extra.images[swipe]，记录在 chatMetadata['rpg-chatu8-mirror']（删掉的不补回），只写一次。
+        // 比对只看文字和数字，连续相同的字只算一个：手札的对话框拿掉引号、括号，头像又多一个名字首字，
+        // chatu8 从画面取的字和原文不同。旧作只拿掉标签、* 和空白。
+        var CT_RESTORE = true;   // 总开关：false＝以上全部不执行
+        var ctModule;            // 不给初始值：第一次画正文可能早于这一行执行
+        function chatuRestore() { return ctModule || (ctModule = createChatuRestore()); }
+        function createChatuRestore() {
+            var host = context.RPG_PARENT || context.rootWin || view;
+            var plainCache = new WeakMap(), own = null, lastSig = '', shown = new Set(), dupObserver = null, dupFrame = 0;
+            function tavern() { try { return host.SillyTavern?.getContext?.() || null; } catch (_) { return null; } }
+            function tags() { var chatu = context.chatu8; return CT_RESTORE && chatu && chatu.start && chatu.end ? chatu : null; }
+            function quote(value) { return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+            function isObj(value) { return Object.prototype.toString.call(value) === '[object Object]'; }
+            // 比对用的字：只留文字和数字，连续相同的字只留一个。owner 有给时记下每个字来自哪一段。
+            function pushLoose(out, text, owner) {
+                var chars = Array.from(String(text == null ? '' : text).replace(/[^\p{L}\p{N}]+/gu, ''));
+                for (var i = 0; i < chars.length; i++) {
+                    if (chars[i] === out.last) continue;
+                    out.text += chars[i]; out.last = chars[i];
+                    if (out.owner) for (var j = 0; j < chars[i].length; j++) out.owner.push(owner);
+                }
+                return out;
+            }
+            function loose(text) { return pushLoose({text: '', last: ''}, String(text == null ? '' : text).replace(/<[^<>]*>/g, '')).text; }
+            // 原文的 <user> 由酒馆换成玩家名字后才显示。
+            function looseMes(mes) { return loose(mes.replace(/<user>|\{\{user\}\}/gi, playerName || '')); }
+            function tagged(tag, chatu) { var at = tag.indexOf(chatu.start); return at >= 0 && tag.lastIndexOf(chatu.end) >= at + chatu.start.length; }
+            // 判断是不是同一张图：有开始／结束标记就取中间。
+            function linkOf(tag, chatu) {
+                var text = String(tag == null ? '' : tag);
+                if (tagged(text, chatu)) text = text.slice(text.indexOf(chatu.start) + chatu.start.length, text.lastIndexOf(chatu.end));
+                return text.trim();
+            }
+            function wrap(tag, chatu) { return tagged(tag, chatu) ? tag : chatu.start + tag + chatu.end; }
+            // regex（图片所在那段文字的最后 40 字）→ 比对用的字；不到 8 字不用。
+            function coreOf(regex, chatu) {
+                var core = loose(String(regex).replace(new RegExp(quote(chatu.start) + '[\\s\\S]*?' + quote(chatu.end), 'g'), ''));
+                return core.length < 8 ? '' : core;
+            }
+            function busy(c) {
+                if (isGenerating || context.streaming) return true;
+                try {
+                    var processor = c && c.streamingProcessor;
+                    if (processor && !processor.isFinished && !processor.isStopped) return true;
+                    var stop = host.document.getElementById('mes_stop');
+                    return !!stop && host.getComputedStyle(stop).display !== 'none';
+                } catch (_) { return false; }
+            }
+            // image_groups 的每张图属于哪一楼。生成中沿用上次的结果。
+            function ownership(c, chatu) {
+                var none = {sig: '', byFloor: new Map()};
+                if (busy(c)) return own || none;
+                var data = c.chatMetadata && c.chatMetadata['st-chatu8'] && c.chatMetadata['st-chatu8'].data;
+                var groups = data && data.image_groups;
+                if (!groups || typeof groups !== 'object' || !Array.isArray(c.chat)) return none;
+                var keys = Object.keys(groups), length = 0, count = 0;
+                if (!keys.length) return none;
+                c.chat.forEach(function (m) { if (m && typeof m.mes === 'string') length += m.mes.length; });
+                keys.forEach(function (key) { if (Array.isArray(groups[key])) count += groups[key].length; });
+                var sig = [c.getCurrentChatId && c.getCurrentChatId(), c.chat.length, length, keys.length, count, playerName].join('|');
+                if (own && own.sig === sig) return own;
+                var texts = [];
+                c.chat.forEach(function (m, floor) {
+                    if (!m || m.is_user || m.is_system || typeof m.mes !== 'string') return;
+                    var cached = plainCache.get(m);
+                    if (!cached || cached.mes !== m.mes || cached.player !== playerName) plainCache.set(m, cached = {mes: m.mes, player: playerName, plain: looseMes(m.mes)});
+                    texts.push([floor, cached.plain]);
+                });
+                var byFloor = new Map();
+                keys.forEach(function (key) {
+                    var keyPlain = loose(key);
+                    if (keyPlain.length < 8 || !Array.isArray(groups[key])) return;
+                    groups[key].forEach(function (img) {
+                        if (!img || typeof img.tag !== 'string' || typeof img.regex !== 'string') return;
+                        var core = coreOf(img.regex, chatu);
+                        if (!core) return;
+                        var hit = -1, hits = 0;
+                        for (var i = 0; i < texts.length && hits < 2; i++) {
+                            if (texts[i][1].indexOf(core) < 0 || texts[i][1].indexOf(keyPlain) < 0) continue;
+                            hit = texts[i][0]; hits++;
+                        }
+                        if (hits !== 1) return;
+                        if (!byFloor.has(hit)) byFloor.set(hit, []);
+                        byFloor.get(hit).push({key: key, img: img});
+                    });
+                });
+                return (own = {sig: sig, byFloor: byFloor});
+            }
+            // 这一楼要补的图：楼层自己的 extra.images，加上归属到这一楼的 image_groups。
+            function floorImages(chatu) {
+                var c = tavern(), floor = Number(context.messageId), msg = c && Array.isArray(c.chat) && Number.isInteger(floor) ? c.chat[floor] : null;
+                if (!msg) return {list: [], sig: ''};
+                var swipe = Number.isInteger(msg.swipe_id) ? msg.swipe_id : 0;
+                var mine = msg.extra && msg.extra.images && msg.extra.images[swipe];
+                var list = (Array.isArray(mine) ? mine : []).concat((ownership(c, chatu).byFloor.get(floor) || []).map(function (item) { return item.img; }))
+                    .filter(function (img) { return img && typeof img.tag === 'string' && typeof img.regex === 'string'; });
+                return {list: list, sig: list.map(function (img) { return img.tag + '\u0001' + img.regex; }).join('\u0002')};
+            }
+            function anchorBlock(wrapped) {
+                return '<p><span class="rpg-chatu8-anchor" data-rpg-chatu8="" data-no-edge-turn>' + escapeHtml(wrapped) + '</span></p>';
+            }
+            // toBlocks 的结果 → 补上这一楼的图。正文已有同一张图的标记（chatu8 写进原文、原生楼层的按钮）就不补。
+            function inject(blocks) {
+                var chatu = tags(), result = blocks, have = new Set();
+                if (!chatu) { shown = have; lastSig = ''; return blocks; }
+                // 生成中不补（同旧作）；上次的结果留着，生成结束后的完整重画再补。
+                if (isGenerating || context.streaming || !blocks.length) return blocks;
+                try {
+                    var images = floorImages(chatu);
+                    lastSig = images.sig;
+                    if (images.list.length) {
+                        var out = {text: '', last: '', owner: []}, template = create('template');
+                        blocks.forEach(function (html, index) {
+                            template.innerHTML = html;
+                            if (isImagePara(html)) {
+                                template.content.querySelectorAll('.rpg-chatu8-anchor').forEach(function (node) { have.add(loose(linkOf(node.textContent, chatu))); });
+                                return;
+                            }
+                            pushLoose(out, template.content.textContent, index);
+                        });
+                        var found = [], done = new Set();
+                        images.list.forEach(function (img) {
+                            var link = loose(linkOf(img.tag, chatu)), core = coreOf(img.regex, chatu);
+                            if (!link || !core || done.has(link) || have.has(link)) return;
+                            var first = out.text.indexOf(core);
+                            if (first < 0 || out.text.indexOf(core, first + 1) >= 0) return;   // 找不到或不只一处：交给 chatu8
+                            found.push({after: out.owner[first + core.length - 1], order: first, html: anchorBlock(wrap(img.tag, chatu))});
+                            done.add(link);
+                        });
+                        if (found.length) {
+                            found.sort(function (a, b) { return a.after - b.after || a.order - b.order; });
+                            result = [];
+                            var next = 0;
+                            blocks.forEach(function (html, index) {
+                                result.push(html);
+                                while (next < found.length && found[next].after === index) result.push(found[next++].html);
+                            });
+                        }
+                        done.forEach(function (link) { have.add(link); });
+                    }
+                } catch (error) { result = blocks; console.warn('[手札] chatu8 图片找回失败', error); }
+                shown = have;
+                return result;
+            }
+            // 分页、切换阅读模式前：这一楼的图和上次画正文时不同（例如刚在手札里生成），重新组正文段落。
+            function refresh() {
+                var chatu = tags();
+                if (!chatu || destroyed || isGenerating || context.streaming || !rawContentActive || lastRenderedText === null) return;
+                try { if (floorImages(chatu).sig === lastSig) return; } catch (_) { return; }
+                captureParas(toBlocks(lastRenderedText).concat(tailBlocks()).join(''));
+            }
+            // chatu8 依键放进手札的按钮和图（不在 .rpg-chatu8-anchor 里）：正文另有同一张图时藏起来。
+            function hideDuplicates() {
+                dupFrame = 0;
+                var element = textEl(), chatu = tags();
+                if (destroyed || !element || !chatu) return;
+                element.querySelectorAll('button.image-tag-button[data-link], button.st-chatu8-image-button[data-link]').forEach(function (button) {
+                    if (button.closest('.rpg-chatu8-anchor')) return;
+                    var dup = shown.has(loose(linkOf(button.dataset.link, chatu))), id = button.dataset.requestId || '';
+                    button.classList.toggle('rpg-ct-dup', dup);
+                    if (id) element.querySelectorAll('span.st-chatu8-image-span[data-request-id="' + view.CSS.escape(id) + '"]').forEach(function (span) {
+                        if (!span.closest('.rpg-chatu8-anchor')) span.classList.toggle('rpg-ct-dup', dup);
+                    });
+                });
+            }
+            // 串流中不扫描（每一段都会触发）；生成结束后的重画会再扫一次。
+            function scheduleDuplicates() { if (!dupFrame && !destroyed && !isGenerating) dupFrame = requestFrame(hideDuplicates); }
+            // 原生楼层：每一楼的 image_groups 图复制到 extra.images[swipe]。同一组数据只做一次；记录过的图不再补（玩家删掉的不复原）。
+            async function mirror() {
+                try {
+                    var chatu = tags(), c = tavern();
+                    if (!chatu || !c || !Array.isArray(c.chat) || !c.chatMetadata || busy(c)) return;
+                    var result = ownership(c, chatu);
+                    if (!result.sig || host.__rpgCtMirrorSig === result.sig) return;
+                    host.__rpgCtMirrorSig = result.sig;
+                    var old = c.chatMetadata['rpg-chatu8-mirror'];
+                    if (old !== undefined && !isObj(old)) return;
+                    var chatId = c.getCurrentChatId && c.getCurrentChatId(), record = Object.assign({}, old), plan = [], changed = false;
+                    result.byFloor.forEach(function (list, floor) {
+                        var msg = c.chat[floor], extra = msg.extra;
+                        if (extra != null && !isObj(extra)) return;
+                        var images = extra && extra.images;
+                        if (images != null && !isObj(images)) return;
+                        var swipe = Number.isInteger(msg.swipe_id) ? msg.swipe_id : 0, saved = images && images[swipe];
+                        if (saved != null && !Array.isArray(saved)) return;
+                        var links = new Set((saved || []).map(function (img) { return linkOf(img && img.tag, chatu); })), add = [];
+                        list.forEach(function (item) {
+                            var link = linkOf(item.img.tag, chatu), key = item.key + '\u0001' + link;
+                            if (Object.prototype.hasOwnProperty.call(record, key)) return;
+                            if (!links.has(link)) { links.add(link); add.push(Object.assign({}, item.img)); }
+                            record[key] = 1;
+                            changed = true;
+                        });
+                        if (add.length) plan.push({msg: msg, swipe: swipe, add: add});
+                    });
+                    if (!changed) return;
+                    var now = tavern();
+                    if (!now || now.chat !== c.chat || (now.getCurrentChatId && now.getCurrentChatId()) !== chatId) return;
+                    // 写进聊天纪录的数据用酒馆视窗自己的物件。
+                    var toHost = function (value) { try { return host.JSON.parse(JSON.stringify(value)); } catch (_) { return value; } };
+                    plan.forEach(function (step) {
+                        if (!step.msg.extra) step.msg.extra = toHost({});
+                        if (!step.msg.extra.images) step.msg.extra.images = toHost({});
+                        if (!step.msg.extra.images[step.swipe]) step.msg.extra.images[step.swipe] = toHost([]);
+                        step.add.forEach(function (img) { step.msg.extra.images[step.swipe].push(toHost(img)); });
+                    });
+                    c.chatMetadata['rpg-chatu8-mirror'] = toHost(record);
+                    await c.saveChat();
+                } catch (error) { console.warn('[手札] chatu8 图片复制到原生楼层失败', error); }
+            }
+            // 每次正文换上画面后：藏重复的图、复制到原生楼层（不等待）。
+            function afterRender() {
+                if (!tags() || destroyed) return;
+                if (shown.size && !dupObserver && typeof view.MutationObserver === 'function' && textEl()) {
+                    dupObserver = new view.MutationObserver(scheduleDuplicates);
+                    dupObserver.observe(textEl(), {childList: true, subtree: true});
+                }
+                if (shown.size || textEl()?.querySelector('.rpg-ct-dup')) scheduleDuplicates();
+                mirror();
+            }
+            return {inject: inject, refresh: refresh, afterRender: afterRender,
+                destroy: function () { if (dupObserver) { dupObserver.disconnect(); dupObserver = null; } }};
+        }
+
         function toParagraphs(text) {
             return toBlocks(text).join('');
         }
@@ -14337,7 +14734,7 @@ var NewCardAlbumData = (function () {
                 }
                 for (var i = 0; i < cached.length; i++) result.push(cached[i]);
             });
-            return result;
+            return CT_RESTORE ? chatuRestore().inject(result) : result;
         }
 
         // open：这一段是串流中仍在增长的最后一段，只有它的最后一行可能还没写完。
@@ -14348,12 +14745,14 @@ var NewCardAlbumData = (function () {
                 var value = plain.join('\n').trim();
                 plain = [];
                 if (!value) return;
-                // 单独一行的 *** / --- / ＊＊＊ 视为场景分隔，改画饰线。
-                var cls = SCENE_BREAK.test(value) ? ' class="scene-break"' : OPENERS.indexOf(value[0]) >= 0 ? ' class="dialogue"' : '';
+                // 单独一行的 *** / --- / ＊＊＊（或玩家设定的场景分隔）视为场景分隔，改画饰线。
+                var cls = isSceneBreak(value) ? ' class="scene-break"' : OPENERS.indexOf(value[0]) >= 0 ? ' class="dialogue"' : '';
                 blocks.push('<p' + cls + '>' + highlight(escapeHtml(value)).replace(/\n/g, '<br>') + '</p>');
             }
             var lines = paragraph.split(/\r?\n/);
             lines.forEach(function (line, index) {
+                // 场景分隔和上下文字之间没有空行时也认得（2026-12-31）：自成一段。
+                if (isSceneBreak(line.trim())) { flushPlain(); plain.push(line); flushPlain(); return; }
                 var match = matchDialogue(line, open && index === lines.length - 1);
                 if (match) {
                     flushPlain();
@@ -14694,6 +15093,8 @@ var NewCardAlbumData = (function () {
             });
             fillRuleList('anchor');   // 正文标签固定一列；读到全域变量前先放空白的一列
             loadTextRules();
+            listen($('scene-break-save'), 'click', saveSceneBreak);
+            loadSceneBreak();
             ambience = NewCardAmbience.mount({window: view});
             if (FRONTEND_CONFIG.ambience.rain) ambience.configure({rain: {src: cardAsset(FRONTEND_CONFIG.ambience.rain), fallback: FRONTEND_CONFIG.ambience.rainFallback ? cardAsset(FRONTEND_CONFIG.ambience.rainFallback) : ''}});
             // 以 ./ 或 ../ 开头的路径以卡片资料夹为准（尚未上传的音乐；预览页会改成 ../）；其他接在 music.base 后面。
@@ -15222,6 +15623,7 @@ var NewCardAlbumData = (function () {
             if (skillPresentation) { skillPresentation.destroy(); skillPresentation = null; }
             if (ambience) { ambience.destroy(); ambience = null; }
             bbiViews.destroy();
+            if (ctModule) ctModule.destroy();
             stRegex.destroy();
             stRegexInputs.clear();
             if (typeof unsubscribeContext === 'function') unsubscribeContext();
