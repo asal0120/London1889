@@ -216,48 +216,6 @@
     }
   };
 
-  // 標題橫牌：放在「紅 · 破壞」等字的後方，兩端依框語言變形。
-  // need：標題字需要的半寬、半高（已換成繪圖單位）。橫牌跟著框等比縮小，字有最小字級；框窄時改依字的大小，不讓字塞滿橫牌。
-  function drawTitlePlate(ctx,cx,y,w,c,frame,need){
-    var hw=Math.max(Math.min(84,w*.3),need?need.hw:0),hh=Math.max(11,need?need.hh:0),k=8,g;
-    ctx.beginPath();
-    if(frame==='vine')roundRect(ctx,cx-hw,y-hh,hw*2,hh*2,hh);
-    else if(frame==='brass')roundRect(ctx,cx-hw,y-hh,hw*2,hh*2,3);
-    else if(frame==='rapier'){ctx.moveTo(cx-hw+k,y-hh);ctx.lineTo(cx+hw-k,y-hh);ctx.arc(cx+hw,y-hh,k,Math.PI,Math.PI/2,true);ctx.lineTo(cx+hw+7,y);ctx.lineTo(cx+hw,y+hh-k);ctx.arc(cx+hw,y+hh,k,-Math.PI/2,Math.PI,true);ctx.lineTo(cx-hw+k,y+hh);ctx.arc(cx-hw,y+hh,k,0,-Math.PI/2,true);ctx.lineTo(cx-hw-7,y);ctx.lineTo(cx-hw,y-hh+k);ctx.arc(cx-hw,y-hh,k,Math.PI/2,0,true);}
-    else if(frame==='thorn'){
-      // 荊棘：兩端拉長成尖刺，上下緣各兩根小刺。
-      var tx=hw*.55;
-      ctx.moveTo(cx-hw-18,y);ctx.lineTo(cx-hw,y-hh);
-      [-tx,tx].forEach(function(dx){ctx.lineTo(cx+dx-4,y-hh);ctx.lineTo(cx+dx+2,y-hh-6);ctx.lineTo(cx+dx+4,y-hh);});
-      ctx.lineTo(cx+hw,y-hh);ctx.lineTo(cx+hw+18,y);ctx.lineTo(cx+hw,y+hh);
-      [tx,-tx].forEach(function(dx){ctx.lineTo(cx+dx+4,y+hh);ctx.lineTo(cx+dx-2,y+hh+6);ctx.lineTo(cx+dx-4,y+hh);});
-      ctx.lineTo(cx-hw,y+hh);
-    }
-    else if(frame==='crescent'){
-      // 新月：兩端向內凹，上下角成為月牙尖。
-      ctx.moveTo(cx-hw-10,y-hh);ctx.lineTo(cx+hw+10,y-hh);ctx.quadraticCurveTo(cx+hw-8,y,cx+hw+10,y+hh);
-      ctx.lineTo(cx-hw-10,y+hh);ctx.quadraticCurveTo(cx-hw+8,y,cx-hw-10,y-hh);
-    }
-    else if(frame==='rune'){
-      // 符文：切角石板，兩端外側各一顆菱形。
-      var cut=6,dx2=hw+13;
-      ctx.moveTo(cx-hw+cut,y-hh);ctx.lineTo(cx+hw-cut,y-hh);ctx.lineTo(cx+hw,y-hh+cut);ctx.lineTo(cx+hw,y+hh-cut);ctx.lineTo(cx+hw-cut,y+hh);
-      ctx.lineTo(cx-hw+cut,y+hh);ctx.lineTo(cx-hw,y+hh-cut);ctx.lineTo(cx-hw,y-hh+cut);ctx.closePath();
-      [-dx2,dx2].forEach(function(d){ctx.moveTo(cx+d,y-6);ctx.lineTo(cx+d+5,y);ctx.lineTo(cx+d,y+6);ctx.lineTo(cx+d-5,y);ctx.closePath();});
-    }
-    else{ctx.moveTo(cx-hw-14,y);ctx.lineTo(cx-hw,y-hh);ctx.lineTo(cx+hw,y-hh);ctx.lineTo(cx+hw+14,y);ctx.lineTo(cx+hw,y+hh);ctx.lineTo(cx-hw,y+hh);}
-    ctx.closePath();
-    g=ctx.createLinearGradient(cx-hw,0,cx+hw,0);
-    if(c.light){g.addColorStop(0,rgba(c.main,.05));g.addColorStop(.5,rgba(c.main,.16));g.addColorStop(1,rgba(c.main,.05));}
-    else{g.addColorStop(0,rgba(c.deep,.9));g.addColorStop(.5,rgba(c.main,.42));g.addColorStop(1,rgba(c.deep,.9));}
-    ctx.fillStyle=g;ctx.fill();
-    if(!c.metal){glow(ctx,c.hi,c.glow,1.2,8);return;}
-    glow(ctx,c.metal,rgba(c.metal,.4),1.5,3);
-    if(frame==='brass')[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(p){
-      ctx.beginPath();ctx.arc(cx+p[0]*(hw-6),y+p[1]*5,2.2,0,TAU);ctx.fillStyle=c.metal;ctx.fill();
-    });
-  }
-
   // 施放環的裝飾層；rot 是動態角度，減少動態時固定為 0。
   function ringDeco(ctx,cx,cy,r,R,c,f,rot){
     var n,a,x,y,M=c.metal,rr;
@@ -333,6 +291,86 @@
     ctx.restore();
   }
 
+  // 手機直版（方案 B 去框星盤儀）：捨棄矩形外框，改以各色專屬的雕塑化星盤／掛環／花冠／齒輪托架承托施放環與衛星資源章。
+  function drawFramelessAura(ctx,w,h,c,frame,ringCenterY,ringR){
+    var cx=w/2,cy=ringCenterY||Math.min(w*.52,h*.34),R=ringR||w*.44,M=c.metal||c.hi,podY=cy+R+18;
+    var aura=ctx.createRadialGradient(cx,cy,R*.3,cx,cy,Math.min(w*.49,Math.max(w,h)*.5));
+    aura.addColorStop(0,c.light?rgba(c.main,.13):rgba(c.deep,.72));
+    aura.addColorStop(.6,c.light?rgba(c.main,.04):rgba(c.deep,.22));
+    aura.addColorStop(1,rgba(c.deep,0));
+    ctx.fillStyle=aura;ctx.fillRect(0,0,w,h);
+    if(frame==='rapier'){
+      ctx.save();ctx.strokeStyle=M;ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.arc(cx,Math.max(8,cy-R-7),7.5,Math.PI*.95,Math.PI*2.05);ctx.stroke();
+      ctx.beginPath();ctx.arc(cx,Math.max(8,cy-R-7),4.2,0,TAU);ctx.strokeStyle=rgba(c.hi,.5);ctx.lineWidth=.95;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(cx,Math.max(1,cy-R-15));ctx.lineTo(cx+3.6,cy-R-9.5);ctx.lineTo(cx-3.6,cy-R-9.5);ctx.closePath();ctx.fillStyle=M;ctx.fill();
+      [-1,1].forEach(function(d){
+        ctx.beginPath();ctx.moveTo(cx+d*(R*.84),cy+R*.35);
+        ctx.quadraticCurveTo(cx+d*(R*.9),podY-4,cx+d*(w*.24),podY+18);
+        ctx.strokeStyle=rgba(M,.55);ctx.lineWidth=1.2;ctx.setLineDash([3,3]);ctx.stroke();
+      });
+      ctx.setLineDash([]);ctx.restore();
+    }else if(frame==='thorn'){
+      ctx.save();
+      [-1,1].forEach(function(d){
+        ctx.beginPath();ctx.moveTo(cx+d*10,cy-R-2);ctx.quadraticCurveTo(cx+d*(R*.65),cy-R-9,cx+d*(R*.95),cy-R*.48);
+        glow(ctx,c.main,c.glow,1.6,8);
+        ctx.beginPath();ctx.moveTo(cx+d*(R*.92),cy+R*.38);ctx.quadraticCurveTo(cx+d*(R*.75),podY+6,cx+d*(w*.28),podY+16);
+        ctx.strokeStyle=rgba(c.main,.62);ctx.lineWidth=1.3;ctx.stroke();
+      });
+      star4(ctx,cx,Math.max(6,cy-R-8),7.5,2.1);ctx.fillStyle=c.hi;ctx.fill();
+      ctx.restore();
+    }else if(frame==='crescent'){
+      ctx.save();
+      ctx.beginPath();ctx.arc(cx,cy,R+7,Math.PI*1.12,Math.PI*1.88);glow(ctx,c.hi,c.glow,1.9,9);
+      ctx.beginPath();ctx.arc(cx,Math.max(9,cy-R-7),7.5,0,TAU);ctx.arc(cx+3.5,Math.max(7,cy-R-9),6.8,0,TAU,true);
+      ctx.fillStyle=c.hi;ctx.fill('evenodd');
+      ctx.beginPath();ctx.moveTo(cx,cy+R+3);ctx.lineTo(cx,Math.min(h-24,podY+28));
+      ctx.strokeStyle=rgba(c.main,.55);ctx.lineWidth=1.2;ctx.stroke();
+      [-1,1].forEach(function(d){hexagon(ctx,cx+d*(R*.76),cy+R*.66,4.8,Math.PI/6);ctx.strokeStyle=rgba(c.hi,.5);ctx.lineWidth=1;ctx.stroke();});
+      ctx.restore();
+    }else if(frame==='vine'){
+      ctx.save();
+      [-1,1].forEach(function(d){
+        ctx.beginPath();ctx.moveTo(cx+d*(R*.72),cy-R*.72);
+        ctx.bezierCurveTo(cx+d*Math.min(R*1.14,cx-2),cy,cx+d*Math.min(R*1.02,cx-2),cy+R*.9,cx+d*(w*.14),podY+22);
+        ctx.strokeStyle=rgba(c.main,.72);ctx.lineWidth=1.5;ctx.stroke();
+        for(var k=0;k<3;k++){
+          var a=(k*.45-.2)*d,lx=cx+d*(R*.96-k*5),ly=cy+k*(R*.4);
+          ctx.save();ctx.translate(lx,ly);ctx.rotate(a+(d>0?.5:Math.PI-.5));
+          ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(4,-3.2,8,0);ctx.quadraticCurveTo(4,3.2,0,0);
+          ctx.fillStyle=rgba(c.hi,.78);ctx.fill();ctx.restore();
+        }
+      });
+      ctx.restore();
+    }else if(frame==='rune'){
+      ctx.save();
+      var rr=Math.min(R+9,cx-4);ctx.beginPath();ctx.arc(cx,cy,rr,0,TAU);ctx.strokeStyle=rgba(c.main,.38);ctx.lineWidth=1;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([]);
+      [-1,1].forEach(function(d){
+        ctx.beginPath();ctx.moveTo(cx+d*(R*.58),cy+R*.82);ctx.lineTo(cx+d*(w*.27),podY+18);
+        ctx.strokeStyle=rgba(c.hi,.5);ctx.lineWidth=1.1;ctx.stroke();
+        star4(ctx,cx+d*rr,cy,4.5,1.4);ctx.fillStyle=c.hi;ctx.fill();
+      });
+      ctx.restore();
+    }else if(frame==='brass'){
+      ctx.save();
+      ctx.beginPath();ctx.arc(cx,cy,R+8,Math.PI*.12,Math.PI*.88);ctx.strokeStyle=rgba(M,.62);ctx.lineWidth=1.4;ctx.stroke();
+      [-1,1].forEach(function(d){
+        var gx=cx+d*(R*.86),gy=cy-R*.64;
+        gear(ctx,gx,gy,8,8,d*.3);ctx.fillStyle=c.deep;ctx.fill();ctx.strokeStyle=M;ctx.lineWidth=1;ctx.stroke();
+        ctx.beginPath();ctx.arc(gx,gy,2.1,0,TAU);ctx.fillStyle=M;ctx.fill();
+        ctx.beginPath();ctx.moveTo(cx+d*(R*.86),cy+R*.48);ctx.lineTo(cx+d*(w*.35),podY+18);
+        ctx.strokeStyle=rgba(M,.52);ctx.lineWidth=1.1;ctx.stroke();
+      });
+      ctx.restore();
+    }else{
+      ctx.save();
+      ctx.beginPath();ctx.arc(cx,cy,R+7,Math.PI*1.15,Math.PI*1.85);ctx.strokeStyle=rgba(c.main,.5);ctx.lineWidth=1.3;ctx.stroke();
+      star4(ctx,cx,Math.max(6,cy-R-7),6.5,1.8);ctx.fillStyle=c.hi;ctx.fill();
+      ctx.restore();
+    }
+  }
+
   function create(options){
     options=options||{};
     var dashboard=options.dashboard,execute=options.execute,root=options.root||document.documentElement;
@@ -355,26 +393,28 @@
     function light(){return root.getAttribute('data-theme')==='light';}
     function still(){return!!(media&&media.matches);}
     function visible(){return!document.hidden&&dashboard.getClientRects().length>0;}
-    // 標題字實際的寬度與字級（畫面像素）換成繪圖單位：左右各留 14px、上下各留 4px。
-    function titleFit(heading,k){
-      var size=parseFloat(getComputedStyle(heading).fontSize)||12,range=document.createRange();
-      range.selectNodeContents(heading);
-      var width=range.getBoundingClientRect().width;
-      return{hw:(width/2+14)/k,hh:(size/2+4)/k};
-    }
     function drawFrame(){
-      var rect=dashboard.getBoundingClientRect(),heading=dashboard.querySelector('.dashboard-heading');
-      var hy=heading?heading.offsetTop+heading.offsetHeight/2:24,isLight=light();
+      var rect=dashboard.getBoundingClientRect();
+      var slimB=!!(dashboard.closest&&dashboard.closest('#battle-view.bl[data-bl-mode="tall"]'));
+      var isLight=light();
       // 畫布可能比儀表板大（CSS 往外留邊）：框仍依儀表板的大小與位置畫，凸出的裝飾畫進留邊。
       var fb=frame.getBoundingClientRect(),bx=rect.left-fb.left,by=rect.top-fb.top;
+      var er=slimB?execute.getBoundingClientRect():null;
+      var rCy=er&&er.height?(er.top+er.height/2-rect.top):rect.height*.34;
+      var rR=er&&er.width?(er.width/2):rect.width*.42;
       art=readArt();
-      var key=[Math.round(rect.width),Math.round(rect.height),Math.round(fb.width),Math.round(fb.height),view.color,isLight,Math.round(hy),heading?heading.textContent:'',art.scale,art.inner].join('|');
+      var key=[Math.round(rect.width),Math.round(rect.height),Math.round(fb.width),Math.round(fb.height),view.color,isLight,slimB,slimB?Math.round(rCy):'',slimB?Math.round(rR):'',art.scale,art.inner].join('|');
       if(key===frameKey||!rect.width)return;
       frameKey=key;
-      var f=fit(frame),p=palette(view.color,isLight),k=art.scale?Math.max(.5,rect.width/424):1,w=rect.width/k,h=rect.height/k,m=w<360?7:9;
-      f.ctx.save();f.ctx.translate(bx,by);f.ctx.scale(k,k);
-      (FRAMES[p.frame]||FRAMES.plain)(f.ctx,w,h,p.c,m);
-      if(heading&&heading.textContent)drawTitlePlate(f.ctx,w/2,hy/k,w,p.c,p.frame,titleFit(heading,k));
+      var f=fit(frame),p=palette(view.color,isLight);
+      f.ctx.save();f.ctx.translate(bx,by);
+      if(slimB){
+        drawFramelessAura(f.ctx,rect.width,rect.height,p.c,p.frame,rCy,rR);
+      }else{
+        var k=art.scale?Math.max(.5,rect.width/424):1,w=rect.width/k,h=rect.height/k,m=w<360?7:9;
+        f.ctx.scale(k,k);
+        (FRAMES[p.frame]||FRAMES.plain)(f.ctx,w,h,p.c,m);
+      }
       f.ctx.restore();
     }
     function drawRing(t){
@@ -431,10 +471,11 @@
     var observer=window.ResizeObserver?new ResizeObserver(refresh):null;
     if(observer){observer.observe(dashboard);observer.observe(ring);}
     var themeObserver=window.MutationObserver?new MutationObserver(refresh):null;
-    if(themeObserver)themeObserver.observe(root,{attributes:true,attributeFilter:['data-theme']});
-    // 標題橫牌依字寬畫：網路字體載完後字寬會變，重畫一次。
-    var fonts=document.fonts&&document.fonts.addEventListener?document.fonts:null;
-    if(fonts)fonts.addEventListener('loadingdone',refresh);
+    if(themeObserver){
+      themeObserver.observe(root,{attributes:true,attributeFilter:['data-theme']});
+      var bv=dashboard.closest&&dashboard.closest('#battle-view');
+      if(bv)themeObserver.observe(bv,{attributes:true,attributeFilter:['data-bl-mode']});
+    }
     document.addEventListener('visibilitychange',start);
     if(media)(media.addEventListener?media.addEventListener('change',start):media.addListener(start));
     return{
@@ -453,7 +494,6 @@
         if(disposed)return;disposed=true;
         if(raf)cancelAnimationFrame(raf);raf=0;
         if(observer)observer.disconnect();if(themeObserver)themeObserver.disconnect();
-        if(fonts)fonts.removeEventListener('loadingdone',refresh);
         document.removeEventListener('visibilitychange',start);
         if(media)(media.removeEventListener?media.removeEventListener('change',start):media.removeListener(start));
         frame.remove();ring.remove();
