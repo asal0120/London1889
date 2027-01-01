@@ -37,6 +37,8 @@
 /assets/ui/refresh/map-scale-d13b2038.png
 # 待機動畫改用圖集（idle-atlas.webp），原本的 idle.webp 不上傳
 /assets/actors/*/idle.webp
+# 主角待機改用真像素圖集（idle-atlas-px.webp，2027-01-01），原本的 idle-atlas.webp 不上傳
+/assets/actors/pixel-idle-13-54-08-v1/idle-atlas.webp
 # 戰鬥立繪與背景改用 WebP（2026-11-14），原本的 PNG 不上傳
 /assets/actors/*/*-static.png
 /assets/actors/*/original.png

@@ -1284,7 +1284,7 @@ function faceActor(a,dir){a.face=dir;a.sprite.scale.x=dir*(a.mirror||1);}
 const GEM=new THREE.OctahedronGeometry(.1);
 function isBossCell(st,cellId){
   const enc=st&&st.encounters&&st.encounters.find(e=>!e.pending&&!e.cleared&&e.at===cellId);
-  return Boolean(enc&&enc.enemies.length&&enc.enemies.every(x=>x.role==='boss'));
+  return Boolean(enc&&enc.enemies.length&&enc.enemies.some(x=>x.role==='boss'));
 }
 function makeMarker(kind,boss){
   const cat=window.ExplorationActorAssets,g=new THREE.Group();let actor=null;
@@ -1347,7 +1347,7 @@ function syncBossIndicator(){
   if(!host||!host.bossArrow)return;
   const el=host.bossArrow,st=game.state;
   if(overviewMode||!st||st.phase!=='explore'||!actors){el.hidden=true;return;}
-  const visibleBosses=st.encounters.filter(e=>!e.pending&&!e.cleared&&e.enemies.every(x=>x.role==='boss')&&st.cells[e.at]&&st.cells[e.at].seen);
+  const visibleBosses=st.encounters.filter(e=>!e.pending&&!e.cleared&&e.enemies.some(x=>x.role==='boss')&&st.cells[e.at]&&st.cells[e.at].seen);
   if(!visibleBosses.length){el.hidden=true;return;}
   const P=actors.player.g.position;
   let chosen=null,bestDist=Infinity;
