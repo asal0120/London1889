@@ -371,6 +371,92 @@
     }
   }
 
+  // PC 寬版（2027-01-01 移植 wide-dashboard-preview）：不畫大矩形框，只畫包住施放環的色譜主框，
+  // 並從主框邊緣伸出連結臂，接到左側每一顆資源章（紫色是靈牌）的中心。cx、cy、rRing 是施放環的中心與半徑；
+  // arms 是各資源章中心（undead 為血契活屍，用紅色臂）；沒有資源章時依 fallback 角度畫短臂。
+  function drawCoreFrame(ctx,c,frame,cx,cy,rRing,arms,fallback){
+    var R=rRing*1.12,M=c.metal||c.hi,k,a,x,y;
+    // 左側資源章背後的暗暈，讓資源章在技能區淡出處仍讀得清楚。
+    var halo=ctx.createRadialGradient(cx-R*.95,cy,10,cx-R*.95,cy,R*1.25);
+    halo.addColorStop(0,c.light?'rgba(235,222,194,.62)':'rgba(11,10,14,.76)');halo.addColorStop(1,'rgba(11,10,14,0)');
+    ctx.fillStyle=halo;ctx.beginPath();ctx.arc(cx-R*.95,cy,R*1.25,0,TAU);ctx.fill();
+    ctx.save();ctx.lineWidth=3.2;ctx.lineCap='round';
+    function arm(sx,sy,ex,ey,undead){
+      ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);
+      ctx.strokeStyle=undead?(c.light?'rgba(184,41,30,.72)':'rgba(255,114,88,.85)'):rgba(M,c.light?.58:.65);ctx.stroke();
+      ctx.beginPath();ctx.arc(sx,sy,3.2,0,TAU);ctx.fillStyle=undead?'#ff9c7a':c.hi;ctx.fill();
+    }
+    if(arms.length)arms.forEach(function(t){
+      var an=Math.atan2(t.y-cy,t.x-cx);arm(cx+Math.cos(an)*R*.92,cy+Math.sin(an)*R*.92,t.x,t.y,t.undead);
+    });
+    else fallback.forEach(function(an){arm(cx-Math.cos(an)*R*.92,cy+Math.sin(an)*R*.92,cx-Math.cos(an)*R*1.22,cy+Math.sin(an)*R*1.22,false);});
+    ctx.restore();
+    // 主框底：深色（淺色紙面為紙色）漸層＋外投影。紅是八角血盾，其餘為圓盾。
+    function shape(r){
+      ctx.beginPath();
+      if(frame==='thorn')for(k=0;k<8;k++){a=k*TAU/8+Math.PI/8;ctx.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);}
+      else ctx.arc(cx,cy,r,0,TAU);
+      ctx.closePath();
+    }
+    var rim=frame==='thorn'?R*1.05:R*1.02;
+    ctx.save();ctx.shadowColor=c.light?'rgba(42,28,12,.24)':'rgba(0,0,0,.78)';ctx.shadowBlur=18;ctx.shadowOffsetY=6;
+    shape(rim);
+    var fill=ctx.createRadialGradient(cx,cy-R*.25,R*.12,cx,cy,R*1.08);
+    if(c.light){fill.addColorStop(0,'#fbf3e0');fill.addColorStop(.75,'#eedfc0');fill.addColorStop(1,'#dec9a0');}
+    else{fill.addColorStop(0,rgba(c.deep,.96));fill.addColorStop(.62,'#14131a');fill.addColorStop(1,'#0b0a0e');}
+    ctx.fillStyle=fill;ctx.fill();ctx.restore();
+    // 外緣雙線與各色裝飾。
+    shape(rim);
+    if(frame==='thorn'){ // 紅：八角血盾，八向血棘
+      glow(ctx,c.main,c.glow,2,10);
+      ctx.beginPath();ctx.arc(cx,cy,R*.93,0,TAU);ctx.strokeStyle=rgba(c.hi,.38);ctx.lineWidth=1;ctx.stroke();
+      for(k=0;k<8;k++){
+        a=k*TAU/8;x=cx+Math.cos(a)*R*.99;y=cy+Math.sin(a)*R*.99;var L=k%2?7:12;
+        ctx.beginPath();ctx.moveTo(x+Math.cos(a+1.57)*3.2,y+Math.sin(a+1.57)*3.2);ctx.lineTo(x+Math.cos(a)*L,y+Math.sin(a)*L);ctx.lineTo(x-Math.cos(a+1.57)*3.2,y-Math.sin(a+1.57)*3.2);ctx.closePath();
+        ctx.fillStyle=k%2?c.main:c.hi;ctx.fill();
+      }
+    }else if(frame==='rapier'){ // 藍：銀邊懷錶殼，頂端錶冠提環
+      glow(ctx,M,c.glow,2,6);
+      ctx.beginPath();ctx.arc(cx,cy,R*.95,0,TAU);ctx.strokeStyle=rgba(c.hi,.45);ctx.lineWidth=1;ctx.stroke();
+      y=cy-R*1.02-7;
+      ctx.beginPath();ctx.arc(cx,y,8,Math.PI*.95,Math.PI*2.05);ctx.strokeStyle=M;ctx.lineWidth=2;ctx.stroke();
+      ctx.beginPath();ctx.arc(cx,y,4.2,0,TAU);ctx.strokeStyle=rgba(c.hi,.65);ctx.lineWidth=1;ctx.stroke();
+      star4(ctx,cx+R*1.02,cy,7,2);ctx.fillStyle=M;ctx.fill();
+    }else if(frame==='vine'){ // 綠：雙圈花環，外緣藤葉
+      glow(ctx,c.main,c.glow,2,8);
+      ctx.beginPath();ctx.arc(cx,cy,R*.95,0,TAU);ctx.strokeStyle=rgba(c.hi,.45);ctx.lineWidth=1;ctx.stroke();
+      for(k=0;k<12;k++){
+        a=k*TAU/12;ctx.save();ctx.translate(cx+Math.cos(a)*R*1.03,cy+Math.sin(a)*R*1.03);ctx.rotate(a+(k%2?.8:-.8));
+        ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(5,-3.4,10,0);ctx.quadraticCurveTo(5,3.4,0,0);
+        ctx.fillStyle=k%2?rgba(c.main,.9):rgba(c.hi,.85);ctx.fill();ctx.restore();
+      }
+    }else if(frame==='crescent'){ // 黃：金環，頂端彎月，兩側六角飾點
+      glow(ctx,c.main,c.glow,2,9);
+      ctx.beginPath();ctx.arc(cx,cy,R*.95,0,TAU);ctx.strokeStyle=rgba(c.hi,.4);ctx.lineWidth=1;ctx.stroke();
+      ctx.beginPath();ctx.arc(cx,cy-R*1.03,9,0,TAU);ctx.arc(cx+4,cy-R*1.05,8.2,0,TAU,true);ctx.fillStyle=c.hi;ctx.fill('evenodd');
+      [-.4,.4].forEach(function(an){
+        hexagon(ctx,cx+Math.cos(an)*R*1.04,cy+Math.sin(an)*R*1.04,5.5,Math.PI/6);
+        ctx.fillStyle=c.deep;ctx.fill();ctx.strokeStyle=c.hi;ctx.lineWidth=1.2;ctx.stroke();
+      });
+    }else if(frame==='rune'){ // 紫：雙環魔陣，四向五芒封印扣
+      glow(ctx,c.main,c.glow,2,10);
+      ctx.beginPath();ctx.arc(cx,cy,R*.94,0,TAU);ctx.strokeStyle=rgba(c.hi,.45);ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.stroke();ctx.setLineDash([]);
+      [0,Math.PI/2,Math.PI,-Math.PI/2].forEach(function(an){
+        x=cx+Math.cos(an)*R*1.02;y=cy+Math.sin(an)*R*1.02;
+        ctx.beginPath();ctx.arc(x,y,7.5,0,TAU);ctx.fillStyle=c.deep;ctx.fill();ctx.strokeStyle=c.hi;ctx.lineWidth=1.1;ctx.stroke();
+        starN(ctx,x,y,5,5.2,2.1);ctx.lineWidth=.8;ctx.stroke();
+      });
+    }else if(frame==='brass'){ // 青：黃銅齒輪錶殼，一圈鉚釘，右上小齒輪
+      glow(ctx,M,rgba(M,.5),2.4,4);
+      ctx.beginPath();ctx.arc(cx,cy,R*.94,0,TAU);ctx.strokeStyle=rgba(M,.55);ctx.lineWidth=1;ctx.stroke();
+      ctx.fillStyle=M;
+      for(k=0;k<12;k++){a=k*TAU/12;ctx.beginPath();ctx.arc(cx+Math.cos(a)*R*.98,cy+Math.sin(a)*R*.98,2.2,0,TAU);ctx.fill();}
+      x=cx+R*.88;y=cy-R*.72;
+      gear(ctx,x,y,11,9,.2);ctx.fillStyle=c.deep;ctx.fill();ctx.strokeStyle=M;ctx.lineWidth=1.3;ctx.stroke();
+      ctx.beginPath();ctx.arc(x,y,3,0,TAU);ctx.fillStyle=M;ctx.fill();
+    }else glow(ctx,c.main,c.glow,1.8,6);
+  }
+
   function create(options){
     options=options||{};
     var dashboard=options.dashboard,execute=options.execute,root=options.root||document.documentElement;
@@ -393,23 +479,38 @@
     function light(){return root.getAttribute('data-theme')==='light';}
     function still(){return!!(media&&media.matches);}
     function visible(){return!document.hidden&&dashboard.getClientRects().length>0;}
+    // 寬版連結臂的終點：各資源章圖示（紫色為靈牌）的中心，以儀表板左上角為原點；隱藏的略過。
+    function satellites(rect){
+      var list=dashboard.querySelectorAll(view.color==='purple'?'.bl-spirit-pod':'.dashboard-resource:not(.resource-spacer) .resource-icon'),out=[];
+      for(var i=0;i<list.length;i++){
+        var r=list[i].getBoundingClientRect();
+        if(r.width&&r.height)out.push({x:r.left+r.width/2-rect.left,y:r.top+r.height/2-rect.top,undead:!!list[i].closest('#resource-undead')});
+      }
+      return out;
+    }
     function drawFrame(){
       var rect=dashboard.getBoundingClientRect();
-      var slimB=!!(dashboard.closest&&dashboard.closest('#battle-view.bl[data-bl-mode="tall"]'));
+      var mode=dashboard.closest&&dashboard.closest('#battle-view.bl'),slimB=!!mode&&mode.getAttribute('data-bl-mode')==='tall',wide=!!mode&&mode.getAttribute('data-bl-mode')==='wide';
       var isLight=light();
       // 畫布可能比儀表板大（CSS 往外留邊）：框仍依儀表板的大小與位置畫，凸出的裝飾畫進留邊。
       var fb=frame.getBoundingClientRect(),bx=rect.left-fb.left,by=rect.top-fb.top;
-      var er=slimB?execute.getBoundingClientRect():null;
+      var er=slimB||wide?execute.getBoundingClientRect():null;
+      var rCx=er&&er.width?(er.left+er.width/2-rect.left):rect.width*.66;
       var rCy=er&&er.height?(er.top+er.height/2-rect.top):rect.height*.34;
       var rR=er&&er.width?(er.width/2):rect.width*.42;
+      var arms=wide?satellites(rect):null;
       art=readArt();
-      var key=[Math.round(rect.width),Math.round(rect.height),Math.round(fb.width),Math.round(fb.height),view.color,isLight,slimB,slimB?Math.round(rCy):'',slimB?Math.round(rR):'',art.scale,art.inner].join('|');
+      var key=[Math.round(rect.width),Math.round(rect.height),Math.round(fb.width),Math.round(fb.height),view.color,isLight,slimB,wide,slimB||wide?Math.round(rCy):'',slimB||wide?Math.round(rR):'',wide?Math.round(rCx):'',
+        arms?arms.map(function(t){return Math.round(t.x)+','+Math.round(t.y)+(t.undead?'u':'');}).join(';'):'',art.scale,art.inner].join('|');
       if(key===frameKey||!rect.width)return;
       frameKey=key;
       var f=fit(frame),p=palette(view.color,isLight);
       f.ctx.save();f.ctx.translate(bx,by);
       if(slimB){
         drawFramelessAura(f.ctx,rect.width,rect.height,p.c,p.frame,rCy,rR);
+      }else if(wide){
+        var one=!!dashboard.querySelector('.dashboard-resource.resource-spacer');
+        drawCoreFrame(f.ctx,p.c,p.frame,rCx,rCy,rR,arms,view.color==='purple'?[-.68,0,.68]:one?[0]:[-.52,.52]);
       }else{
         var k=art.scale?Math.max(.5,rect.width/424):1,w=rect.width/k,h=rect.height/k,m=w<360?7:9;
         f.ctx.scale(k,k);
@@ -573,7 +674,7 @@
       dispose:function(){if(disposed)return;disposed=true;if(raf)cancelAnimationFrame(raf);stop();cv.remove();}
     };
   }
-  // 選中招式 → 目標的虛線；招式卡捲出可視範圍時隱藏。
+  // 選中招式 → 目標的虛線；招式卡捲出可視範圍時隱藏。from 可以是陣列：取第一個看得見的（紫色在寬版從儀表板靈牌出發）。
   function createFlow(options){
     options=options||{};
     var host=options.host,root=options.root||document.documentElement;
@@ -584,6 +685,7 @@
     function draw(){
       raf=0;if(disposed)return;
       var hb=host.getBoundingClientRect(),from=view.from;
+      if(Array.isArray(from))from=from.filter(function(el){return el&&el.isConnected&&el.getBoundingClientRect().width>0;})[0]||null;
       svg.setAttribute('viewBox','0 0 '+Math.max(1,hb.width).toFixed(1)+' '+Math.max(1,hb.height).toFixed(1));
       if(!view.on||!from||!from.isConnected||!view.to.length){svg.innerHTML='';return;}
       var fb=from.getBoundingClientRect(),x1=fb.left+fb.width/2-hb.left,y1=fb.top-hb.top+4,clip=from.closest('.skill-hand');
