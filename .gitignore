@@ -42,6 +42,11 @@
 /assets/actors/*/original.png
 /scene/*.png
 
+# 相簿清單（FRONTEND_CONFIG.albumUrl）：記錄解鎖條件與圖片網址，圖片放在別的倉庫
+!/album/
+/album/*
+!/album/cg-data.json
+
 # 開局頁（放在正則裡）讀的玩家立繪與色譜背景
 !/start/
 /start/*

@@ -7308,6 +7308,8 @@ var NewCardAlbumData = (function () {
             { label: '亲密经验', items: [{ key: '接吻', label: '接吻' }, { key: '胸部', label: '胸部' }, { key: '爱抚', label: '爱抚' }, { key: '插入', label: '插入' }, { key: '菊穴', label: '菊穴' }] }
         ],
         album: {"companion-1": [], "companion-2": [], "companion-3": [], "companion-4": [], "companion-5": []},
+        // 外部相簿清单：相对路径以卡片所在的资料夹为准（测试时 GitHub Pages、正式时 jsDelivr）。读不到时保留上面的内置清单。
+        albumUrl: './album/cg-data.json',
         albumPortraits: {"companion-1": {"phone": {"left": -21.5, "top": 15.6, "height": 84.1}, "wide": {"center": 50, "bottom": 0, "height": 98.9}}, "companion-2": {"phone": {"left": -19.9, "top": 16.3, "height": 84.0}, "wide": {"center": 50, "bottom": 0, "height": 98.9}}, "companion-3": {"phone": {"left": -22.6, "top": 16.6, "height": 82.4}, "wide": {"center": 50, "bottom": 0, "height": 98.9}}, "companion-4": {"phone": {"left": -22.3, "top": 16.2, "height": 83.8}, "wide": {"center": 50, "bottom": 0, "height": 98.9}}, "companion-5": {"phone": {"left": -14.4, "top": 17.6, "height": 82.5}, "wide": {"center": 50, "bottom": 0, "height": 98.9}}}
     };
     var mountSequence = 0;
@@ -11720,7 +11722,13 @@ var NewCardAlbumData = (function () {
             if (typeof context.onUpdate === 'function') albumUnsubscribe = context.onUpdate(function (state) {
                 if (!state || !state.streaming) { refreshAlbum(); refreshMvu(); }
             });
-            if (context.albumUrl) loadAlbum(context.albumUrl);
+            // 外部清单（2027-01-01）：宿主给的 albumUrl 优先，否则用 FRONTEND_CONFIG.albumUrl；读到就整份取代内置清单。
+            // 相对路径以卡片所在的资料夹为准（context.assetBase），不用 iframe 的 baseURI（那是酒馆页面）。
+            var albumSource = context.albumUrl || FRONTEND_CONFIG.albumUrl;
+            if (typeof albumSource === 'string' && albumSource.trim()) {
+                try { albumSource = new view.URL(albumSource.trim(), context.assetBase || view.location.href).href; } catch (_) {}
+                loadAlbum(albumSource);
+            }
         }
         /* END_FRONTEND_ALBUM */
 

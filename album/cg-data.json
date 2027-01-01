@@ -1,0 +1,796 @@
+{
+  "companion-1": [
+    {
+      "id": "debug-01",
+      "slot": 1,
+      "title": "前作 CG 01（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Aina/Ainacover01.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Aina/Aina01.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "插入经验>=1",
+      "unlockVar": "队友.莉泽.NSFW.亲密经验.插入",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-02",
+      "slot": 2,
+      "title": "前作 CG 02（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Aina/Ainacover02.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Aina/Aina02.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "插入经验>=3",
+      "unlockVar": "队友.莉泽.NSFW.亲密经验.插入",
+      "unlockOperator": ">=",
+      "unlockValue": 3
+    },
+    {
+      "id": "debug-03",
+      "slot": 3,
+      "title": "前作 CG 03（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Aina/Ainacover03.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Aina/Aina03.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "足交经验>=1",
+      "unlockVar": "队友.莉泽.NSFW.侍奉经验.足",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-04",
+      "slot": 4,
+      "title": "前作 CG 04（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Aina/Ainacover04.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Aina/Aina04.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "口交经验>=1",
+      "unlockVar": "队友.莉泽.NSFW.侍奉经验.口",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-05",
+      "slot": 5,
+      "title": "前作 CG 05（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Aina/Ainacover05.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Aina/Aina05.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "手交经验>=1",
+      "unlockVar": "队友.莉泽.NSFW.侍奉经验.手",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-06",
+      "slot": 6,
+      "title": "前作 CG 06（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Aina/Ainacover06.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Aina/Aina06.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "手交经验>=3",
+      "unlockVar": "队友.莉泽.NSFW.侍奉经验.手",
+      "unlockOperator": ">=",
+      "unlockValue": 3
+    },
+    {
+      "id": "debug-07",
+      "slot": 7,
+      "title": "前作 CG 07（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Aina/Ainacover07.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Aina/Aina07.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "插入经验>=5",
+      "unlockVar": "队友.莉泽.NSFW.亲密经验.插入",
+      "unlockOperator": ">=",
+      "unlockValue": 5
+    },
+    {
+      "id": "debug-08",
+      "slot": 8,
+      "title": "前作 CG 08（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Aina/Ainacover08.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Aina/Aina08.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "插入经验>=7",
+      "unlockVar": "队友.莉泽.NSFW.亲密经验.插入",
+      "unlockOperator": ">=",
+      "unlockValue": 7
+    },
+    {
+      "id": "debug-09",
+      "slot": 9,
+      "title": "前作 CG 09（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Aina/Ainacover09.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Aina/Aina09.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "插入经验>=10",
+      "unlockVar": "队友.莉泽.NSFW.亲密经验.插入",
+      "unlockOperator": ">=",
+      "unlockValue": 10
+    },
+    {
+      "id": "debug-10",
+      "slot": 10,
+      "title": "前作 CG 10（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Aina/Ainacover10.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Aina/Aina10.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "插入经验>=15",
+      "unlockVar": "队友.莉泽.NSFW.亲密经验.插入",
+      "unlockOperator": ">=",
+      "unlockValue": 15
+    },
+    {
+      "id": "debug-11",
+      "slot": 11,
+      "title": "前作 CG 11（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Aina/Ainacover11.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Aina/Aina11.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "乳交经验>=1",
+      "unlockVar": "队友.莉泽.NSFW.侍奉经验.乳",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-12",
+      "slot": 12,
+      "title": "前作 CG 12（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Aina/Ainacover12.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Aina/Aina12.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "爱抚经验>=1",
+      "unlockVar": "队友.莉泽.NSFW.亲密经验.爱抚",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    }
+  ],
+  "companion-2": [
+    {
+      "id": "debug-01",
+      "slot": 1,
+      "title": "前作 CG 01（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Del/Delcover01.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Del/Del01.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "口交经验>=1",
+      "unlockVar": "队友.蒂安娜.NSFW.侍奉经验.口",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-02",
+      "slot": 2,
+      "title": "前作 CG 02（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Del/Delcover02.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Del/Del02.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "爱抚经验>=1",
+      "unlockVar": "队友.蒂安娜.NSFW.亲密经验.爱抚",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-03",
+      "slot": 3,
+      "title": "前作 CG 03（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Del/Delcover03.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Del/Del03.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "插入经验>=1",
+      "unlockVar": "队友.蒂安娜.NSFW.亲密经验.插入",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-04",
+      "slot": 4,
+      "title": "前作 CG 04（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Del/Delcover04.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Del/Del04.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "足交经验>=1",
+      "unlockVar": "队友.蒂安娜.NSFW.侍奉经验.足",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-05",
+      "slot": 5,
+      "title": "前作 CG 05（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Del/Delcover05.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Del/Del05.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "插入经验>=3",
+      "unlockVar": "队友.蒂安娜.NSFW.亲密经验.插入",
+      "unlockOperator": ">=",
+      "unlockValue": 3
+    },
+    {
+      "id": "debug-06",
+      "slot": 6,
+      "title": "前作 CG 06（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Del/Delcover06.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Del/Del06.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "插入经验>=5",
+      "unlockVar": "队友.蒂安娜.NSFW.亲密经验.插入",
+      "unlockOperator": ">=",
+      "unlockValue": 5
+    },
+    {
+      "id": "debug-07",
+      "slot": 7,
+      "title": "前作 CG 07（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Del/Delcover07.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Del/Del07.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "手交经验>=1",
+      "unlockVar": "队友.蒂安娜.NSFW.侍奉经验.手",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-08",
+      "slot": 8,
+      "title": "前作 CG 08（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Del/Delcover08.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Del/Del08.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "乳交经验>=1",
+      "unlockVar": "队友.蒂安娜.NSFW.侍奉经验.乳",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-09",
+      "slot": 9,
+      "title": "前作 CG 09（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Del/Delcover09.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Del/Del09.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "肛交经验>=1",
+      "unlockVar": "队友.蒂安娜.NSFW.亲密经验.菊穴",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-10",
+      "slot": 10,
+      "title": "前作 CG 10（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Del/Delcover10.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Del/Del10.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "插入经验>=7",
+      "unlockVar": "队友.蒂安娜.NSFW.亲密经验.插入",
+      "unlockOperator": ">=",
+      "unlockValue": 7
+    },
+    {
+      "id": "debug-11",
+      "slot": 11,
+      "title": "前作 CG 11（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Del/Delcover11.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Del/Del11.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "插入经验>=10",
+      "unlockVar": "队友.蒂安娜.NSFW.亲密经验.插入",
+      "unlockOperator": ">=",
+      "unlockValue": 10
+    }
+  ],
+  "companion-3": [
+    {
+      "id": "debug-01",
+      "slot": 1,
+      "title": "前作 CG 01（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Min/Mincover01.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Min/Min01.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "足交经验>=1",
+      "unlockVar": "队友.格蕾.NSFW.侍奉经验.足",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-02",
+      "slot": 2,
+      "title": "前作 CG 02（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Min/Mincover02.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Min/Min02.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "插入经验>=1",
+      "unlockVar": "队友.格蕾.NSFW.亲密经验.插入",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-03",
+      "slot": 3,
+      "title": "前作 CG 03（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Min/Mincover03.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Min/Min03.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "手交经验>=1",
+      "unlockVar": "队友.格蕾.NSFW.侍奉经验.手",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-04",
+      "slot": 4,
+      "title": "前作 CG 04（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Min/Mincover04.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Min/Min04.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "插入经验>=3",
+      "unlockVar": "队友.格蕾.NSFW.亲密经验.插入",
+      "unlockOperator": ">=",
+      "unlockValue": 3
+    },
+    {
+      "id": "debug-05",
+      "slot": 5,
+      "title": "前作 CG 05（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Min/Mincover05.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Min/Min05.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "插入经验>=5",
+      "unlockVar": "队友.格蕾.NSFW.亲密经验.插入",
+      "unlockOperator": ">=",
+      "unlockValue": 5
+    },
+    {
+      "id": "debug-06",
+      "slot": 6,
+      "title": "前作 CG 06（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Min/Mincover06.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Min/Min06.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "口交经验>=1",
+      "unlockVar": "队友.格蕾.NSFW.侍奉经验.口",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-07",
+      "slot": 7,
+      "title": "前作 CG 07（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Min/Minorucover07.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Min/Minoru07.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "手交经验>=1",
+      "unlockVar": "队友.格蕾.NSFW.侍奉经验.手",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-08",
+      "slot": 8,
+      "title": "前作 CG 08（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Min/Minorucover08.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Min/Minoru08.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "爱抚经验>=1",
+      "unlockVar": "队友.格蕾.NSFW.亲密经验.爱抚",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-09",
+      "slot": 9,
+      "title": "前作 CG 09（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Min/Minorucover09.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Min/Minoru09.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "肛交经验>=1",
+      "unlockVar": "队友.格蕾.NSFW.亲密经验.菊穴",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-10",
+      "slot": 10,
+      "title": "前作 CG 10（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Min/Minorucover10.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Min/Minoru10.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "插入经验>=7",
+      "unlockVar": "队友.格蕾.NSFW.亲密经验.插入",
+      "unlockOperator": ">=",
+      "unlockValue": 7
+    },
+    {
+      "id": "debug-11",
+      "slot": 11,
+      "title": "前作 CG 11（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Min/Minorucover11.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Min/Minoru11.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "插入经验>=10",
+      "unlockVar": "队友.格蕾.NSFW.亲密经验.插入",
+      "unlockOperator": ">=",
+      "unlockValue": 10
+    }
+  ],
+  "companion-4": [
+    {
+      "id": "debug-01",
+      "slot": 1,
+      "title": "前作 CG 01（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Fregga/Freggacover01.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Fregga/Fregga01.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "插入经验>=1",
+      "unlockVar": "队友.纱夜.NSFW.亲密经验.插入",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-02",
+      "slot": 2,
+      "title": "前作 CG 02（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Fregga/Freggacover02.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Fregga/Fregga02.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "插入经验>=3",
+      "unlockVar": "队友.纱夜.NSFW.亲密经验.插入",
+      "unlockOperator": ">=",
+      "unlockValue": 3
+    },
+    {
+      "id": "debug-03",
+      "slot": 3,
+      "title": "前作 CG 03（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Fregga/Freggacover03.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Fregga/Fregga03.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "手交经验>=1",
+      "unlockVar": "队友.纱夜.NSFW.侍奉经验.手",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-04",
+      "slot": 4,
+      "title": "前作 CG 04（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Fregga/Freggacover04.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Fregga/Fregga04.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "口交经验>=1",
+      "unlockVar": "队友.纱夜.NSFW.侍奉经验.口",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-05",
+      "slot": 5,
+      "title": "前作 CG 05（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Fregga/Freggacover05.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Fregga/Fregga05.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "乳交经验>=1",
+      "unlockVar": "队友.纱夜.NSFW.侍奉经验.乳",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-06",
+      "slot": 6,
+      "title": "前作 CG 06（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Fregga/Freggacover06.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Fregga/Fregga06.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "插入经验>=5",
+      "unlockVar": "队友.纱夜.NSFW.亲密经验.插入",
+      "unlockOperator": ">=",
+      "unlockValue": 5
+    },
+    {
+      "id": "debug-07",
+      "slot": 7,
+      "title": "前作 CG 07（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Fregga/Freggacover07.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Fregga/Fregga07.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "足入经验>=1",
+      "unlockVar": "队友.纱夜.NSFW.侍奉经验.足",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-08",
+      "slot": 8,
+      "title": "前作 CG 08（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Fregga/Freggacover08.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Fregga/Fregga08.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "爱抚经验>=1",
+      "unlockVar": "队友.纱夜.NSFW.亲密经验.爱抚",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-09",
+      "slot": 9,
+      "title": "前作 CG 09（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Fregga/Freggacover09.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Fregga/Fregga09.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "肛交经验>=1",
+      "unlockVar": "队友.纱夜.NSFW.亲密经验.菊穴",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-10",
+      "slot": 10,
+      "title": "前作 CG 10（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Fregga/Freggacover10.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Fregga/Fregga10.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "插入经验>=7",
+      "unlockVar": "队友.纱夜.NSFW.亲密经验.插入",
+      "unlockOperator": ">=",
+      "unlockValue": 7
+    },
+    {
+      "id": "debug-11",
+      "slot": 11,
+      "title": "前作 CG 11（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Fregga/Freggacover11.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Fregga/Fregga11.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "插入经验>=10",
+      "unlockVar": "队友.纱夜.NSFW.亲密经验.插入",
+      "unlockOperator": ">=",
+      "unlockValue": 10
+    }
+  ],
+  "companion-5": [
+    {
+      "id": "debug-01",
+      "slot": 1,
+      "title": "前作 CG 01（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Rin/Rincover01.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Rin/Rin01.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "口交经验>=1",
+      "unlockVar": "队友.薇薇安.NSFW.侍奉经验.口",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-02",
+      "slot": 2,
+      "title": "前作 CG 02（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Rin/Rincover02.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Rin/Rin02.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "插入经验>=1",
+      "unlockVar": "队友.薇薇安.NSFW.亲密经验.插入",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-03",
+      "slot": 3,
+      "title": "前作 CG 03（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Rin/Rincover03.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Rin/Rin03.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "足交经验>=1",
+      "unlockVar": "队友.薇薇安.NSFW.侍奉经验.足",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-04",
+      "slot": 4,
+      "title": "前作 CG 04（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Rin/Rincover04.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Rin/Rin04.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "手交经验>=1",
+      "unlockVar": "队友.薇薇安.NSFW.侍奉经验.手",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-05",
+      "slot": 5,
+      "title": "前作 CG 05（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Rin/Rincover05.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Rin/Rin05.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "插入经验>=3",
+      "unlockVar": "队友.薇薇安.NSFW.亲密经验.插入",
+      "unlockOperator": ">=",
+      "unlockValue": 3
+    },
+    {
+      "id": "debug-06",
+      "slot": 6,
+      "title": "前作 CG 06（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Rin/Rincover06.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Rin/Rin06.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "插入经验>=5",
+      "unlockVar": "队友.薇薇安.NSFW.亲密经验.插入",
+      "unlockOperator": ">=",
+      "unlockValue": 5
+    },
+    {
+      "id": "debug-07",
+      "slot": 7,
+      "title": "前作 CG 07（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Rin/Rincover07.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Rin/Rin07.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "乳交经验>=1",
+      "unlockVar": "队友.薇薇安.NSFW.侍奉经验.乳",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-08",
+      "slot": 8,
+      "title": "前作 CG 08（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Rin/Rincover08.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Rin/Rin08.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "爱抚经验>=1",
+      "unlockVar": "队友.薇薇安.NSFW.亲密经验.爱抚",
+      "unlockOperator": ">=",
+      "unlockValue": 1
+    },
+    {
+      "id": "debug-09",
+      "slot": 9,
+      "title": "前作 CG 09（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Rin/Rincover09.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Rin/Rin09.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "插入经验>=7",
+      "unlockVar": "队友.薇薇安.NSFW.亲密经验.插入",
+      "unlockOperator": ">=",
+      "unlockValue": 7
+    },
+    {
+      "id": "debug-10",
+      "slot": 10,
+      "title": "前作 CG 10（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Rin/Rincover10.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Rin/Rin10.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "插入经验>=10",
+      "unlockVar": "队友.薇薇安.NSFW.亲密经验.插入",
+      "unlockOperator": ">=",
+      "unlockValue": 10
+    },
+    {
+      "id": "debug-11",
+      "slot": 11,
+      "title": "前作 CG 11（除错）",
+      "cover": "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Rin/Rincover11.webp",
+      "images": [
+        "https://raw.githubusercontent.com/asal0120/st-rpg-chain-cg/refs/heads/main/CG/Rin/Rin11.webp"
+      ],
+      "lockedTitle": "特殊CG尚未解锁",
+      "unlockHint": "插入经验>=15",
+      "unlockVar": "队友.薇薇安.NSFW.亲密经验.插入",
+      "unlockOperator": ">=",
+      "unlockValue": 15
+    }
+  ]
+}
