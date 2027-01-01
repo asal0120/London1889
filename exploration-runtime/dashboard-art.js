@@ -466,6 +466,9 @@
     frame.className='dashboard-frame';ring.className='spectrum-ring';
     frame.setAttribute('aria-hidden','true');ring.setAttribute('aria-hidden','true');
     dashboard.insertBefore(frame,dashboard.firstChild);execute.appendChild(ring);
+    // data-framed＝「外框畫布在儀表板裡」。寬版儀表板的樣式用它判斷，不用 :has(> .dashboard-frame)：
+    // 35 條 :has() 讓戰鬥畫面出現前多花約 15 毫秒（2027-01-01 在 320 試玩頁量測）。
+    dashboard.setAttribute('data-framed','');
     // 遊戲自己的「介面動態」設定（motion.js），不跟隨系統的減少動態效果。
     var media=(window.ExplorationMotion?window.ExplorationMotion.query('ui'):{matches:false,addEventListener:function(){},removeEventListener:function(){}});
     var view={color:'basic',cost:0,costMax:0,pending:0,ready:false,pips:null};
@@ -597,7 +600,7 @@
         if(observer)observer.disconnect();if(themeObserver)themeObserver.disconnect();
         document.removeEventListener('visibilitychange',start);
         if(media)(media.removeEventListener?media.removeEventListener('change',start):media.removeListener(start));
-        frame.remove();ring.remove();
+        frame.remove();ring.remove();dashboard.removeAttribute('data-framed');
       }
     };
   }

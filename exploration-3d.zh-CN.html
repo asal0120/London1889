@@ -2027,6 +2027,7 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 }
 
 /* ---------- 宽版仪表板（2027-01-01 移植 wide-dashboard-preview 的 C1＋T1a） ----------
+   这一段用 [data-framed]（dashboard-art.js 放入外框画布时设定）代替 :has(> .dashboard-frame)，两者权重相同、比较快。
    仪表栏缩为 32%；血条暗带横跨整列，仪表板从血条上缘往下叠（T1a）。大矩形框改为只包施放环的色谱主框（dashboard-art.js 画），
    资源章嵌在主框左侧，紫色灵牌沿左弧排列。由上而下：施放环 → Cost（C1，放在环的 Cost 弧下方，不遮住闪烁的格子）
    → 蓝／青／紫的外挂列 → 结束回合（一律贴齐底部）。尺寸以仪表板宽度（cqi）计；仪表板高度约 108–113cqi。 */
@@ -2052,7 +2053,7 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
    结束回合尽量放大：高度取「仪表板高度扣掉 Cost 以上与外挂列」剩下的空间（100% 是仪表板高度），并设上下限。
    --wd-cost-bottom 是 Cost 胶囊的下缘（胶囊高约 10px＋数字行高）；没有外挂列时结束回合接在它下方。
    资源章以施放环中心（--wd-ring-cy）为准，--wd-sat-1／--wd-sat-2 是第一、第二颗的上下偏移。 */
-.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard:has(> .dashboard-frame) {
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-framed] {
   display: block; aspect-ratio: auto; height: auto; min-height: 236px; padding: 0; overflow: visible;
   --wd-cx: 66%; --wd-ring-top: 6cqi; --wd-ring-d: 61cqi;
   --wd-ring-cy: calc(var(--wd-ring-top) + var(--wd-ring-d) / 2);
@@ -2061,57 +2062,57 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
   --wd-cost-bottom: calc(var(--wd-ring-top) + var(--wd-ring-d) * .965 + 10px + max(19.95px, 7.98cqi)); --wd-end-tuck: .6cqi;
 }
 /* 蓝：指定机变最多两行，施放环缩小、上移；青、紫的外挂列只有一行（约 36–38px）。 */
-.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="blue"]:has(> .dashboard-frame) {
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="blue"][data-framed] {
   --wd-ring-top: 4cqi; --wd-ring-d: 54cqi; --wd-sat-1: -14.5cqi; --wd-sat-2: 13.5cqi;
 }
-.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="cyan"]:has(> .dashboard-frame) {
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="cyan"][data-framed] {
   --wd-ring-top: 5cqi; --wd-ring-d: 58cqi; --wd-sat-1: -15cqi; --wd-sat-2: 14.2cqi; --wd-end-h: clamp(13cqi, calc(100% - 73cqi - 46px), 22cqi);
 }
-.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="purple"]:has(> .dashboard-frame) { --wd-end-h: clamp(13cqi, calc(100% - 77cqi - 48px), 22cqi); }
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="purple"][data-framed] { --wd-end-h: clamp(13cqi, calc(100% - 77cqi - 48px), 22cqi); }
 /* 蓝的指定机变只在选到可指定的招式时出现：出现时结束回合缩短让出位置（高度有过渡、列淡入），其余时候放大。
    平时的上限比其他色低一些，出现与消失时大小变化不会太突然。 */
-.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="blue"]:has(> .dashboard-frame) { --wd-end-h: clamp(16cqi, calc(100% - 70cqi - 10px), 20cqi); }
-.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="blue"]:has(> #red-spend-controls:not([hidden])):has(> .dashboard-frame) { --wd-end-h: clamp(11cqi, calc(100% - 68cqi - 74px), 18cqi); }
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="blue"][data-framed] { --wd-end-h: clamp(16cqi, calc(100% - 70cqi - 10px), 20cqi); }
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="blue"]:has(> #red-spend-controls:not([hidden]))[data-framed] { --wd-end-h: clamp(11cqi, calc(100% - 68cqi - 74px), 18cqi); }
 
 .game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard > .dashboard-frame { pointer-events: none; }
-.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard:has(> .dashboard-frame) .combat-controls .spectrum-execute {
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-framed] .combat-controls .spectrum-execute {
   position: absolute; left: var(--wd-cx); top: var(--wd-ring-top); transform: translateX(-50%);
   width: var(--wd-ring-d); height: var(--wd-ring-d); max-width: none; margin: 0; z-index: 4;
 }
 
 /* Cost（C1）：施放环下缘的胶囊，上缘在环的 Cost 弧下方（弧的外缘约在直径 95% 处）。 */
-.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard:has(> .dashboard-frame) .spectrum-core .command-top {
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-framed] .spectrum-core .command-top {
   position: absolute; left: var(--wd-cx); top: calc(var(--wd-ring-top) + var(--wd-ring-d) * .965); transform: translateX(-50%);
   z-index: 7; padding: 0; margin: 0; pointer-events: none;
 }
-.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard:has(> .dashboard-frame) .spectrum-core .cost-label {
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-framed] .spectrum-core .cost-label {
   display: inline-flex; flex-direction: row; align-items: baseline; justify-content: center; gap: 5px; width: auto;
   padding: 3px 13px 4px; border-radius: 999px; white-space: nowrap;
   border: 1.4px solid color-mix(in srgb, var(--spectrum-accent) 78%, #fff);
   background: linear-gradient(180deg, color-mix(in srgb, var(--brown-04, #141210) 78%, var(--spectrum-accent)), #0b0c10);
   box-shadow: 0 4px 12px rgba(0, 0, 0, .72), 0 0 10px var(--spectrum-glow);
 }
-.game-shell[data-theme="light"] #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard:has(> .dashboard-frame) .spectrum-core .cost-label {
+.game-shell[data-theme="light"] #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-framed] .spectrum-core .cost-label {
   background: linear-gradient(180deg, #fffaf0, #eadbc0); border-color: var(--spectrum-accent); box-shadow: 0 3px 8px rgba(45, 30, 12, .22);
 }
-.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard:has(> .dashboard-frame) .spectrum-core .cost-label small { font-size: max(11px, 3.8cqi); letter-spacing: .1em; }
-.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard:has(> .dashboard-frame) .spectrum-core .cost-label b { font-size: max(19px, 7.6cqi); line-height: 1.05; }
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-framed] .spectrum-core .cost-label small { font-size: max(11px, 3.8cqi); letter-spacing: .1em; }
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-framed] .spectrum-core .cost-label b { font-size: max(19px, 7.6cqi); line-height: 1.05; }
 
 /* 结束回合：对齐施放环中线，尽量放大。没有外挂列（红、黄、绿、平时的蓝）时接在 Cost 正下方；
    有外挂列（青、紫常驻，蓝在指定机变出现时）时贴齐仪表板底部、外挂列在它上方。两种位置都用 top 表示，蓝色切换时可以平顺移动。 */
-.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard:has(> .dashboard-frame) #end-turn {
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-framed] #end-turn {
   position: absolute; left: var(--wd-cx); right: auto; top: calc(var(--wd-cost-bottom) + var(--wd-end-tuck)); bottom: auto; transform: translateX(-50%);
   width: var(--wd-end-w); height: var(--wd-end-h); padding: 0 4px;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   font-size: max(14px, 5.4cqi); letter-spacing: .14em; z-index: 6;
   transition: transform .15s, filter .15s, height .22s ease, top .22s ease-out;
 }
-.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard:is([data-spectrum="cyan"], [data-spectrum="purple"], [data-spectrum="blue"]:has(> #red-spend-controls:not([hidden]))):has(> .dashboard-frame) #end-turn {
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard:is([data-spectrum="cyan"], [data-spectrum="purple"], [data-spectrum="blue"]:has(> #red-spend-controls:not([hidden])))[data-framed] #end-turn {
   top: calc(100% - var(--wd-end-gap) - var(--wd-end-h));
 }
 /* 字放在书签缺口以上的部分置中（缺口在 76% 高）。 */
-.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard:has(> .dashboard-frame) #end-turn::after { content: ""; flex: 0 0 22%; }
-.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard:has(> .dashboard-frame) #end-turn:active:not(:disabled) { transform: translateX(-50%) translateY(2px); }
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-framed] #end-turn::after { content: ""; flex: 0 0 22%; }
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-framed] #end-turn:active:not(:disabled) { transform: translateX(-50%) translateY(2px); }
 
 /* 无法施放的原因：浮在仪表板顶缘。 */
 .game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard .pending-action {
@@ -2126,15 +2127,15 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 /* 资源章：圆形图示咬住主框左缘，名称与数值在左侧的铭牌上。只有一项资源（黄色平时、B 基础）时置中在环的左侧。 */
 .game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard .dashboard-resource.resource-spacer,
 .game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="purple"] .dashboard-resource { display: none; }
-.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard:has(> .dashboard-frame) .dashboard-resource {
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-framed] .dashboard-resource {
   position: absolute; left: 0; top: calc(var(--wd-ring-cy) + var(--wd-sat-1)); width: 47cqi; margin: 0; z-index: 6; transform: translateY(-50%);
 }
-.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard:has(> .dashboard-frame) .dashboard-resource:nth-child(2) { top: calc(var(--wd-ring-cy) + var(--wd-sat-2)); }
-.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard:has(> .dashboard-frame):has(.resource-spacer) .dashboard-resource:first-child { top: var(--wd-ring-cy); }
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-framed] .dashboard-resource:nth-child(2) { top: calc(var(--wd-ring-cy) + var(--wd-sat-2)); }
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-framed]:has(.resource-spacer) .dashboard-resource:first-child { top: var(--wd-ring-cy); }
 /* 红：赤痕在上（被动常驻），烈势在下、正下方接「投入 − n ＋」，看得出投入的是烈势。 */
-.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="red"]:has(> .dashboard-frame) .dashboard-resource:has(#resource-harvest) { top: calc(var(--wd-ring-cy) - 20.4cqi); }
-.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="red"]:has(> .dashboard-frame) .dashboard-resource:has(#resource-momentum) { top: calc(var(--wd-ring-cy) + 9.8cqi); }
-.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard:has(> .dashboard-frame) .resource-summary {
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="red"][data-framed] .dashboard-resource:has(#resource-harvest) { top: calc(var(--wd-ring-cy) - 20.4cqi); }
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="red"][data-framed] .dashboard-resource:has(#resource-momentum) { top: calc(var(--wd-ring-cy) + 9.8cqi); }
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-framed] .resource-summary {
   position: relative; display: grid; grid-template-columns: minmax(0, 1fr) max(38px, 14.8cqi); grid-template-rows: auto auto;
   align-items: center; column-gap: 2.2cqi; row-gap: 0; width: 100%; min-height: max(48px, 17cqi); padding: 5px 5px 5px 10px; text-align: right;
   border: 1.3px solid color-mix(in srgb, var(--spectrum-accent) 68%, transparent); border-radius: 14px 28px 28px 14px;
@@ -2142,15 +2143,15 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
   box-shadow: 0 4px 12px rgba(0, 0, 0, .62), inset 0 0 0 1px rgba(255, 255, 255, .07);
   transition: filter .16s ease, box-shadow .18s ease, border-color .18s ease;
 }
-.game-shell[data-theme="light"] #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard:has(> .dashboard-frame) .resource-summary {
+.game-shell[data-theme="light"] #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-framed] .resource-summary {
   background: linear-gradient(95deg, #fbf4e4, color-mix(in srgb, #f2e4c7 84%, var(--spectrum-accent)));
   box-shadow: 0 3px 8px rgba(45, 30, 12, .18), inset 0 0 0 1px rgba(255, 255, 255, .6);
 }
-.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard:has(> .dashboard-frame) .resource-summary[aria-expanded="true"] {
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-framed] .resource-summary[aria-expanded="true"] {
   border-color: var(--gold, #ffd36a); box-shadow: 0 0 12px color-mix(in srgb, var(--spectrum-accent) 70%, transparent), 0 4px 12px rgba(0, 0, 0, .65);
 }
 @media (hover: hover) {
-  .game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard:has(> .dashboard-frame) .resource-summary:hover {
+  .game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-framed] .resource-summary:hover {
     border-color: color-mix(in srgb, var(--spectrum-accent) 95%, #fff); filter: brightness(1.08);
   }
 }
@@ -2167,23 +2168,23 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard .resource-value b { font-size: max(17px, 7.2cqi); }
 .game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard .resource-value small { font-size: max(10.5px, 3.6cqi); }
 /* 各色铭牌的造型：红斜切、蓝银边尖尾、绿长胶囊（放得下三位数磐盾）、黄六角斜切、青黄铜表牌。 */
-.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="red"]:has(> .dashboard-frame) .resource-summary {
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="red"][data-framed] .resource-summary {
   border-radius: 4px 28px 28px 14px; clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 10px);
 }
-.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="blue"]:has(> .dashboard-frame) .resource-summary { border-color: rgba(195, 206, 224, .75); border-radius: 18px 28px 28px 6px; }
-.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="green"]:has(> .dashboard-frame) .dashboard-resource { width: 50cqi; }
-.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="green"]:has(> .dashboard-frame) .resource-summary { border-radius: 999px; }
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="blue"][data-framed] .resource-summary { border-color: rgba(195, 206, 224, .75); border-radius: 18px 28px 28px 6px; }
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="green"][data-framed] .dashboard-resource { width: 50cqi; }
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="green"][data-framed] .resource-summary { border-radius: 999px; }
 .game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="green"] .resource-value b { font-size: max(16px, 6.2cqi); }
-.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="yellow"]:has(> .dashboard-frame) .resource-summary { border-radius: 10px 28px 28px 10px; }
-.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="cyan"]:has(> .dashboard-frame) .resource-summary { border-color: rgba(201, 164, 90, .78); border-radius: 6px 28px 28px 6px; }
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="yellow"][data-framed] .resource-summary { border-radius: 10px 28px 28px 10px; }
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="cyan"][data-framed] .resource-summary { border-color: rgba(201, 164, 90, .78); border-radius: 6px 28px 28px 6px; }
 /* 黄：血契活尸亮红金警示。 */
-.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="yellow"]:has(> .dashboard-frame) #resource-undead {
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="yellow"][data-framed] #resource-undead {
   border-color: #ff7b61; background: linear-gradient(95deg, rgba(64, 14, 12, .96), rgba(154, 34, 24, .82));
   box-shadow: 0 0 14px rgba(240, 68, 48, .68), inset 0 0 0 1px rgba(255, 210, 140, .28); color: #fff0e4;
 }
 .game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="yellow"] #resource-undead .resource-icon { box-shadow: 0 0 0 1.6px #ff9275, 0 0 12px rgba(255, 76, 52, .85); }
 .game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="yellow"] #resource-undead .resource-value b { font-size: max(14.5px, 5.8cqi); color: #ffe29e; }
-.game-shell[data-theme="light"] #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="yellow"]:has(> .dashboard-frame) #resource-undead {
+.game-shell[data-theme="light"] #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="yellow"][data-framed] #resource-undead {
   border-color: #b8291e; background: linear-gradient(95deg, #fff1ea, #f7cfc2);
   box-shadow: 0 0 10px rgba(196, 46, 34, .34), inset 0 0 0 1px rgba(255, 255, 255, .65); color: #5c120c;
 }
@@ -2255,8 +2256,8 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 /* 仪表板宽约 255px 以下时，红色「投入」列会碰到 Cost：赤痕、烈势、投入列一起往上收，投入列停在 Cost 上缘之上。 */
 @container bl-dash (max-width: 255px) {
   .game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="red"] #red-spend-controls:not(.is-choice-row):not(.is-cyan-queue) { top: calc(var(--wd-ring-top) + var(--wd-ring-d) * .965 - 36px); }
-  .game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="red"]:has(> .dashboard-frame) .dashboard-resource:has(#resource-momentum) { top: calc(var(--wd-ring-top) + var(--wd-ring-d) * .965 - 40px - max(24px, 8.5cqi)); }
-  .game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="red"]:has(> .dashboard-frame) .dashboard-resource:has(#resource-harvest) { top: calc(var(--wd-ring-top) + var(--wd-ring-d) * .965 - 46px - max(24px, 8.5cqi) - max(48px, 17cqi)); }
+  .game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="red"][data-framed] .dashboard-resource:has(#resource-momentum) { top: calc(var(--wd-ring-top) + var(--wd-ring-d) * .965 - 40px - max(24px, 8.5cqi)); }
+  .game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard[data-spectrum="red"][data-framed] .dashboard-resource:has(#resource-harvest) { top: calc(var(--wd-ring-top) + var(--wd-ring-d) * .965 - 46px - max(24px, 8.5cqi) - max(48px, 17cqi)); }
 }
 
 /* 紫盯防列：外放中、需要目标的灵（缚、刃）各一格下拉选单；敌人名称太长时截断，展开选单看全名。 */
@@ -10873,6 +10874,9 @@ window.ExplorationResourceIcons = {"momentum":"./assets/ui/resource/red-buff4.we
     frame.className='dashboard-frame';ring.className='spectrum-ring';
     frame.setAttribute('aria-hidden','true');ring.setAttribute('aria-hidden','true');
     dashboard.insertBefore(frame,dashboard.firstChild);execute.appendChild(ring);
+    // data-framed＝「外框画布在仪表板里」。宽版仪表板的样式用它判断，不用 :has(> .dashboard-frame)：
+    // 35 条 :has() 让战斗画面出现前多花约 15 毫秒（2027-01-01 在 320 试玩页量测）。
+    dashboard.setAttribute('data-framed','');
     // 游戏自己的「介面动态」设定（motion.js），不跟随系统的减少动态效果。
     var media=(window.ExplorationMotion?window.ExplorationMotion.query('ui'):{matches:false,addEventListener:function(){},removeEventListener:function(){}});
     var view={color:'basic',cost:0,costMax:0,pending:0,ready:false,pips:null};
@@ -11004,7 +11008,7 @@ window.ExplorationResourceIcons = {"momentum":"./assets/ui/resource/red-buff4.we
         if(observer)observer.disconnect();if(themeObserver)themeObserver.disconnect();
         document.removeEventListener('visibilitychange',start);
         if(media)(media.removeEventListener?media.removeEventListener('change',start):media.removeListener(start));
-        frame.remove();ring.remove();
+        frame.remove();ring.remove();dashboard.removeAttribute('data-framed');
       }
     };
   }
