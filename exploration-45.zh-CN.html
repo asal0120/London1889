@@ -1111,6 +1111,14 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 @media(prefers-reduced-motion:reduce) {
   .mist-cloud,.mist-reveal,.game-shell .skill-card.is-borrow-enter { animation:none; }
 }
+
+/* 数字统一用等高数字（2027-01-01 使用者决定）：Georgia 预设是旧式数字，3、4、5、7、9 下伸、6、8 上伸，
+   Cost 菱形里的数字因此偏下 1～2.5px，其他数字高低不齐。font 简写会把 font-variant-numeric 重设为 normal，
+   所以用 !important 套到每个元素（小游戏是独立的 iframe 文件，:root 不会影响酒馆页面）。
+   原本指定等宽数字（tabular-nums）的地方列在第二条，两种一起用；之后新增等宽数字也要加到第二条，否则会被第一条盖掉。 */
+:root, :root *, :root ::before, :root ::after { font-variant-numeric: lining-nums !important; }
+:root :is(.seed-value, .hp-label b, .cost-label b, .map-counters b, .companion-position, .resource-value, .resource-heading b, .cost-preview, .spirit-slot-cost, .skill-hand-count, .cyan-orb, .skill-fact),
+:root :is(.seed-value, .hp-label b, .cost-label b, .map-counters b, .companion-position, .resource-value, .resource-heading b, .cost-preview, .spirit-slot-cost, .skill-hand-count, .cyan-orb, .skill-fact) * { font-variant-numeric: lining-nums tabular-nums !important; }
 .game-shell {
   --orn-heading: url("./assets/ui/material/book-heading-190-brass.png");
   --orn-ending: url("./assets/ui/material/book-ending-193-brass.png");
@@ -1393,7 +1401,8 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
   --bl-lift-room: calc(1cqw + 12px);
   --bl-hp: var(--red-51); --bl-hp-low: #e7a23a; --bl-hp-bg: #1a0f0c;
 }
-.game-shell #battle-view.bl[data-bl-mode="tall"] { --bl-gap: 6px; --bl-bar-h: 46px; --bl-card-h: max(164px, 28.5cqw); --bl-lift-room: 24px; }
+/* --bl-row-gap：手机技能卡上下间距；Cost 菱形凸出卡片上缘 12px，间距 14px 才不压到上一排未选中的卡（2027-01-01）。 */
+.game-shell #battle-view.bl[data-bl-mode="tall"] { --bl-gap: 6px; --bl-row-gap: 14px; --bl-bar-h: 46px; --bl-card-h: max(164px, 28.5cqw); --bl-lift-room: 24px; }
 /* 战斗画面开着时整个游戏画面不能反白（长按、连点都不会选到字），iOS 长按也不跳出选单；输入框照常可以选字。 */
 .game-shell:has(#battle-view:not([hidden])) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .game-shell:has(#battle-view:not([hidden])) :is(input, textarea, [contenteditable]) { -webkit-user-select: text; user-select: text; }
@@ -1421,7 +1430,7 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 /* 步骤标示、卷动提示、试玩规则与单人说明保留在文件中，只是不占版面。 */
 .game-shell #battle-view.bl :is(.hand-scroll-hint, #battle-steps, #spectrum-guide, #support-caption) { display: none !important; }
 .game-shell #battle-view.bl[data-bl-mode="tall"] .combat-grid {
-  grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);
+  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
   grid-template-areas: "stage stage" "bar bar" "hand dash" "special special" "cyan cyan"; column-gap: 6px;
 }
 .game-shell #battle-view.bl[data-bl-mode="tall"][data-bl-spend-dock="rail"] .combat-grid {
@@ -1659,13 +1668,13 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell #battle-view.bl #skill-buttons .skill-button { width: 100%; height: 100%; min-height: 0; }
 .game-shell #battle-view.bl[data-bl-mode="tall"] .skill-hand { padding: 22px 0 10px 8px; }
 .game-shell #battle-view.bl[data-bl-mode="tall"] #skill-buttons {
-  grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-columns: auto; grid-auto-rows: var(--bl-card-h);
+  grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-columns: auto; grid-auto-rows: var(--bl-card-h); row-gap: var(--bl-row-gap, var(--bl-gap));
   overflow-x: hidden; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior-y: contain;
-  max-height: calc(2 * var(--bl-card-h) + var(--bl-gap) + var(--bl-lift-room) + 6px); padding: var(--bl-lift-room) 2px 6px; scroll-padding-top: var(--bl-lift-room);
+  max-height: calc(2 * var(--bl-card-h) + var(--bl-row-gap, var(--bl-gap)) + var(--bl-lift-room) + 6px); padding: var(--bl-lift-room) 2px 6px; scroll-padding-top: var(--bl-lift-room);
   -webkit-mask-image: none; mask-image: none;
 }
 .game-shell #battle-view.bl[data-bl-mode="tall"] .skill-hand.bl-more #skill-buttons {
-  max-height: calc(2.5 * var(--bl-card-h) + 2 * var(--bl-gap) + var(--bl-lift-room));
+  max-height: calc(2.5 * var(--bl-card-h) + 2 * var(--bl-row-gap, var(--bl-gap)) + var(--bl-lift-room));
   -webkit-mask-image: linear-gradient(var(--black) calc(100% - .5 * var(--bl-card-h) + 10px), var(--shade-20) 100%); mask-image: linear-gradient(var(--black) calc(100% - .5 * var(--bl-card-h) + 10px), var(--shade-20) 100%);
 }
 .game-shell #battle-view.bl[data-bl-mode="tall"] #skill-buttons > .skill-card { height: auto; }
@@ -1709,6 +1718,11 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell #battle-view.bl[data-bl-mode="tall"] .skill-kind { font-size: 12px; }
 .game-shell #battle-view.bl[data-bl-mode="tall"] .skill-facts { gap: 3px; margin-top: 5px; }
 .game-shell #battle-view.bl[data-bl-mode="tall"] .skill-fact { padding: 1px 5px; font-size: 12px; }
+/* 卡宽不到约 90px（装置约 375 以下）时两个效果标签会上下叠：卡片上方内距与标签上距缩小，叠起来的标签仍放得进 140px 卡高（2027-01-01）。 */
+@container bl-grid (max-width: 365px) {
+  .game-shell #battle-view.bl[data-bl-mode="tall"] .skill-button { padding-top: 14px; }
+  .game-shell #battle-view.bl[data-bl-mode="tall"] #skill-buttons .skill-facts { margin-top: 2px; }
+}
 /* 招式卡的数字标签不超出卡片（超出的部分会被技能区裁掉，2026-12-26）。
    标签比卡片宽时先缩左右留白（两侧的 ::before／::after 可缩到 0，文字不缩）；文字本身比卡片宽才换行：只在词与词之间、两行平均
    （数字和单位由 factLabel 连住）。手机版标签可用到卡片左右内距，边框可多出卡片 1px，文字塞得下卡片宽就不换行。
@@ -1742,6 +1756,12 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 /* PC：宽高比对照 PC.png；上缘与血条齐平，高度等于血条＋技能区。 */
 .game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard:has(> .dashboard-frame) {
   aspect-ratio: 424 / 382; padding: 5.2%; gap: .6cqi 2cqi; margin-bottom: 4.6cqw; grid-template-columns: minmax(0, 1fr) 58%;
+  grid-template-rows: auto auto auto auto auto 1fr auto;
+  grid-template-areas: "top top" "r1 ring" "r2 ring" "cost ring" "costp ring" "gap ring" "spend spend";
+}
+/* 色谱标题移除后（2027-01-01）保留原标题列的高度，资源、Cost 与施放环维持原位置，不往框顶贴。 */
+.game-shell #battle-view.bl[data-bl-mode="wide"] .spectrum-dashboard:has(> .dashboard-frame)::before {
+  content: ""; grid-area: top; height: calc(1.6 * max(12px, max(10px, 2.9cqi)) + 1.6cqi); pointer-events: none;
 }
 /* 手机：约两列卡片高，左栏资源与 Cost、右栏大施放图示（mobile.png）；约 390 宽时较高。 */
 .game-shell #battle-view.bl[data-bl-mode="tall"] .spectrum-dashboard { margin: 18px 8px 48px 0; }
@@ -1840,6 +1860,8 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell[data-theme="light"] #battle-view.bl .spectrum-dashboard .spectrum-resource-details { background: color-mix(in srgb, var(--cream-95) 94%, var(--spectrum-accent)); }
 
 /* ---------- 手机直版右方仪表板瘦身（2026-12-31 定案：方案 B 去框星盘仪，蓝 B2＋紫 P3；宽版维持原状） ---------- */
+/* 2027-01-01 手机尺寸（使用者以 mobile-tune-preview 定案）：技能区 55%、施放环占右栏全宽（上限 142px）、结束回合 90×36／13px、
+   资源图示 +3px（一般 27、绿 25、320 宽 23）、资源名称 11.5px、数值 15px、上限小字 12px；技能卡高 140px 在 hud-layout.css。 */
 .game-shell #battle-view.bl .combat-grid[data-spectrum="red"]    { --spectrum-accent: #e6977f; --spectrum-glow: #ec624331; }
 .game-shell #battle-view.bl .combat-grid[data-spectrum="blue"]   { --spectrum-accent: #83bbeb; --spectrum-glow: #428ee631; }
 .game-shell #battle-view.bl .combat-grid[data-spectrum="green"]  { --spectrum-accent: #a3d7a3; --spectrum-glow: #69b57931; }
@@ -1910,7 +1932,7 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
   gap: 6px 6px; padding: 6px 3px 4px; align-items: center;
 }
 .game-shell #battle-view.bl[data-bl-mode="tall"] .spectrum-dashboard .combat-controls .spectrum-execute {
-  width: min(88%, 142px); max-width: 100%; margin: 2px auto 3px; justify-self: center; align-self: center;
+  width: min(100%, 142px); max-width: 100%; margin: 2px auto 3px; justify-self: center; align-self: center;
 }
 .game-shell #battle-view.bl[data-bl-mode="tall"] .spectrum-execute:has(> .spectrum-ring)::before { inset: -7%; }
 .game-shell #battle-view.bl[data-bl-mode="tall"] .spectrum-dashboard .spectrum-core .command-top {
@@ -1945,11 +1967,11 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell #battle-view.bl[data-bl-mode="tall"] .spectrum-dashboard:has(> .dashboard-frame) .resource-summary[aria-expanded="true"] {
   filter: drop-shadow(0 0 6px var(--spectrum-accent));
 }
-.game-shell #battle-view.bl[data-bl-mode="tall"] .spectrum-dashboard .resource-icon { width: 24px; height: 24px; margin: 0; flex: none; position: relative; z-index: 1; }
-.game-shell #battle-view.bl[data-bl-mode="tall"] .spectrum-dashboard .resource-name { align-self: center; font-size: 10px; line-height: 1.15; position: relative; z-index: 1; }
+.game-shell #battle-view.bl[data-bl-mode="tall"] .spectrum-dashboard .resource-icon { width: 27px; height: 27px; margin: 0; flex: none; position: relative; z-index: 1; }
+.game-shell #battle-view.bl[data-bl-mode="tall"] .spectrum-dashboard .resource-name { align-self: center; font-size: 11.5px; line-height: 1.15; position: relative; z-index: 1; }
 .game-shell #battle-view.bl[data-bl-mode="tall"] .spectrum-dashboard .resource-value { align-self: center; font-size: 11px; line-height: 1.1; position: relative; z-index: 1; }
-.game-shell #battle-view.bl[data-bl-mode="tall"] .spectrum-dashboard .resource-value b { font-size: 14.5px; line-height: 1.05; }
-.game-shell #battle-view.bl[data-bl-mode="tall"] .spectrum-dashboard .resource-value small { font-size: 9.5px; }
+.game-shell #battle-view.bl[data-bl-mode="tall"] .spectrum-dashboard .resource-value b { font-size: 15px; line-height: 1.05; }
+.game-shell #battle-view.bl[data-bl-mode="tall"] .spectrum-dashboard .resource-value small { font-size: 12px; }
 .game-shell #battle-view.bl .bl-pod-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: hidden; }
 
 /* 蓝 B2（上下尖脊黑桃双线牌）与 紫 P3（双尖拱菱晶耳符文牌） */
@@ -2002,7 +2024,7 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell #battle-view.bl[data-bl-mode="tall"] .spectrum-dashboard[data-spectrum="green"]:has(> .dashboard-frame) .resource-summary {
   flex-direction: row; justify-content: flex-start; gap: 6px; min-height: 30px; padding: 3px 8px; border-radius: 999px;
 }
-.game-shell #battle-view.bl[data-bl-mode="tall"] .spectrum-dashboard[data-spectrum="green"] .resource-icon { width: 22px; height: 22px; }
+.game-shell #battle-view.bl[data-bl-mode="tall"] .spectrum-dashboard[data-spectrum="green"] .resource-icon { width: 25px; height: 25px; }
 .game-shell #battle-view.bl[data-bl-mode="tall"] .spectrum-dashboard[data-spectrum="green"] .resource-value { margin-left: auto; }
 
 /* 青：黄铜双表盘（数值与副标上下堆叠不互撞） */
@@ -2027,10 +2049,10 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .game-shell #battle-view.bl[data-bl-mode="tall"] .spectrum-dashboard:has(> .dashboard-frame) #end-turn {
   position: relative; right: auto; top: 0; bottom: auto;
   grid-area: endturn; justify-self: center;
-  width: 84px; height: 40px; padding: 4px 4px 11px; font-size: 12px; margin-top: 2px;
+  width: 90px; height: 36px; padding: 4px 4px 11px; font-size: 13px; margin-top: 2px;
 }
 @container bl-grid (max-width: 335px) {
-  .game-shell #battle-view.bl[data-bl-mode="tall"] .spectrum-dashboard .resource-icon { width: 20px; height: 20px; }
+  .game-shell #battle-view.bl[data-bl-mode="tall"] .spectrum-dashboard .resource-icon { width: 23px; height: 23px; }
   .game-shell #battle-view.bl[data-bl-mode="tall"] .spectrum-dashboard:is([data-spectrum="blue"], [data-spectrum="purple"]):has(> .dashboard-frame) .resource-summary {
     min-height: 60px; padding: 8px 3px 8px;
   }
@@ -2262,9 +2284,9 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 #battle-view #battle-companion.hud-can-cast{cursor:pointer;filter:drop-shadow(0 0 6px #f3d58acc)}
 #battle-view #battle-companion.hud-selected{filter:drop-shadow(0 0 4px var(--white)) drop-shadow(0 0 12px var(--red-73))}
 
-/* 手机：舞台上缘裁掉约一个回合标示的高度；技能卡拿掉类型列并缩短。 */
+/* 手机：舞台上缘裁掉约一个回合标示的高度；技能卡拿掉类型列并缩短（2027-01-01 改 140px）。 */
 #battle-view.bl[data-bl-mode=tall] .stage{aspect-ratio:4/3.05!important;background-position:38% 75%!important}
-#battle-view.bl[data-bl-mode=tall]{--bl-card-h:max(146px,25.5cqw)!important}
+#battle-view.bl[data-bl-mode=tall]{--bl-card-h:max(140px,25.5cqw)!important}
 #battle-view .skill-button>.skill-kind{display:none!important}
 
 /* 部署卡不显示「解除后返还」（+N Cost）；部署后的「解除」卡保留。 */
@@ -2314,10 +2336,10 @@ body:has(> .game-shell[data-theme="light"]) { background: #d2c6af; }
 .hud-swap[hidden]{display:none}
 
 /* 手机技能区：第三列只露出一小段，提示可以往下滑。 */
-#battle-view.bl[data-bl-mode=tall] .skill-hand.bl-more #skill-buttons{max-height:calc(2.2 * var(--bl-card-h) + 2 * var(--bl-gap) + var(--bl-lift-room))!important;-webkit-mask-image:linear-gradient(var(--black) calc(100% - .2 * var(--bl-card-h)),var(--shade-20) 100%)!important;mask-image:linear-gradient(var(--black) calc(100% - .2 * var(--bl-card-h)),var(--shade-20) 100%)!important}
+#battle-view.bl[data-bl-mode=tall] .skill-hand.bl-more #skill-buttons{max-height:calc(2.2 * var(--bl-card-h) + 2 * var(--bl-row-gap,var(--bl-gap)) + var(--bl-lift-room))!important;-webkit-mask-image:linear-gradient(var(--black) calc(100% - .2 * var(--bl-card-h)),var(--shade-20) 100%)!important;mask-image:linear-gradient(var(--black) calc(100% - .2 * var(--bl-card-h)),var(--shade-20) 100%)!important}
 
 /* 卷到底时对齐整列（不留上一列残段）；不显示卷轴，露出段已提示可卷动。 */
-#battle-view.bl[data-bl-mode=tall] .skill-hand.bl-more #skill-buttons{padding-bottom:calc(.2 * var(--bl-card-h) + var(--bl-gap) + 6px)!important;scroll-padding-top:var(--bl-lift-room);scrollbar-width:none}
+#battle-view.bl[data-bl-mode=tall] .skill-hand.bl-more #skill-buttons{padding-bottom:calc(.2 * var(--bl-card-h) + var(--bl-row-gap,var(--bl-gap)) + 6px)!important;scroll-padding-top:var(--bl-lift-room);scrollbar-width:none}
 #battle-view.bl[data-bl-mode=tall] .skill-hand.bl-more #skill-buttons::-webkit-scrollbar{display:none}
 
 /* 手机「结束回合」书签改由 battle-layout.css（方案 B 去框星盘仪）置于最底列居中，不再负值外挂。 */
@@ -3890,15 +3912,15 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     red_dominance:{name:'霸势',tier:5,exclusiveGroup:'red_t5_core',heavyHoldBonus:.20,heavyMinCost:3,refundMinSpend:2,refundAmount:1,holdTurnShield:.14,highHoldThreshold:5,highHoldTurnShield:.22},
     red_shatter_will:{name:'碎骨',tier:5,exclusiveGroup:'red_t5_core',minSpend:3,heavyBonus:.20,weakenTurns:1,vulnTurns:2,refundMinSpend:4,refundAmount:2},
     red_crimson_tide:{name:'赤潮',tier:5,exclusiveGroup:'red_t5_core',minStartMomentum:2,harvestPerStartMomentum:2,passiveHarvestRatio:.35,formPassiveHarvestRatio:.75,reapKillShockScale:.15,formReapKillShockScale:.38,formWaveBonus:.25},
-    purple_resonance:{name:'共鸣契印',tier:4,perFieldBonus:.06,firstSwitchDiscount:1},
-    purple_deep_bond:{name:'深契凭依',tier:4,bindHostReduce:.13,bladeHostBreak:.35,bladeHostDebuffBonus:.2,echoHostArc:.2,twoFieldPossessBonus:.12,firstCrossDiscount:1},
-    purple_shackle_plus:{name:'锁魂结界',tier:4,bindBonus:.08,vulnBonus:.12,veilExtraRes:1},
-    purple_eternal:{name:'永恒契阵',tier:5,startResonance:1},
-    purple_twin_strike:{name:'残响追击',tier:5,scale:.4,maxPerRound:2},
-    purple_endless_res:{name:'无尽感应',tier:5,spendRes:3,trueNameAssistBonus:.25,exclusiveSkill:'purple_chorus'},
-    purple_unity:{name:'团结呼唤',tier:5,assistBonus:.25},
-    purple_flow_possess:{name:'流转凭依',tier:5,swapAssistBonus:.35,exclusiveSkill:'purple_eclipse'},
-    purple_soul_anchor:{name:'灵脉共振',tier:5,perResPossessBonus:.06,assistShieldScale:.08,maxShieldTriggers:2},
+    purple_resonance:{name:'共鸣契印',tier:4,perFieldBonus:.06,triCrossExtraMark:1},
+    purple_deep_bond:{name:'深契凭依',tier:4,bindHostReduce:.14,bladeHostBreak:.35,bladeHostDebuffBonus:.20,echoHostArc:.20,twoFieldPossessBonus:.12,hostTrueNameBonus:.12,hostFocusMark:1},
+    purple_shackle_plus:{name:'锁魂结界',tier:4,bindBonus:.08,vulnBonus:.12},
+    purple_eternal:{name:'永恒契阵',tier:5,startMark:1},
+    purple_twin_strike:{name:'残响追击',tier:5,scale:.40,maxPerRound:2},
+    purple_endless_res:{name:'无尽感应',tier:5,trueNameBonus:.25,trueNameAssistBonus:.25,dualTrueNameRefund:1,dualTrueNameMark:1},
+    purple_unity:{name:'团结呼唤',tier:5,assistBonus:.25,endTurnMark:1},
+    purple_flow_possess:{name:'流转凭依',tier:5,swapAssistBonus:.20},
+    purple_soul_anchor:{name:'灵脉共振',tier:5,perMarkPossessBonus:.05,assistShieldScale:.04,maxShieldTriggers:2},
     yellow_contagion:{name:'疫毒蔓延',tier:4,transferRatio:.5,deathEssence:1},
     yellow_leech_body:{name:'榨血体质',tier:4,healRateBonus:.15,overhealShieldRatio:.5,firstHealEssence:1},
     yellow_oppress:{name:'深蚀压迫',tier:4,shallowReduce:.15,deepReduce:.3,deepDmgBonus:.15,fieldDebuffBlight:1},
@@ -3946,7 +3968,7 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     skillDefault:1,
     upgradeDefault:1,
     passiveDefault:2,
-    skills:{blue_gale:2,blue_shade:2,blue_feint:2,blue_thousand:3,blue_formless_act:3,blue_mirage:2,red_cleave:2,red_execute:2,red_cataclysm:3,red_bastion:3,red_crimson_form:3,purple_summon_echo:2,purple_command:2,purple_chorus:3,purple_eclipse:3,yellow_miasma:2,yellow_blood_palm:2,yellow_resonance_burst:3,yellow_corpse_abyss:3,yellow_blood_feast:3,yellow_blood_rite:2,green_dragon_stance:2,green_verdant_surge:2,green_bulwark_slam:3,green_shatter_bloom:3,green_genesis:3,green_flora_domain:3,cyan_dark_array:2,cyan_plasma_array:2,cyan_equilibrium:2,cyan_biased_overclock:3,cyan_consume_slot:2,cyan_qimen_cascade:3,cyan_dual_evoke:3,cyan_recursion:2},
+    skills:{blue_gale:2,blue_shade:2,blue_feint:2,blue_thousand:3,blue_formless_act:3,blue_mirage:2,red_cleave:2,red_execute:2,red_cataclysm:3,red_bastion:3,red_crimson_form:3,purple_summon_echo:2,purple_command:1,purple_chorus:3,purple_eclipse:3,yellow_miasma:2,yellow_blood_palm:2,yellow_resonance_burst:3,yellow_corpse_abyss:3,yellow_blood_feast:3,yellow_blood_rite:2,green_dragon_stance:2,green_verdant_surge:2,green_bulwark_slam:3,green_shatter_bloom:3,green_genesis:3,green_flora_domain:3,cyan_dark_array:2,cyan_plasma_array:2,cyan_equilibrium:2,cyan_biased_overclock:3,cyan_consume_slot:2,cyan_qimen_cascade:3,cyan_dual_evoke:3,cyan_recursion:2},
     upgrades:{},
     passives:{intuition:0,blue_stack:2,blue_will:3,blue_formless_pas:3,red_ember:1,red_press:1,red_dominance:3,red_shatter_will:3,red_crimson_tide:3,purple_eternal:2,purple_endless_res:3,purple_flow_possess:3,yellow_deep_core:3,yellow_succubus_feast:3,yellow_undead_pact:3,green_juggernaut:3,green_dragon_scale:3,green_endless_life:3,green_reseed:3,cyan_grand_drive:3,cyan_taiji_flow:3,cyan_abyss_core:3},
     fragilePerOver:.15,
@@ -4054,7 +4076,7 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     blue:{name:'蓝・机变试作',color:'#88bdd8',short:'变招机变・实付流闪虚步',description:'三阶试玩：变招施放疾击与乱舞随机强化其他蓝招；依实付 Cost 累积流闪（0 费不产流闪），满格自动取得虚步，未耗虚步于下回合初退回流闪。',skills:['blue_quick','blue_flurry','blue_lunge','guard','recover'],higherSkills:['blue_gale','blue_shade','blue_feint','blue_thousand','blue_formless_act','blue_mirage'],minTier:3,prototype:true},
     green:{name:'绿・蓄护试作',color:'#9ac8a0',short:'磐盾・六叶生息・过量绽放',description:'三阶试玩：以跨回合不衰减的磐盾承伤护体，并以 0–6 层生息串联增伤、回合初脉动、过量治疗绽放与爆发收割；需维持交锋避免触发止戈息脉。',skills:['strike','green_barrier','green_mend','green_shield_bash','green_sweep','green_release','guard','recover'],higherSkills:['green_dragon_stance','green_purify_veil','green_verdant_surge','green_bulwark_slam','green_shatter_bloom','green_genesis','green_flora_domain'],minTier:3,prototype:true},
     yellow:{name:'黄・侵蚀试作',color:'#d9bd7c',short:'侵蚀门槛・厄咒反噬・蚀粹榨魂',description:'三阶试玩：单一侵蚀层内置浅蚀（≥4 降攻）／深蚀（≥8 降攻）门槛，自然毒发零免费吸血；以蚀粹驱动双态蚀雾催雾、群疫震鸣、永夜尸爆或化血榨魂。',skills:['strike','yellow_brand','yellow_field','yellow_wither','yellow_detonate','guard','recover'],higherSkills:['yellow_miasma','yellow_blood_palm','yellow_jinx','yellow_resonance_burst','yellow_corpse_abyss','yellow_blood_feast','yellow_blood_rite'],minTier:3,prototype:true},
-    purple:{name:'紫・契阵试作',color:'#bc9add',short:'三灵式令感应・首尾真名・凭依灵格',description:'三阶试玩：三只全战力契约灵（缚／刃／鸣）跨场保留（首战免费唤出第 1 灵）；自由交棒前灵先响应协击并累积共鸣、凑满当阶契约数点亮【起阵真名】，亦可 0c 切入凭依获得凭依灵格与质变凭依技。',skills:['strike','purple_summon_bind','purple_summon_blade','purple_veil_ward','guard','recover'],higherSkills:['purple_summon_echo','purple_command','purple_chorus','purple_eclipse'],minTier:3,prototype:true},
+    purple:{name:'紫・契阵试作',color:'#bc9add',short:'三灵感应印记・真名解放・凭依灵格',description:'三阶试玩：三只全战力契约灵（缚／刃／鸣）跨场保留（首战免费唤出第 1 灵）；常规跨灵交棒使前灵免费响应并为其累积 0–2★ 跨回合感应印记，耗印可随时破限发动 −1c 真名解放，亦可 0c 切入凭依获得凭依灵格与质变凭依技。',skills:['strike','purple_summon_bind','purple_summon_blade','purple_veil_ward','guard','recover'],higherSkills:['purple_summon_echo','purple_command','purple_chorus','purple_eclipse'],minTier:3,prototype:true},
     cyan:{name:'青・阵列试作',color:'#8bd6d3',short:'术式牌库・单列阵位・驱阵破阵',description:'三阶试玩：以极简术式牌库抽调布阵，操控 3 格单列阵位选择留阵驱动或满格挤爆破阵。',skills:['strike','cyan_blade_array','cyan_ward_array','cyan_drive_array','cyan_evoke','cyan_focus_tune','guard','recover'],higherSkills:['cyan_dark_array','cyan_plasma_array','cyan_equilibrium','cyan_biased_overclock','cyan_consume_slot','cyan_qimen_cascade','cyan_dual_evoke','cyan_recursion'],minTier:3,prototype:true},
     reserve:{name:'蓄势',color:'#d9bd7c',short:'Cost 上限 ＋1',description:'每回合的 Cost 上限增加 1。',effects:[{type:'costMax',amount:1}]},
     edge:{name:'锐势',color:'#d99c8c',short:'每回合首击 −1',description:'每回合第一次攻击少花 1 Cost，最低为 1。',discount:'attack'},
@@ -4129,16 +4151,19 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     purple_possess_bind:{name:'凭依・缚',cost:0,target:'self',tags:['spell'],companionOf:'purple_summon_bind',effects:[{type:'purplePossess',member:'bind'}],icon:'disrupt',kind:'切入凭依'},
     purple_possess_blade:{name:'凭依・刃',cost:0,target:'self',tags:['spell'],companionOf:'purple_summon_blade',effects:[{type:'purplePossess',member:'blade'}],icon:'pierce',kind:'切入凭依'},
     purple_possess_echo:{name:'凭依・鸣',cost:0,target:'self',tags:['spell'],companionOf:'purple_summon_echo',effects:[{type:'purplePossess',member:'echo'}],icon:'pulse',kind:'切入凭依'},
+    purple_flow_bind:{name:'降神真名・缚',cost:1,target:'enemy',tags:['attack','spell'],spiritMember:'bind',spiritRole:'flow',companionOf:'purple_summon_bind',effects:[{type:'shield',target:'actor',scale:.10,amount:2},{type:'damage',scale:.28}],icon:'disrupt',kind:'2A・一键降神真名'},
+    purple_flow_blade:{name:'降神真名・刃',cost:1,target:'enemy',tags:['attack'],spiritMember:'blade',spiritRole:'flow',companionOf:'purple_summon_blade',effects:[{type:'damage',scale:.85,pierce:true}],icon:'pierce',kind:'2A・一键降神真名'},
+    purple_flow_echo:{name:'降神真名・鸣',cost:1,target:'allEnemies',tags:['attack','spell'],spiritMember:'echo',spiritRole:'flow',companionOf:'purple_summon_echo',effects:[{type:'damage',target:'allEnemies',scale:.48}],icon:'pulse',kind:'2A・一键降神真名'},
     purple_order_bind:{name:'缚令・锁魂',cost:1,target:'enemy',tags:['command'],spiritMember:'bind',spiritRole:'order',companionOf:'purple_summon_bind',effects:[{type:'damage',scale:.34}],icon:'disrupt',kind:'式令・拘束'},
     purple_order_blade:{name:'刃令・断影',cost:2,target:'enemy',tags:['command'],spiritMember:'blade',spiritRole:'order',companionOf:'purple_summon_blade',effects:[{type:'damage',scale:.78}],icon:'pierce',kind:'式令・破盾斩'},
     purple_order_echo:{name:'鸣令・振穹',cost:2,target:'allEnemies',tags:['command'],spiritMember:'echo',spiritRole:'order',companionOf:'purple_summon_echo',effects:[{type:'damage',target:'allEnemies',scale:.42}],icon:'pulse',kind:'式令・全体'},
-    purple_possess_act_bind:{name:'凭依・咒缚返照',cost:1,target:'enemy',tags:['attack','spell'],spiritMember:'bind',spiritRole:'possess',companionOf:'purple_summon_bind',effects:[{type:'shield',target:'actor',scale:.18,amount:2},{type:'damage',scale:.28}],icon:'disrupt',kind:'凭依・盾咒反噬'},
+    purple_possess_act_bind:{name:'凭依・咒缚返照',cost:1,target:'enemy',tags:['attack','spell'],spiritMember:'bind',spiritRole:'possess',companionOf:'purple_summon_bind',effects:[{type:'shield',target:'actor',scale:.10,amount:2},{type:'damage',scale:.28}],icon:'disrupt',kind:'凭依・盾咒反噬'},
     purple_possess_act_blade:{name:'凭依・裂隙断魂',cost:2,target:'enemy',tags:['attack'],spiritMember:'blade',spiritRole:'possess',companionOf:'purple_summon_blade',effects:[{type:'damage',scale:.85,pierce:true}],icon:'pierce',kind:'凭依・穿盾处决'},
-    purple_possess_act_echo:{name:'凭依・万雷共振',cost:2,target:'allEnemies',tags:['attack','spell'],spiritMember:'echo',spiritRole:'possess',companionOf:'purple_summon_echo',effects:[{type:'damage',target:'allEnemies',scale:.44}],icon:'pulse',kind:'凭依・蓄能雷暴'},
+    purple_possess_act_echo:{name:'凭依・万雷共振',cost:2,target:'allEnemies',tags:['attack','spell'],spiritMember:'echo',spiritRole:'possess',companionOf:'purple_summon_echo',effects:[{type:'damage',target:'allEnemies',scale:.48}],icon:'pulse',kind:'凭依・蓄能雷暴'},
     purple_veil_ward:{name:'灵帷・映护',cost:1,target:'self',tags:['defense','spell'],onceRound:true,effects:[{type:'shield',target:'actor',scale:.28,amount:3}],icon:'ward',kind:'本体结界・引导感应'},
-    purple_command:{name:'契令・齐进',cost:2,target:'self',tags:['command'],tier:4,onceRound:true,effects:[{type:'purpleCommand'}],icon:'pulse',kind:'外放增幅・齐步追击'},
-    purple_chorus:{name:'群灵齐鸣',cost:3,target:'allEnemies',tags:['command'],tier:5,onceRound:true,exclusivePassive:'purple_endless_res',effects:[{type:'purpleChorus'}],icon:'pulse',kind:'1B・全灵连环轰炸'},
-    purple_eclipse:{name:'灵蚀・夺契',cost:3,target:'enemy',tags:['attack'],tier:5,onceRound:true,exclusivePassive:'purple_flow_possess',effects:[{type:'purpleEclipse'}],icon:'pierce',kind:'2B・主核终结不踢出'},
+    purple_command:{name:'契令・齐进',cost:1,target:'self',tags:['command'],tier:4,effects:[{type:'purpleCommand'}],icon:'pulse',kind:'1c 通用指挥追击'},
+    purple_chorus:{name:'群灵齐鸣',cost:3,target:'allEnemies',tags:['command'],tier:5,onceRound:true,effects:[{type:'purpleChorus'}],icon:'pulse',kind:'1B・囤印全灵轰炸'},
+    purple_eclipse:{name:'灵蚀・夺契',cost:3,target:'enemy',tags:['attack'],tier:5,onceRound:true,effects:[{type:'purpleEclipse'}],icon:'pierce',kind:'2B・主核聚印终结'},
     cyan_blade_array:{name:'布・锋阵',cost:1,target:'enemy',tags:['attack','spell'],copies:2,channel:'blade',effects:[{type:'damage',scale:.35}],icon:'pierce',kind:'布阵・锋'},
     cyan_ward_array:{name:'布・壁阵',cost:1,target:'self',tags:['defense','spell'],copies:2,channel:'ward',effects:[{type:'shield',target:'actor',scale:.15,amount:2}],icon:'ward',kind:'布阵・壁'},
     cyan_drive_array:{name:'驱阵',cost:2,target:'self',tags:['spell'],copies:2,cyanDrive:true,effects:[{type:'cyanDrive'}],icon:'pulse',kind:'全阵被动结算'},
@@ -4162,7 +4187,8 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
   function bNum(v,fallback){return typeof v==='number'&&Number.isFinite(v)?v:fallback;}
   var YELLOW_TRIAL={version:3,blightScale:.1,blightMax:99,shallowThreshold:4,deepThreshold:8,shallowReduce:.12,deepReduce:.24,decayTier1Max:7,decayTier1:1,decayTier2Max:14,decayTier2:2,decayTier3:3,fieldPulses:3,fieldMaxPulses:4,fieldBlightPerPulse:1,stokeEssenceSpend:3,stokeBlightGain:2,stokeFixedTurns:1,stokeFieldExtend:1,essenceMax:6,essencePreludeBonus:0,vulnBonus:.2,palmHealDecay:[1,.75,.5,.25,0],mistWeakenCap:.4};
   var GREEN_TRIAL={version:3,shieldCapBase:.75,vitalityMax:6,vitalityDmgPerPip:.02,turnPulsePerPip:.008,absorbPerVitalityScale:.15,phaseVitCap:2,poiseBonus:.25,reflectMaxPerRound:3,reflectAoeDecay:[1,.75,.5],healHpCapRatio:.50,overhealShieldMode:'pan',overhealShieldRate:.35,vitalCycleDiscountScope:'all',carryLine:[0,0,0,.15,.18,.20,.20],carryVitalityCap:2,startShieldFloor:.08,enableCarry:1};
-  var PURPLE_TRIAL={version:3,costByTier:[0,4,4,5,5,6,6],maxMembers:2,tierMaxMembers:[0,0,0,2,3,3,3],resonanceMax:5,resAutoBonus:.07,resVeilBonus:.05,overflowScale:.25,bindReduction:.25,bindAutoScale:.22,bindRefreshBonus:.08,bladeAutoScale:.38,echoAutoScale:.22,assistBindScale:.18,assistBladeScale:.32,assistEchoScale:.18,orderBladeBreak:.35,orderEchoPerDebuff:.08,possessBindResPierce:.24,possessBladeResBonus:.15,possessEchoPerRes:.06,bindHostReduce:.10,bladeHostBreak:.25,bladeHostDebuffBonus:.12,echoHostArc:.12,veilHitReduce:.15,veilNextBonus:0,commandBuff:.20,commandFollowScale:.32,chorusBase:.52,chorusPerRes:.22,chorusAssistPerRes:.10,eclipseBase:.85,eclipsePerRes:.38,eclipseBindShield:.35,eclipseBladeBreak:.55,eclipseEchoBase:.32,eclipseEchoPerRes:.10,eclipseFollowScale:.35};
+  var PURPLE_TRIAL={version:32,costByTier:[0,4,4,5,5,6,6],maxMembers:2,tierMaxMembers:[0,0,0,2,3,3,3],markCap:2,markAutoBonus:.15,markVeilBonus:.04,overflowScale:.25,overflowShieldScale:.06,bindReduction:.25,bindAutoScale:.22,bindRefreshBonus:.08,bladeAutoScale:.38,echoAutoScale:.22,assistBindScale:.18,assistBladeScale:.32,assistEchoScale:.18,orderBladeBreak:.35,orderEchoPerDebuff:.08,possessBindResPierce:.24,possessBladeResBonus:.15,possessEchoPerMark:.06,bindHostReduce:.10,bladeHostBreak:.25,bladeHostDebuffBonus:.12,echoHostArc:.12,veilHitReduce:.15,commandBuff:.15,commandFollowScale:.22,chorusBase:.58,chorusPerMark:.30,chorusSelfMarkAssist:.35,chorusTotalMarkAssist:.10,chorusRefundMinMarks:4,eclipseBase:.90,eclipsePerTotalMark:.40,eclipsePerHostMark:.28,eclipseRefundMinMarks:3,eclipseBindShield:.28,eclipseBladeBreak:.55,eclipseEchoBase:.42,eclipseEchoPerMark:.14,eclipseFollowScale:.40};
+  function pNum(v,fallback){return typeof v==='number'&&Number.isFinite(v)?v:fallback;}
   var PURPLE_MEMBERS={bind:{name:'缚灵',icon:'disrupt',needsTarget:true},blade:{name:'刃灵',icon:'pierce',needsTarget:true},echo:{name:'鸣灵',icon:'pulse',needsTarget:false}};
   var CYAN_TRIAL={version:4,baseSlots:3,minSlots:2,maxSlotsCap:5,handDraw:5,handCap:7,minDeckSize:8,focusStep:.2,focusMinMult:.2,retainMode:'card',bladePassiveScale:.3,bladeEvokeMainScale:.72,bladeEvokeSplashScale:.3,bladeShieldBreakMult:1.5,wardPassiveScale:.16,wardPassiveFlat:2,wardEvokeScale:.44,wardEvokeFlat:4,darkInitScale:.6,darkGrowthScale:.62,plasmaTurnCost:1,plasmaEvokeCost:2};
   var CYAN_ORB_TYPES={blade:true,ward:true,dark:true,plasma:true};
@@ -4483,15 +4509,42 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
   }
   function enemyHasDebuff(s,enemy){return !!(enemy&&((enemy.bound||0)>0||(enemy.weak||0)>0||(enemy.vuln||0)>0));}
   function purpleBindReduction(s){
-    var red=PURPLE_TRIAL.bindReduction+(hasPassive(s.config,'purple_shackle_plus')?(PASSIVES.purple_shackle_plus.bindBonus||.08):0);
+    var red=pNum(PURPLE_TRIAL.bindReduction,.25)+(hasPassive(s.config,'purple_shackle_plus')?pNum(PASSIVES.purple_shackle_plus.bindBonus,.08):0);
     return Math.min(.75,red);
   }
-  function purpleAddResonance(s,amount,events){
-    var sp=purpleState(s);if(!sp||!(amount>0))return 0;
-    var cap=Math.max(1,Math.floor(PURPLE_TRIAL.resonanceMax||5));
-    var add=Math.min(cap-(sp.resonance||0),Math.floor(amount));
-    if(add>0){sp.resonance=(sp.resonance||0)+add;report(events,{type:'spectrum',effect:'purpleResonance',amount:add,total:sp.resonance});}
+  function purpleMarkCap(){return Math.max(1,Math.floor(pNum(PURPLE_TRIAL.markCap,2)));}
+  function purpleMarksOf(s,spiritId){var sp=purpleState(s);return(sp&&sp.marks&&sp.marks[spiritId])||0;}
+  function purpleTotalMarks(s){var sp=purpleState(s);return sp&&sp.marks?(sp.marks.bind||0)+(sp.marks.blade||0)+(sp.marks.echo||0):0;}
+  function purpleFieldMarks(s){var sum=0;purpleFieldMembers(s).forEach(function(m){sum+=purpleMarksOf(s,m.id);});return sum;}
+  function purpleAddMark(s,spiritId,amount,events){
+    var sp=purpleState(s);if(!sp||!sp.marks||!spiritId||!PURPLE_MEMBERS[spiritId]||!(amount>0)||!purpleMember(s,spiritId))return 0;
+    var cap=purpleMarkCap(),cur=sp.marks[spiritId]||0,add=Math.min(cap-cur,Math.floor(amount));
+    if(add>0){sp.marks[spiritId]=cur+add;report(events,{type:'spectrum',effect:'purpleMark',spirit:spiritId,amount:add,total:sp.marks[spiritId],sum:purpleTotalMarks(s)});}
     return add;
+  }
+  function purpleSpendMark(s,spiritId,amount){
+    var sp=purpleState(s);if(!sp||!sp.marks||!spiritId||!(amount>0))return 0;
+    var cur=sp.marks[spiritId]||0,spent=Math.min(cur,Math.floor(amount));
+    sp.marks[spiritId]=cur-spent;return spent;
+  }
+  function purpleIsTrueNameCast(s,spiritId){
+    var sp=purpleState(s);if(!sp||!spiritId)return false;
+    return sp.spiritActed.includes(spiritId)&&purpleMarksOf(s,spiritId)>0;
+  }
+  function purpleFlowSource(s,targetSpiritId){
+    if(!hasPassive(s.config,'purple_flow_possess'))return null;
+    var sp=purpleState(s);if(!sp)return null;
+    var mem=purpleMember(s,targetSpiritId);
+    if(!mem||mem.form!=='field'||sp.possessedThisRound.includes(targetSpiritId))return null;
+    return purpleMarksOf(s,targetSpiritId)>=1?targetSpiritId:null;
+  }
+  function purpleHostTraitValue(s,hostId,key){
+    var deep=hasPassive(s.config,'purple_deep_bond');
+    if(hostId==='bind'&&key==='reduce')return deep?pNum(PASSIVES.purple_deep_bond.bindHostReduce,.14):pNum(PURPLE_TRIAL.bindHostReduce,.10);
+    if(hostId==='blade'&&key==='break')return deep?pNum(PASSIVES.purple_deep_bond.bladeHostBreak,.35):pNum(PURPLE_TRIAL.bladeHostBreak,.25);
+    if(hostId==='blade'&&key==='debuff')return deep?pNum(PASSIVES.purple_deep_bond.bladeHostDebuffBonus,.20):pNum(PURPLE_TRIAL.bladeHostDebuffBonus,.12);
+    if(hostId==='echo'&&key==='arc')return deep?pNum(PASSIVES.purple_deep_bond.echoHostArc,.20):pNum(PURPLE_TRIAL.echoHostArc,.12);
+    return 0;
   }
   function purpleCarryMembers(config){
     var list=[];
@@ -4502,46 +4555,52 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
   }
   function purpleOrderMult(s){
     var sp=purpleState(s),fCount=purpleFieldMembers(s).length,mult=1;
-    if(hasPassive(s.config,'purple_resonance'))mult+=fCount*(PASSIVES.purple_resonance.perFieldBonus||.06);
+    if(hasPassive(s.config,'purple_resonance'))mult+=fCount*pNum(PASSIVES.purple_resonance.perFieldBonus,.06);
     if(sp&&sp.commandBuff>0)mult+=sp.commandBuff;
     return mult;
   }
-  function purpleAutoMult(s){
+  function purpleAutoMult(s,memberId){
     var sp=purpleState(s),fCount=purpleFieldMembers(s).length,mult=1;
-    if(hasPassive(s.config,'purple_resonance'))mult+=fCount*(PASSIVES.purple_resonance.perFieldBonus||.06);
+    if(hasPassive(s.config,'purple_resonance'))mult+=fCount*pNum(PASSIVES.purple_resonance.perFieldBonus,.06);
     if(sp&&sp.commandBuff>0)mult+=sp.commandBuff;
-    if(sp&&(sp.resonance||0)>0)mult+=sp.resonance*(PURPLE_TRIAL.resAutoBonus||.07)*purpleOverloadMult(s.config);
+    var ownMarks=memberId?purpleMarksOf(s,memberId):0;
+    if(ownMarks>0)mult+=ownMarks*pNum(PURPLE_TRIAL.markAutoBonus,.15)*purpleOverloadMult(s.config);
     return mult;
   }
   function purpleAssistMult(s,extraBonus){
     var sp=purpleState(s),fCount=purpleFieldMembers(s).length,mult=1;
-    if(activeUpgrades(s.config).includes('purple_order_plus'))mult+=(UPGRADES.purple_order_plus.assistBonus||.2);
-    if(hasPassive(s.config,'purple_resonance'))mult+=fCount*(PASSIVES.purple_resonance.perFieldBonus||.06);
+    if(activeUpgrades(s.config).includes('purple_order_plus'))mult+=pNum(UPGRADES.purple_order_plus.assistBonus,.2);
+    if(hasPassive(s.config,'purple_resonance'))mult+=fCount*pNum(PASSIVES.purple_resonance.perFieldBonus,.06);
     if(sp&&sp.commandBuff>0)mult+=sp.commandBuff;
-    if(hasPassive(s.config,'purple_unity')&&fCount>=3)mult+=(PASSIVES.purple_unity.assistBonus||.25);
+    if(hasPassive(s.config,'purple_unity')&&fCount>=3)mult+=pNum(PASSIVES.purple_unity.assistBonus,.25);
     if(extraBonus>0)mult+=extraBonus;
     mult*=purpleOverloadMult(s.config);
     return mult;
   }
   function purplePossessSkillMult(s){
-    var sp=purpleState(s),fCount=purpleFieldMembers(s).length,mult=1;
-    if(hasPassive(s.config,'purple_deep_bond')&&fCount>=2)mult+=(PASSIVES.purple_deep_bond.twoFieldPossessBonus||.12);
-    if(hasPassive(s.config,'purple_soul_anchor')&&sp&&(sp.resonance||0)>0)mult+=sp.resonance*(PASSIVES.purple_soul_anchor.perResPossessBonus||.06);
+    var fCount=purpleFieldMembers(s).length,mult=1;
+    if(hasPassive(s.config,'purple_deep_bond')&&fCount>=2)mult+=pNum(PASSIVES.purple_deep_bond.twoFieldPossessBonus,.12);
+    if(hasPassive(s.config,'purple_soul_anchor')){
+      var tot=purpleTotalMarks(s);
+      if(tot>0)mult+=tot*pNum(PASSIVES.purple_soul_anchor.perMarkPossessBonus,.05);
+    }
     return mult;
   }
-  function purpleWillResonate(s,spiritId){
+  function purpleWillResonate(s,spiritId,role){
     var sp=purpleState(s);if(!sp||!spiritId)return false;
+    if(role==='flow')return true;
+    if(purpleIsTrueNameCast(s,spiritId))return true;
     if(sp.lastSpirit&&sp.lastSpirit!==spiritId)return true;
     if(sp.veilNextResonance)return true;
     if(sp.unityFirstResonance&&purpleMember(s,spiritId)&&purpleMember(s,spiritId).form==='field')return true;
-    if(sp.trueNameReady===spiritId)return true;
-    if(sp.flowNextResonance===spiritId)return true;
     return false;
   }
   function purpleWillOverflow1c(s,id){
-    var sk=SKILLS[id],sp=purpleState(s);
-    if(!sk||!sp||sk.cost!==1||!sk.spiritMember)return false;
-    return sp.trueNameReady===sk.spiritMember;
+    var sk=SKILLS[id];
+    if(!sk||!sk.spiritMember)return false;
+    if(sk.spiritRole==='flow')return sk.spiritMember==='bind';
+    if(sk.cost!==1)return false;
+    return purpleIsTrueNameCast(s,sk.spiritMember);
   }
   function purpleBindAutoTarget(s,preferredId){
     var alive=living(s);if(!alive.length)return null;
@@ -4563,7 +4622,10 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
       if(id.indexOf('purple_summon_')===0){
         var mId=id.slice(14),member=purpleMember(s,mId);
         if(!member)out.push(id);
-        else if(member.form==='field'){out.push('purple_order_'+mId);out.push('purple_possess_'+mId);}
+        else if(member.form==='field'){
+          out.push('purple_order_'+mId);
+          out.push(purpleFlowSource(s,mId)?'purple_flow_'+mId:'purple_possess_'+mId);
+        }
         else if(member.form==='possessed')out.push('purple_possess_act_'+mId);
         return;
       }
@@ -4597,22 +4659,22 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
       var wasBound=(tgt.bound||0)>0;
       report(events,{type:'action',actor:'summon-bind',skill:'purple_assist_bind',targets:[tgt.id]});
       log(s,(labelPrefix||'缚灵响应')+'：压制 '+enemyLabel(s,tgt)+(wasBound?' 并扩散衰弱与易伤！':' 并施加衰弱。'));
-      applyEffects(s,{actor:actor,target:tgt},[{type:'damage',scale:(PURPLE_TRIAL.assistBindScale||.18)*mult}],events);
+      applyEffects(s,{actor:actor,target:tgt},[{type:'damage',scale:pNum(PURPLE_TRIAL.assistBindScale,.18)*mult}],events);
       if(tgt.hp>0)tgt.weak=Math.max(tgt.weak||0,1);
-      if(wasBound)living(s).forEach(function(o){if(o.id!==tgt.id){o.vuln=Math.max(o.vuln||0,1);report(events,{type:'status',effect:'vuln',actor:'summon-bind',target:o.id});}}); // 演出用：扩散的易伤也画特效
+      if(wasBound)living(s).forEach(function(o){if(o.id!==tgt.id){o.vuln=Math.max(o.vuln||0,1);report(events,{type:'status',effect:'vuln',actor:'summon-bind',target:o.id});}});
     }else if(spiritId==='blade'){
       if(!tgt)return;
       report(events,{type:'action',actor:'summon-blade',skill:'purple_assist_blade',targets:[tgt.id]});
       log(s,(labelPrefix||'刃灵响应')+'：补斩 '+enemyLabel(s,tgt)+'。');
-      applyEffects(s,{actor:actor,target:tgt},[{type:'damage',scale:(PURPLE_TRIAL.assistBladeScale||.32)*mult,pierce:true}],events);
+      applyEffects(s,{actor:actor,target:tgt},[{type:'damage',scale:pNum(PURPLE_TRIAL.assistBladeScale,.32)*mult,pierce:true}],events);
     }else if(spiritId==='echo'){
       report(events,{type:'action',actor:'summon-echo',skill:'purple_assist_echo',targets:alive.map(function(x){return x.id;})});
       log(s,(labelPrefix||'鸣灵响应')+'：震出全体余波！');
-      applyEffects(s,{actor:actor,targets:alive},[{type:'damage',target:'allEnemies',scale:(PURPLE_TRIAL.assistEchoScale||.18)*mult}],events);
+      applyEffects(s,{actor:actor,targets:alive},[{type:'damage',target:'allEnemies',scale:pNum(PURPLE_TRIAL.assistEchoScale,.18)*mult}],events);
     }
-    var mem=purpleMember(s,spiritId),shCap=(PASSIVES.purple_soul_anchor&&PASSIVES.purple_soul_anchor.maxShieldTriggers)||2;
+    var mem=purpleMember(s,spiritId),shCap=Math.floor(pNum(PASSIVES.purple_soul_anchor&&PASSIVES.purple_soul_anchor.maxShieldTriggers,2));
     if(purpleHostId(s)&&mem&&mem.form==='field'&&hasPassive(s.config,'purple_soul_anchor')&&(sp.soulAnchorShields||0)<shCap){
-      var shScale=PASSIVES.purple_soul_anchor.assistShieldScale||.08;
+      var shScale=pNum(PASSIVES.purple_soul_anchor.assistShieldScale,.04);
       if(shScale>0){
         sp.soulAnchorShields=(sp.soulAnchorShields||0)+1;
         applyEffects(s,{actor:s.player,target:s.player},[{type:'shield',target:'actor',scale:shScale}],events);
@@ -4622,13 +4684,13 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
   }
   function purpleAutoExecute(s,memberId,scaleFactor,events){
     var sp=purpleState(s),alive=living(s);if(!alive.length)return;
-    var mult=purpleAutoMult(s)*(scaleFactor||1),actor=purpleActor(s,memberId);
+    var mult=purpleAutoMult(s,memberId)*(scaleFactor||1),actor=purpleActor(s,memberId);
     if(memberId==='bind'){
       var target=purpleTarget(s,'bind');if(!target)return;
       sp.targets.bind=target.id;
       var wasBound=(target.bound||0)>0;
       target.bound=Math.max(target.bound||0,1);
-      var bScale=((PURPLE_TRIAL.bindAutoScale||.22)+(wasBound?(PURPLE_TRIAL.bindRefreshBonus||.08):0))*mult;
+      var bScale=(pNum(PURPLE_TRIAL.bindAutoScale,.22)+(wasBound?pNum(PURPLE_TRIAL.bindRefreshBonus,.08):0))*mult;
       report(events,{type:'action',actor:'summon-bind',skill:'purple_auto_bind',targets:[target.id]});
       report(events,{type:'status',effect:'purpleBind',actor:'summon-bind',target:target.id});
       log(s,'缚灵自动拘束 '+enemyLabel(s,target)+(wasBound?'（刷新并触发破绽伤）':'')+'。');
@@ -4638,24 +4700,24 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
       sp.targets.blade=targetB.id;
       report(events,{type:'action',actor:'summon-blade',skill:'purple_auto_blade',targets:[targetB.id]});
       log(s,'刃灵自动攻击 '+enemyLabel(s,targetB)+'。');
-      applyEffects(s,{actor:actor,target:targetB},[{type:'damage',scale:(PURPLE_TRIAL.bladeAutoScale||.38)*mult}],events);
+      applyEffects(s,{actor:actor,target:targetB},[{type:'damage',scale:pNum(PURPLE_TRIAL.bladeAutoScale,.38)*mult}],events);
     }else if(memberId==='echo'){
       report(events,{type:'action',actor:'summon-echo',skill:'purple_auto_echo',targets:alive.map(function(x){return x.id;})});
       log(s,'鸣灵自动震击全场敌人。');
-      applyEffects(s,{actor:actor,targets:alive},[{type:'damage',target:'allEnemies',scale:(PURPLE_TRIAL.echoAutoScale||.22)*mult}],events);
+      applyEffects(s,{actor:actor,targets:alive},[{type:'damage',target:'allEnemies',scale:pNum(PURPLE_TRIAL.echoAutoScale,.22)*mult}],events);
     }
   }
   function purpleCheckTwinStrike(s,killsBefore,events){
     if(!hasPassive(s.config,'purple_twin_strike')||s.kills<=killsBefore||!living(s).length)return;
-    var sp=purpleState(s),ts=PASSIVES.purple_twin_strike,tCap=Math.max(1,Math.floor(ts.maxPerRound||2));
+    var sp=purpleState(s),ts=PASSIVES.purple_twin_strike,tCap=Math.max(1,Math.floor(pNum(ts.maxPerRound,2)));
     var tCount=Math.min(s.kills-killsBefore,tCap-(sp.twinTriggers||0));
     var striker=sp.lastSpirit&&purpleMember(s,sp.lastSpirit)?sp.lastSpirit
       :(purpleMember(s,'blade')&&purpleMember(s,'blade').form==='field'?'blade'
       :(purpleMember(s,'echo')&&purpleMember(s,'echo').form==='field'?'echo':(purpleFieldMembers(s)[0]&&purpleFieldMembers(s)[0].id)));
     for(var i=0;i<tCount&&living(s).length&&striker;i++){
       sp.twinTriggers=(sp.twinTriggers||0)+1;
-      purpleAddResonance(s,1,events);
-      purpleFireAssist(s,striker,lowestHPEnemy(s),ts.scale||.4,0,events,'残响追击・'+PURPLE_MEMBERS[striker].name);
+      purpleAddMark(s,striker,1,events);
+      purpleFireAssist(s,striker,lowestHPEnemy(s),pNum(ts.scale,.40),0,events,'残响追击・'+PURPLE_MEMBERS[striker].name);
     }
   }
   // One saved phase before enemies; previews run this only on a clone.
@@ -4666,7 +4728,21 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     ['bind','blade','echo'].forEach(function(id){
       if(living(s).length&&purpleReady(s,id))purpleAutoExecute(s,id,1,events);
     });
-    if(hasPassive(s.config,'purple_unity')&&fielded.length>=3)sp.unityNextTurn=true;
+    if(living(s).length&&hasPassive(s.config,'purple_unity')&&fielded.length>=3){
+      sp.unityNextTurn=true;
+      var grantU=Math.floor(pNum(PASSIVES.purple_unity.endTurnMark,1));
+      if(grantU>0){
+        var pickU=['bind','blade','echo'].reduce(function(best,id){
+          if(!purpleReady(s,id))return best;
+          if(!best)return id;
+          return purpleMarksOf(s,id)<purpleMarksOf(s,best)?id:best;
+        },null);
+        if(pickU){
+          purpleAddMark(s,pickU,grantU,events);
+          log(s,'团结呼唤：三灵全外放回合末为 '+PURPLE_MEMBERS[pickU].name+' 补 ＋'+grantU+'★。');
+        }
+      }
+    }
     checkBattle(s);
   }
   function isSpectrumTrial(config){return !!SPECTRA[config.spectrum].prototype;}
@@ -6302,10 +6378,10 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
             if(yRed>0)amount=Math.max(1,Math.round(amount*(1-Math.min(.65,yRed))));
           }
           /* green 3.1: zero pre-shield damage reduction; HP-loss-only DR runs inside damage() */
-          // 紫 3.1：缚灵【咒缚灵格】常驻减伤 ＋ 灵帷・映护单次直伤减免
+          // 紫 3.2：缚灵【咒缚灵格】常驻减伤 ＋ 灵帷・映护单次直伤减免
           if(target===s.player&&!context.evaded&&amount>0&&s.config.spectrum==='purple'&&purpleRun(s)){
             if(purpleHostId(s)==='bind'){
-              var bRed=hasPassive(s.config,'purple_deep_bond')?(PASSIVES.purple_deep_bond.bindHostReduce||.13):(PURPLE_TRIAL.bindHostReduce||.10);
+              var bRed=purpleHostTraitValue(s,'bind','reduce');
               if(bRed>0)amount=Math.max(1,Math.round(amount*(1-Math.min(.5,bRed))));
             }
             var pSpHit=purpleState(s);
@@ -6454,23 +6530,27 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
         runP.members.push({id:carry[0],form:'field',turns:0});
         log(s,'契阵初启：自动唤出 '+PURPLE_MEMBERS[carry[0]].name+'。');
       }
-      var startRes=0;
+      var initMarks={bind:0,blade:0,echo:0};
       if(hasPassive(s.config,'purple_eternal')){
         var added=[];
         carry.forEach(function(mId){
           if(runP.members.length<capP&&!purpleMember(s,mId)){runP.members.push({id:mId,form:'field',turns:0});added.push(PURPLE_MEMBERS[mId].name);}
         });
-        startRes=Math.min(PURPLE_TRIAL.resonanceMax||5,Math.floor(PASSIVES.purple_eternal.startResonance||1));
+        var sm=Math.floor(pNum(PASSIVES.purple_eternal.startMark,1));
+        var firstMarkTarget=purpleHostId(s)||(runP.members[0]&&runP.members[0].id);
+        if(sm>0&&firstMarkTarget){
+          initMarks[firstMarkTarget]=Math.min(purpleMarkCap(),sm);
+          log(s,'永恒契阵：开战为 '+PURPLE_MEMBERS[firstMarkTarget].name+' 赋予起始 ＋'+initMarks[firstMarkTarget]+'★。');
+        }
         if(added.length)log(s,'永恒契阵：开战补齐 '+added.join('、')+'。');
-        if(startRes>0)log(s,'永恒契阵：开战起始 ＋'+startRes+' 共鸣。');
       }
       s.battle.spectrum.purple={
-        version:PURPLE_TRIAL.version,targets:{bind:e.enemies[0].id,blade:e.enemies[0].id},resonance:startRes,
-        lastSpirit:null,turnOrder:[],spiritActed:[],trueNameTriggered:false,trueNameReady:null,trueNameStage:0,
-        endlessTriggered:false,veilNextResonance:false,veilHitReduce:0,unityFirstResonance:false,unityNextTurn:false,
-        commandBuff:0,possessEntriesThisRound:0,possessedThisRound:[],possessLockedThisRound:false,
-        flowSwapsThisRound:0,flowNextResonance:null,flowAssistBoost:false,deepBondDiscountUsed:false,
-        resonanceDiscountUsed:false,soulAnchorShields:0,twinTriggers:0,pending:false
+        version:PURPLE_TRIAL.version,targets:{bind:e.enemies[0].id,blade:e.enemies[0].id},marks:initMarks,
+        lastSpirit:null,turnOrder:[],normalCrossCount:0,resonanceBonusUsed:false,deepBondHostMarkUsed:false,
+        bladeKillMarkUsed:false,spiritActed:[],trueNameSpirits:[],endlessTriggered:false,veilNextResonance:false,
+        veilHitReduce:0,unityFirstResonance:false,unityNextTurn:false,commandUsedThisRound:false,commandBuff:0,
+        possessEntriesThisRound:0,possessedThisRound:[],possessLockedThisRound:false,soulAnchorShields:0,
+        twinTriggers:0,pending:false
       };
     }
     if(s.config.spectrum==='cyan')cyanBeginBattle(s);
@@ -6540,17 +6620,10 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     amount-=blueDisc;
     if(s.config.spectrum==='green'&&greenState(s)){return greenSkillCost(s,id);}
     if(s.config.spectrum==='purple'&&purpleState(s)){
-      var pSpC=purpleState(s);
       if(skill.cost===0)return 0;
       if(skill.spiritMember){
-        var mIdC=skill.spiritMember;
-        if(pSpC.trueNameReady===mIdC)amount--;
-        else if(skill.spiritRole==='order'&&hasPassive(s.config,'purple_resonance')&&!pSpC.resonanceDiscountUsed&&pSpC.lastSpirit&&pSpC.lastSpirit!==mIdC&&amount>=2){
-          amount-=(PASSIVES.purple_resonance.firstSwitchDiscount||1);
-        }else if(hasPassive(s.config,'purple_deep_bond')&&!pSpC.deepBondDiscountUsed&&pSpC.lastSpirit&&pSpC.lastSpirit!==mIdC&&amount>=2&&
-                 (purpleHostId(s)&&(skill.spiritRole==='possess'||(purpleMember(s,pSpC.lastSpirit)&&purpleMember(s,pSpC.lastSpirit).form==='possessed')||hasPassive(s.config,'purple_flow_possess')))){
-          amount-=(PASSIVES.purple_deep_bond.firstCrossDiscount||1);
-        }
+        if(skill.spiritRole==='flow')return 1;
+        if(purpleIsTrueNameCast(s,skill.spiritMember))amount--;
       }
       return Math.max(1,amount);
     }
@@ -6682,62 +6755,74 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
     }
     if(skill.hits){var repeated=[];for(var i=0;i<hits;i++)repeated=repeated.concat(clone(effects));effects=repeated;}
     var green=greenState(s);
+    var purpleRefund=0;
     if(s.config.spectrum==='purple'){
-      var pSpPlan=purpleState(s),upD=1+upgradeRate(s.config,id,'damage');
+      var pSpPlan=purpleState(s);
       if(id==='purple_veil_ward'){
-        var resMulP=1+((pSpPlan&&pSpPlan.resonance)||0)*(PURPLE_TRIAL.resVeilBonus||.05);
+        var resMulP=1+purpleTotalMarks(s)*pNum(PURPLE_TRIAL.markVeilBonus,.04);
         effects[0].scale=(effects[0].scale||.28)*resMulP;
         effects[0].amount=Math.round((effects[0].amount||3)*resMulP);
       }else if(skill.spiritMember){
-        var mIdP=skill.spiritMember,isOrdP=skill.spiritRole==='order',isPosP=skill.spiritRole==='possess';
-        var resP=purpleWillResonate(s,mIdP),ovP=purpleWillOverflow1c(s,id);
-        var veilMP=(pSpPlan&&pSpPlan.veilNextResonance)?(1+(PURPLE_TRIAL.veilNextBonus||0)):1;
-        var oMultP=(isOrdP?purpleOrderMult(s):purplePossessSkillMult(s))*veilMP;
-        var upShP=(isPosP&&activeUpgrades(s.config).includes('purple_possess_plus'))?(1+(UPGRADES.purple_possess_plus.shieldBonus||.2)):1;
+        var mIdP=skill.spiritMember,isFlowP=skill.spiritRole==='flow',isOrdP=skill.spiritRole==='order',isPosP=skill.spiritRole==='possess'||isFlowP;
+        var isTNP=isFlowP||purpleIsTrueNameCast(s,mIdP);
+        var resP=purpleWillResonate(s,mIdP,skill.spiritRole),ovP=purpleWillOverflow1c(s,id);
+        var upKeyP=isFlowP?('purple_possess_act_'+mIdP):id,upD=1+upgradeRate(s.config,upKeyP,'damage');
+        var oMultP=isOrdP?purpleOrderMult(s):purplePossessSkillMult(s);
+        if(isOrdP&&isTNP&&hasPassive(s.config,'purple_endless_res'))oMultP*=(1+pNum(PASSIVES.purple_endless_res.trueNameBonus,.25));
+        if(isPosP&&!isFlowP&&isTNP&&hasPassive(s.config,'purple_deep_bond'))oMultP*=(1+pNum(PASSIVES.purple_deep_bond.hostTrueNameBonus,.12));
+        var upShP=(isPosP&&activeUpgrades(s.config).includes('purple_possess_plus'))?(1+pNum(UPGRADES.purple_possess_plus.shieldBonus,.2)):1;
         var tgtP=living(s).find(function(en){return en.id===action.target;})||null;
-        if(id==='purple_order_bind'){
-          effects[0].scale=(SKILLS[id].effects[0].scale*upD+(ovP?(PURPLE_TRIAL.overflowScale||.25):0))*oMultP;
-        }else if(id==='purple_order_blade'){
+        if(isOrdP&&mIdP==='bind'){
+          effects[0].scale=(SKILLS[id].effects[0].scale*upD+(ovP?pNum(PURPLE_TRIAL.overflowScale,.25):0))*oMultP;
+        }else if(isOrdP&&mIdP==='blade'){
           var scOblP=SKILLS[id].effects[0].scale*upD*oMultP;
-          effects=resP?[{type:'shieldBreak',scale:(PURPLE_TRIAL.orderBladeBreak||.35)*oMultP,label:'断影'},{type:'damage',scale:scOblP,pierce:true}]:[{type:'damage',scale:scOblP}];
-        }else if(id==='purple_order_echo'){
+          effects=resP?[{type:'shieldBreak',scale:pNum(PURPLE_TRIAL.orderBladeBreak,.35)*oMultP,label:'断影'},{type:'damage',scale:scOblP,pierce:true}]:[{type:'damage',scale:scOblP}];
+        }else if(isOrdP&&mIdP==='echo'){
           var debNP=resP?living(s).filter(function(en){return enemyHasDebuff(s,en);}).length:0;
-          effects[0].scale=(SKILLS[id].effects[0].scale*upD+debNP*(PURPLE_TRIAL.orderEchoPerDebuff||.08))*oMultP;
-        }else if(id==='purple_possess_act_bind'){
-          var ovBP=ovP?(PURPLE_TRIAL.overflowScale||.25):0;
-          effects[0].scale=(SKILLS[id].effects[0].scale+ovBP*0.5)*upShP;
+          effects[0].scale=(SKILLS[id].effects[0].scale*upD+debNP*pNum(PURPLE_TRIAL.orderEchoPerDebuff,.08))*oMultP;
+        }else if(isPosP&&mIdP==='bind'){
+          var ovBP=ovP?pNum(PURPLE_TRIAL.overflowScale,.25):0,ovShP=ovP?pNum(PURPLE_TRIAL.overflowShieldScale,.06):0;
+          effects[0].scale=(SKILLS[id].effects[0].scale+ovShP)*upShP;
           effects[0].amount=Math.round((SKILLS[id].effects[0].amount||2)*upShP);
           effects[1].scale=(SKILLS[id].effects[1].scale*upD+ovBP)*oMultP;
-          if(resP)effects.push({type:'damage',scale:(PURPLE_TRIAL.possessBindResPierce||.24)*oMultP,pierce:true});
-        }else if(id==='purple_possess_act_blade'){
-          var brkBP=hasPassive(s.config,'purple_deep_bond')?(PASSIVES.purple_deep_bond.bladeHostBreak||.35):(PURPLE_TRIAL.bladeHostBreak||.25);
-          var debBP=(tgtP&&enemyHasDebuff(s,tgtP))?(hasPassive(s.config,'purple_deep_bond')?(PASSIVES.purple_deep_bond.bladeHostDebuffBonus||.2):(PURPLE_TRIAL.bladeHostDebuffBonus||.12)):0;
-          var scPblP=(SKILLS[id].effects[0].scale*upD+(resP?(PURPLE_TRIAL.possessBladeResBonus||.15):0))*(1+debBP)*oMultP;
+          if(resP)effects.push({type:'damage',scale:pNum(PURPLE_TRIAL.possessBindResPierce,.24)*oMultP,pierce:true});
+        }else if(isPosP&&mIdP==='blade'){
+          var brkBP=purpleHostTraitValue(s,'blade','break');
+          var debBP=(tgtP&&enemyHasDebuff(s,tgtP))?purpleHostTraitValue(s,'blade','debuff'):0;
+          var scPblP=(SKILLS[id].effects[0].scale*upD+(resP?pNum(PURPLE_TRIAL.possessBladeResBonus,.15):0))*(1+debBP)*oMultP;
           effects=[{type:'shieldBreak',scale:brkBP,label:'鬼刃裂隙'},{type:'damage',scale:scPblP,pierce:true}];
-        }else if(id==='purple_possess_act_echo'){
+        }else if(isPosP&&mIdP==='echo'){
           effects[0].scale=SKILLS[id].effects[0].scale*upD*oMultP;
+          var totMP=purpleTotalMarks(s);
+          if(resP&&totMP>0)effects.push({type:'damage',target:'allEnemies',scale:totMP*pNum(PURPLE_TRIAL.possessEchoPerMark,.06)*oMultP,pierce:true});
+        }
+        if(isOrdP&&isTNP&&hasPassive(s.config,'purple_endless_res')&&pSpPlan&&!pSpPlan.endlessTriggered){
+          var nextTNCount=(pSpPlan.trueNameSpirits||[]).length+((pSpPlan.trueNameSpirits||[]).includes(mIdP)?0:1);
+          if(nextTNCount>=2)purpleRefund=Math.floor(pNum(PASSIVES.purple_endless_res.dualTrueNameRefund,1));
         }
       }else if(id==='purple_chorus'){
-        var rCP=(pSpPlan&&pSpPlan.resonance)||0,cmdCP=1+((pSpPlan&&pSpPlan.commandBuff)||0);
-        effects=[{type:'damage',target:'allEnemies',scale:((PURPLE_TRIAL.chorusBase||.52)+rCP*(PURPLE_TRIAL.chorusPerRes||.22))*cmdCP}];
+        var fMarksCP=purpleFieldMarks(s);
+        var chUpCP=activeUpgrades(s.config).includes('purple_order_plus')?(1+pNum(UPGRADES.purple_order_plus.assistBonus,.2)):1;
+        effects=[{type:'damage',target:'allEnemies',scale:(pNum(PURPLE_TRIAL.chorusBase,.58)+fMarksCP*pNum(PURPLE_TRIAL.chorusPerMark,.30))*purpleOrderMult(s)*chUpCP}];
+        if(fMarksCP>=Math.floor(pNum(PURPLE_TRIAL.chorusRefundMinMarks,4)))purpleRefund=1;
       }else if(id==='purple_eclipse'){
-        var rEP=(pSpPlan&&pSpPlan.resonance)||0,hostP=purpleHostId(s),tgtEP=living(s).find(function(en){return en.id===action.target;})||null;
-        var eScP=(PURPLE_TRIAL.eclipseBase||.85)+rEP*(PURPLE_TRIAL.eclipsePerRes||.38);
+        var totEP=purpleTotalMarks(s),hostEP=purpleHostId(s),hostMEP=hostEP?purpleMarksOf(s,hostEP):0,tgtEP=living(s).find(function(en){return en.id===action.target;})||null;
+        var preMultEP=purplePossessSkillMult(s),upEP=activeUpgrades(s.config).includes('purple_possess_plus')?(1+pNum(UPGRADES.purple_possess_plus.shieldBonus,.2)):1;
+        var eScP=(pNum(PURPLE_TRIAL.eclipseBase,.90)+totEP*pNum(PURPLE_TRIAL.eclipsePerTotalMark,.40)+hostMEP*pNum(PURPLE_TRIAL.eclipsePerHostMark,.28))*preMultEP*upEP;
         var eEffP=[];
-        if(hostP==='blade'){
-          var bBrkP=hasPassive(s.config,'purple_deep_bond')?(PASSIVES.purple_deep_bond.bladeHostBreak||.35):(PURPLE_TRIAL.bladeHostBreak||.25);
-          eEffP.push({type:'shieldBreak',scale:(PURPLE_TRIAL.eclipseBladeBreak||.55)+bBrkP,label:'鬼刃夺契'});
-          if(tgtEP&&enemyHasDebuff(s,tgtEP))eScP*=(1+(hasPassive(s.config,'purple_deep_bond')?(PASSIVES.purple_deep_bond.bladeHostDebuffBonus||.2):(PURPLE_TRIAL.bladeHostDebuffBonus||.12)));
+        if(hostEP==='blade'){
+          eEffP.push({type:'shieldBreak',scale:pNum(PURPLE_TRIAL.eclipseBladeBreak,.55)+purpleHostTraitValue(s,'blade','break'),label:'鬼刃夺契'});
+          if(tgtEP&&enemyHasDebuff(s,tgtEP))eScP*=(1+purpleHostTraitValue(s,'blade','debuff'));
         }
-        eEffP.push({type:'damage',scale:eScP,pierce:hostP==='blade'});
-        if(hostP==='bind')eEffP.push({type:'shield',target:'actor',scale:PURPLE_TRIAL.eclipseBindShield||.35});
+        eEffP.push({type:'damage',scale:eScP,pierce:hostEP==='blade'});
+        if(hostEP==='bind')eEffP.push({type:'shield',target:'actor',scale:pNum(PURPLE_TRIAL.eclipseBindShield,.28)*upEP});
         effects=eEffP;
+        if(totEP>=Math.floor(pNum(PURPLE_TRIAL.eclipseRefundMinMarks,3)))purpleRefund=1;
       }else if(id==='strike'&&purpleHostId(s)==='blade'){
         var tgtSP=living(s).find(function(en){return en.id===action.target;})||null;
-        var brkSP=hasPassive(s.config,'purple_deep_bond')?(PASSIVES.purple_deep_bond.bladeHostBreak||.35):(PURPLE_TRIAL.bladeHostBreak||.25);
-        var debSP=(tgtSP&&enemyHasDebuff(s,tgtSP))?(hasPassive(s.config,'purple_deep_bond')?(PASSIVES.purple_deep_bond.bladeHostDebuffBonus||.2):(PURPLE_TRIAL.bladeHostDebuffBonus||.12)):0;
+        var debSP=(tgtSP&&enemyHasDebuff(s,tgtSP))?purpleHostTraitValue(s,'blade','debuff'):0;
         effects[0].scale*=(1+debSP);
-        effects.unshift({type:'shieldBreak',scale:brkSP,label:'鬼刃'});
+        effects.unshift({type:'shieldBreak',scale:purpleHostTraitValue(s,'blade','break'),label:'鬼刃'});
       }
     }
     var cyanRefund=0;
@@ -6756,6 +6841,7 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
       }
     }
     var refund=0;
+    if(purpleRefund>0)refund=purpleRefund;
     if(cyanRefund>0)refund=cyanRefund;
     if(green){
       var gCostNow=skillCost(s,id,boostStacks);
@@ -7020,57 +7106,60 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
       var first=skill.effects[0],redPct=Math.round(purpleBindReduction(s)*100),pSpD=purpleState(s);
       if(first&&first.type==='purpleSummon'){
         var mId=first.member,mDef=PURPLE_MEMBERS[mId];
-        var roleDesc=mId==='bind'?'外放自动造成 '+effectAmount(purpleActor(s,'bind'),{type:'damage',scale:(PURPLE_TRIAL.bindAutoScale||.22)*purpleAutoMult(s)})+' 伤害并拘束一敌（直伤 −'+redPct+'%）；式令「缚令・锁魂」(1c)／凭依「咒缚返照」(1c)＋咒缚灵格。'
-          :mId==='blade'?'外放自动造成 '+effectAmount(purpleActor(s,'blade'),{type:'damage',scale:(PURPLE_TRIAL.bladeAutoScale||.38)*purpleAutoMult(s)})+' 伤害；式令「刃令・断影」(2c)／凭依「裂隙断魂」(2c)＋鬼刃灵格。'
-          :'外放自动对全体造成 '+effectAmount(purpleActor(s,'echo'),{type:'damage',scale:(PURPLE_TRIAL.echoAutoScale||.22)*purpleAutoMult(s)})+' 伤害；式令「鸣令・振穹」(2c)／凭依「万雷共振」(2c)＋雷鸣灵格。';
+        var roleDesc=mId==='bind'?'外放自动造成 '+effectAmount(purpleActor(s,'bind'),{type:'damage',scale:pNum(PURPLE_TRIAL.bindAutoScale,.22)*purpleAutoMult(s,'bind')})+' 伤害并拘束一敌（直伤 −'+redPct+'%）；式令「缚令・锁魂」(1c)／凭依「咒缚返照」(1c)＋咒缚灵格。'
+          :mId==='blade'?'外放自动造成 '+effectAmount(purpleActor(s,'blade'),{type:'damage',scale:pNum(PURPLE_TRIAL.bladeAutoScale,.38)*purpleAutoMult(s,'blade')})+' 伤害；式令「刃令・断影」(2c)／凭依「裂隙断魂」(2c)＋鬼刃灵格。'
+          :'外放自动对全体造成 '+effectAmount(purpleActor(s,'echo'),{type:'damage',scale:pNum(PURPLE_TRIAL.echoAutoScale,.22)*purpleAutoMult(s,'echo')})+' 伤害；式令「鸣令・振穹」(2c)／凭依「万雷共振」(2c)＋雷鸣灵格。';
         text='召唤'+mDef.name+(mDef.needsTarget?'并指定目标':'')+'（上限 '+purpleMaxMembers(s.config)+' 只，同局跨场保留）。'+roleDesc;
       }else if(first&&first.type==='purplePossess'){
         var pmId=first.member,pAct=SKILLS['purple_possess_act_'+pmId];
-        var trait=pmId==='bind'?'【咒缚灵格】受直伤 −'+Math.round((hasPassive(s.config,'purple_deep_bond')?(PASSIVES.purple_deep_bond.bindHostReduce||.13):(PURPLE_TRIAL.bindHostReduce||.10))*100)+'%，防御时同步拘束目标。'
-          :pmId==='blade'?'【鬼刃灵格】单体直攻先破 '+Math.round((hasPassive(s.config,'purple_deep_bond')?(PASSIVES.purple_deep_bond.bladeHostBreak||.35):(PURPLE_TRIAL.bladeHostBreak||.25))*100)+'% 盾，对带负面目标 ＋'+Math.round((hasPassive(s.config,'purple_deep_bond')?(PASSIVES.purple_deep_bond.bladeHostDebuffBonus||.2):(PURPLE_TRIAL.bladeHostDebuffBonus||.12))*100)+'%。'
-          :'【雷鸣灵格】每次跨灵感应自动溅射全场 '+Math.round((hasPassive(s.config,'purple_deep_bond')?(PASSIVES.purple_deep_bond.echoHostArc||.2):(PURPLE_TRIAL.echoHostArc||.12))*100)+'% 雷弧。';
-        text='0 Cost 切入凭依（同时限 1 灵，无回合倒数，当回合锁定不可手动归位）：取得「'+pAct.name+'」与'+trait+(hasPassive(s.config,'purple_flow_possess')&&purpleHostId(s)?'【流转凭依】：旧主核退回外放仍保留回合末自动，新凭依技强制感应且前灵响应 ＋'+Math.round((PASSIVES.purple_flow_possess.swapAssistBonus||.35)*100)+'%。':'');
+        var trait=pmId==='bind'?'【咒缚灵格】受直伤 −'+Math.round(purpleHostTraitValue(s,'bind','reduce')*100)+'%，防御时同步拘束目标。'
+          :pmId==='blade'?'【鬼刃灵格】单体直攻先破 '+Math.round(purpleHostTraitValue(s,'blade','break')*100)+'% 盾，对带负面目标 ＋'+Math.round(purpleHostTraitValue(s,'blade','debuff')*100)+'%。'
+          :'【雷鸣灵格】每次跨灵感应自动溅射全场 '+Math.round(purpleHostTraitValue(s,'echo','arc')*100)+'% 雷弧。';
+        text='0 Cost 切入凭依（同时限 1 灵，无回合倒数，当回合锁定不可手动归位）：取得「'+pAct.name+'」与'+trait+(hasPassive(s.config,'purple_flow_possess')?'【流转凭依】：该灵若持有 ≥1★，将改以 1c【★ 降神真名】一键换身出招。':'');
       }else if(skill.spiritMember){
-        var smId=skill.spiritMember,resD=purpleWillResonate(s,smId),ovD=purpleWillOverflow1c(s,id);
+        var smId=skill.spiritMember,isFlowD=skill.spiritRole==='flow',isOrdD=skill.spiritRole==='order',isPosD=skill.spiritRole==='possess'||isFlowD;
+        var isTND=isFlowD||purpleIsTrueNameCast(s,smId),resD=purpleWillResonate(s,smId,skill.spiritRole),ovD=purpleWillOverflow1c(s,id);
         var prevD=pSpD&&pSpD.lastSpirit&&pSpD.lastSpirit!==smId?PURPLE_MEMBERS[pSpD.lastSpirit].name:'';
-        var resTag=(pSpD&&pSpD.trueNameReady===smId?'【★ 起阵真名】':'')+(resD?'【✦ 感应'+(prevD?'：'+prevD+'先响应':'就绪')+'】':'');
-        if(id==='purple_order_bind'){
-          text+='施加拘束 1 轮（直伤 −'+redPct+'%）。'+(resD?'已感应：追加易伤 2 轮。':'感应时追加易伤 2 轮。')+(ovD?'（真名 1c 溢出已计入 ＋'+Math.round((PURPLE_TRIAL.overflowScale||.25)*100)+'% 伤害）':'')+resTag;
-        }else if(id==='purple_order_blade'){
+        var resTag=(isFlowD?'【★ 降神真名：自动切凭依＋耗 1★】':isTND?'【★ 真名解放：耗 1★ 不产印】':'')+(resD?'【✦ 感应'+(prevD?'：'+prevD+'先响应'+(!isTND?'并 ＋1★':''):'就绪')+'】':'')+(plan.refund?'【返还 '+plan.refund+' Cost】':'');
+        if(isOrdD&&smId==='bind'){
+          text+='施加拘束 1 轮（直伤 −'+redPct+'%）。'+(resD?'已感应：追加易伤 2 轮。':'感应时追加易伤 2 轮。')+(ovD?'（真名 1c 溢出已计入 ＋'+Math.round(pNum(PURPLE_TRIAL.overflowScale,.25)*100)+'% 伤害）':'')+resTag;
+        }else if(isOrdD&&smId==='blade'){
           var brkOb=plan.effects.find(function(ef){return ef.type==='shieldBreak';});
-          text=(brkOb?'先摧毁目标 '+effectAmount(acting,brkOb,s.config)+' 护盾，再造成 '+effectAmount(acting,hit,s.config)+' 伤害，无视护盾。':text+'感应时先破 '+Math.round((PURPLE_TRIAL.orderBladeBreak||.35)*100)+'% 护盾并改为无视护盾。')+resTag;
-        }else if(id==='purple_order_echo'){
+          text=(brkOb?'先摧毁目标 '+effectAmount(acting,brkOb,s.config)+' 护盾，再造成 '+effectAmount(acting,hit,s.config)+' 伤害，无视护盾。':text+'感应时先破 '+Math.round(pNum(PURPLE_TRIAL.orderBladeBreak,.35)*100)+'% 护盾并改为无视护盾。')+resTag;
+        }else if(isOrdD&&smId==='echo'){
           var debND=living(s).filter(function(en){return enemyHasDebuff(s,en);}).length;
-          text+=(resD?'已感应：计入场上 '+debND+' 名带负面敌人（每名 ＋'+Math.round((PURPLE_TRIAL.orderEchoPerDebuff||.08)*100)+'%）。':'感应时场上每名带负面敌人追加 ＋'+Math.round((PURPLE_TRIAL.orderEchoPerDebuff||.08)*100)+'%。')+resTag;
-        }else if(id==='purple_possess_act_bind'){
+          text+=(resD?'已感应：计入场上 '+debND+' 名带负面敌人（每名 ＋'+Math.round(pNum(PURPLE_TRIAL.orderEchoPerDebuff,.08)*100)+'%）。':'感应时场上每名带负面敌人追加 ＋'+Math.round(pNum(PURPLE_TRIAL.orderEchoPerDebuff,.08)*100)+'%。')+resTag;
+        }else if(isPosD&&smId==='bind'){
           var shPb=effectAmount(s.player,plan.effects[0],s.config),dmgPb=effectAmount(s.player,plan.effects[1],s.config);
           var pierPb=plan.effects[2]?effectAmount(s.player,plan.effects[2],s.config):0;
-          text='取得 '+shPb+' 护盾，造成 '+dmgPb+' 伤害并拘束 1 轮。'+(pierPb?'已感应：追加 '+pierPb+' 无视护盾暗伤。':'感应时追加 '+Math.round((PURPLE_TRIAL.possessBindResPierce||.24)*100)+'% 穿盾暗伤。')+(ovD?'（真名 1c 溢出已转为额外伤害与护盾）':'')+resTag;
-        }else if(id==='purple_possess_act_blade'){
+          text=(isFlowD?'一键切入缚凭依并耗 1★：':'')+'取得 '+shPb+' 护盾，造成 '+dmgPb+' 伤害并拘束 1 轮。'+(pierPb?'已感应：追加 '+pierPb+' 无视护盾暗伤。':'感应时追加 '+Math.round(pNum(PURPLE_TRIAL.possessBindResPierce,.24)*100)+'% 穿盾暗伤。')+(ovD?'（真名 1c 溢出已转为额外伤害与护盾）':'')+resTag;
+        }else if(isPosD&&smId==='blade'){
           var brkPbl=effectAmount(s.player,plan.effects[0],s.config),dmgPbl=effectAmount(s.player,plan.effects[1],s.config);
-          text='先摧毁目标 '+brkPbl+' 护盾，再造成 '+dmgPbl+' 伤害，无视护盾（不耗拘束；本招击杀返还 1 Cost 与 ＋1 共鸣）。'+(resD?'已计入感应 ＋'+Math.round((PURPLE_TRIAL.possessBladeResBonus||.15)*100)+'%。':'感应时追加 ＋'+Math.round((PURPLE_TRIAL.possessBladeResBonus||.15)*100)+'%。')+resTag;
-        }else if(id==='purple_possess_act_echo'){
-          var resNext=((pSpD&&pSpD.resonance)||0)+1;
-          var boltAmt=resD?effectAmount(s.player,{type:'damage',scale:Math.min(PURPLE_TRIAL.resonanceMax||5,resNext)*(PURPLE_TRIAL.possessEchoPerRes||.06)*purplePossessSkillMult(s)},s.config):0;
-          text+='额外取得 ＋1 共鸣。'+(boltAmt?'已感应：另对全体降下 '+boltAmt+' 无视护盾雷击。':'感应时依每点共鸣追加全体 '+Math.round((PURPLE_TRIAL.possessEchoPerRes||.06)*100)+'% 穿盾雷击。')+resTag;
+          text=(isFlowD?'一键切入刃凭依并耗 1★：':'')+'先摧毁目标 '+brkPbl+' 护盾，再造成 '+dmgPbl+' 伤害，无视护盾（本招击杀返还 1 Cost 与刃灵 ＋1★，每轮限 1 次）。'+(resD?'已计入感应 ＋'+Math.round(pNum(PURPLE_TRIAL.possessBladeResBonus,.15)*100)+'%。':'感应时追加 ＋'+Math.round(pNum(PURPLE_TRIAL.possessBladeResBonus,.15)*100)+'%。')+resTag;
+        }else if(isPosD&&smId==='echo'){
+          var mainEchoAmt=effectAmount(s.player,plan.effects[0],s.config);
+          var boltAmt=plan.effects[1]?effectAmount(s.player,plan.effects[1],s.config):0;
+          text=(isFlowD?'一键切入鸣凭依并耗 1★：':'')+'对每名敌人造成 '+mainEchoAmt+' 伤害。'+(boltAmt?'已感应：另依全场 '+purpleTotalMarks(s)+'★ 降下 '+boltAmt+' 无视护盾雷击。':'感应时依全场总 ★ 每颗追加全体 '+Math.round(pNum(PURPLE_TRIAL.possessEchoPerMark,.06)*100)+'% 穿盾雷击。')+resTag;
         }
       }else if(id==='purple_veil_ward'){
         var shVw=effectAmount(s.player,plan.effects[0],s.config);
-        text='取得 '+shVw+' 护盾（随共鸣每点 ＋'+Math.round((PURPLE_TRIAL.resVeilBonus||.05)*100)+'%，不消耗共鸣），本轮下一次承受直接伤害降低 '+Math.round((PURPLE_TRIAL.veilHitReduce||.15)*100)+'%，并令下一次契约灵招式直接触发感应'+(hasPassive(s.config,'purple_shackle_plus')?'（锁魂结界额外 ＋'+(PASSIVES.purple_shackle_plus.veilExtraRes||1)+' 共鸣）':'')+'。每回合限一次。';
+        text='取得 '+shVw+' 护盾（随全场总 ★ 每颗 ＋'+Math.round(pNum(PURPLE_TRIAL.markVeilBonus,.04)*100)+'%，不消耗印记），本轮下一次承受直接伤害降低 '+Math.round(pNum(PURPLE_TRIAL.veilHitReduce,.15)*100)+'%，并令下一次契约灵招式直接触发感应（不产 ★）。每回合限一次。';
       }else if(id==='purple_command'){
-        var fNames=purpleFieldMembers(s).map(function(m){return PURPLE_MEMBERS[m.id].name;});
-        text='本轮外放行动威力提升 '+Math.round((PURPLE_TRIAL.commandBuff||.20)*100)+'%，取得 ＋1 共鸣，并令外放灵'+(fNames.length?'（'+fNames.join('、')+'）':'')+'立即以 '+Math.round((PURPLE_TRIAL.commandFollowScale||.32)*100)+'% 威力齐步追击。每回合限一次。';
+        var allNames=purpleRun(s).members.map(function(m){return PURPLE_MEMBERS[m.id].name;});
+        var firstCmd=!(pSpD&&pSpD.commandUsedThisRound);
+        text=(firstCmd?'本轮首发令外放行动威力 ＋'+Math.round(pNum(PURPLE_TRIAL.commandBuff,.15)*100)+'%，并':'可重复施放，')+'立即令契约灵'+(allNames.length?'（'+allNames.join('、')+'）':'')+'以 '+Math.round(pNum(PURPLE_TRIAL.commandFollowScale,.22)*100)+'% 威力齐步追击（不产 ★）。';
       }else if(id==='purple_chorus'){
-        var rCh=(pSpD&&pSpD.resonance)||0,fCh=purpleFieldMembers(s).map(function(m){return PURPLE_MEMBERS[m.id].name;});
-        text='消耗全部共鸣（目前 '+rCh+' 点），令全部外放灵'+(fCh.length?'（'+fCh.join('、')+'）':'')+'依序发动强化响应（每点 ＋'+Math.round((PURPLE_TRIAL.chorusAssistPerRes||.10)*100)+'%），再对每名敌人造成 '+effectAmount(acting,plan.effects[0],s.config)+' 伤害（不影响回合末自动）。每回合限一次。';
+        var fMarksD=purpleFieldMarks(s),fCh=purpleFieldMembers(s).map(function(m){return PURPLE_MEMBERS[m.id].name;});
+        text='消耗全部外放灵印记（目前 '+fMarksD+'★），令外放灵'+(fCh.length?'（'+fCh.join('、')+'）':'')+'依序发动强化响应（自身每 ★ ＋'+Math.round(pNum(PURPLE_TRIAL.chorusSelfMarkAssist,.35)*100)+'%、总耗每 ★ ＋'+Math.round(pNum(PURPLE_TRIAL.chorusTotalMarkAssist,.10)*100)+'%），再对每名敌人造成 '+effectAmount(acting,plan.effects[0],s.config)+' 伤害；耗 ≥'+Math.floor(pNum(PURPLE_TRIAL.chorusRefundMinMarks,4))+'★ 返还 1 Cost。每回合限一次。';
       }else if(id==='purple_eclipse'){
-        var rEc=(pSpD&&pSpD.resonance)||0,hEc=purpleHostId(s),hName=hEc?PURPLE_MEMBERS[hEc].name:'目前主核';
+        var totEc=purpleTotalMarks(s),hEc=purpleHostId(s),hMarksEc=hEc?purpleMarksOf(s,hEc):0,hName=hEc?PURPLE_MEMBERS[hEc].name:'目前主核';
         var brkEc=plan.effects.find(function(ef){return ef.type==='shieldBreak';});
         var shEc=plan.effects.find(function(ef){return ef.type==='shield';});
+        var upEcD=activeUpgrades(s.config).includes('purple_possess_plus')?(1+pNum(UPGRADES.purple_possess_plus.shieldBonus,.2)):1;
         var eNote=hEc==='bind'?'（缚主核：全体衰弱 1＋易伤 2，取得 '+(shEc?effectAmount(s.player,shEc,s.config):0)+' 护盾）'
           :hEc==='blade'?'（刃主核：先摧毁目标 '+(brkEc?effectAmount(s.player,brkEc,s.config):0)+' 护盾并无视护盾）'
-          :hEc==='echo'?'（鸣主核：追加全体 '+effectAmount(s.player,{type:'damage',scale:(PURPLE_TRIAL.eclipseEchoBase||.32)+rEc*(PURPLE_TRIAL.eclipseEchoPerRes||.10)},s.config)+' 穿盾余波）':'';
-        text='消耗全部共鸣（目前 '+rEc+' 点），由主核「'+hName+'」造成 '+effectAmount(s.player,hit,s.config)+' 伤害'+eNote+'，并令外放灵各补发一次 '+Math.round((PURPLE_TRIAL.eclipseFollowScale||.35)*100)+'% 响应；结算后保留主核不踢出。每回合限一次。';
+          :hEc==='echo'?'（鸣主核：追加全体 '+effectAmount(s.player,{type:'damage',scale:(pNum(PURPLE_TRIAL.eclipseEchoBase,.42)+totEc*pNum(PURPLE_TRIAL.eclipseEchoPerMark,.14))*purplePossessSkillMult(s)*upEcD},s.config)+' 穿盾余波）':'';
+        text='消耗全场全部印记（目前 '+totEc+'★／主核 '+hMarksEc+'★），由主核「'+hName+'」造成 '+effectAmount(s.player,hit,s.config)+' 伤害'+eNote+'，外放灵各补发一次 '+Math.round(pNum(PURPLE_TRIAL.eclipseFollowScale,.40)*100)+'% 响应；耗 ≥'+Math.floor(pNum(PURPLE_TRIAL.eclipseRefundMinMarks,3))+'★ 返还 1 Cost，结算后保留主核。每回合限一次。';
       }else if(id==='guard'&&purpleHostId(s)==='bind'){
         var btPre=purpleBindAutoTarget(s,action.target);
         text+='【咒缚灵格】：同步拘束 '+(btPre?enemyLabel(s,btPre):'目标敌人')+' 1 轮（直伤 −'+redPct+'%）。';
@@ -7220,15 +7309,19 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
       }
       if(skill.spiritMember){
         var smI=purpleMember(s,skill.spiritMember);
-        if(skill.spiritRole==='order'&&(!smI||smI.form!=='field'))return{ok:false,reason:'需要该契约灵处于外放状态。'};
-        if(skill.spiritRole==='possess'&&(!smI||smI.form!=='possessed'))return{ok:false,reason:'需要该契约灵处于凭依状态。'};
-        if(pSpI.spiritActed.includes(skill.spiritMember)&&pSpI.trueNameReady!==skill.spiritMember){
-          return{ok:false,reason:'这只契约灵本回合已行动过（须等真名觉醒解除限次）。'};
+        if(skill.spiritRole==='flow'){
+          if(!purpleFlowSource(s,skill.spiritMember))return{ok:false,reason:'需要流转凭依、该灵外放且自身持有感应印记。'};
+        }else{
+          if(skill.spiritRole==='order'&&(!smI||smI.form!=='field'))return{ok:false,reason:'需要该契约灵处于外放状态。'};
+          if(skill.spiritRole==='possess'&&(!smI||smI.form!=='possessed'))return{ok:false,reason:'需要该契约灵处于凭依状态。'};
+          if(pSpI.spiritActed.includes(skill.spiritMember)&&purpleMarksOf(s,skill.spiritMember)<=0){
+            return{ok:false,reason:'这只契约灵本回合已行动过且没有感应印记。'};
+          }
         }
       }
-      if(action.skill==='purple_command'&&purpleFieldMembers(s).length<1)return{ok:false,reason:'需要至少 1 只外放中的契约灵。'};
-      if(action.skill==='purple_chorus'&&(purpleFieldMembers(s).length<2||(pSpI.resonance||0)<1))return{ok:false,reason:'需要至少 2 只外放灵与 1 点共鸣。'};
-      if(action.skill==='purple_eclipse'&&(!purpleHostId(s)||(pSpI.resonance||0)<1))return{ok:false,reason:'需要处于凭依态且持有至少 1 点共鸣。'};
+      if(action.skill==='purple_command'&&runI.members.length<1)return{ok:false,reason:'需要至少 1 只契约灵。'};
+      if(action.skill==='purple_chorus'&&(purpleFieldMembers(s).length<2||purpleFieldMarks(s)<1))return{ok:false,reason:'需要至少 2 只外放灵且外放合计至少 1 颗感应印记。'};
+      if(action.skill==='purple_eclipse'&&(!purpleHostId(s)||purpleTotalMarks(s)<1))return{ok:false,reason:'需要处于凭依态且全场持有至少 1 颗感应印记。'};
     }
     if(s.config.spectrum==='cyan'&&cyanState(s)){
       var cChk=cyanInspectAction(s,action,skill);
@@ -7270,194 +7363,235 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
       log(s,PURPLE_MEMBERS[mIdS].name+' 加入本局契约阵容。');
       return{ok:true,cleared:checkBattle(s)};
     }
-    // B) 切入凭依（0c；当轮锁定不可手动归位；2A 允许每灵一次流转且旧主核保留回合末自动）
+    // B) 0c 手动切入凭依（首战首回合尚未行动前切入主核时，将永恒契阵起始印记自然归入所选主核）
     if(sk.effects[0]&&sk.effects[0].type==='purplePossess'){
-      var newId=sk.effects[0].member,newMem=purpleMember(s,newId),oldHost=purpleHostMember(s),wasSwap=!!oldHost;
+      var newId=sk.effects[0].member,newMem=purpleMember(s,newId),oldHost=purpleHostMember(s);
       report(events,{type:'action',actor:'player',skill:id,targets:['player']});
+      if(!oldHost&&s.battle.round===1&&sp.spiritActed.length===0&&!sp.lastSpirit&&hasPassive(s.config,'purple_eternal')&&purpleMarksOf(s,newId)===0){
+        var donor=['bind','blade','echo'].find(function(x){return x!==newId&&purpleMarksOf(s,x)>0;});
+        if(donor){purpleSpendMark(s,donor,1);purpleAddMark(s,newId,1,events);}
+      }
       if(oldHost){oldHost.form='field';oldHost.turns=0;log(s,PURPLE_MEMBERS[oldHost.id].name+' 退回外放阵容。');}
       newMem.form='possessed';newMem.turns=0;
       sp.possessEntriesThisRound++;sp.possessedThisRound.push(newId);sp.possessLockedThisRound=true;
-      if(hasPassive(s.config,'purple_flow_possess')&&wasSwap){
-        sp.flowSwapsThisRound++;sp.flowNextResonance=newId;sp.flowAssistBoost=true;
-      }
       log(s,PURPLE_MEMBERS[newId].name+' 切入凭依（获得凭依灵格，当回合锁定不手动归位）。');
       return{ok:true,cleared:checkBattle(s)};
     }
-    // C) 灵帷・映护
+    // C) 灵帷・映护（纯防御＋点亮下招感应，不产 ★）
     if(id==='purple_veil_ward'){
       report(events,{type:'action',actor:'player',skill:id,targets:['player']});
-      var resMul=1+(sp.resonance||0)*(PURPLE_TRIAL.resVeilBonus||.05),baseSh=sk.effects[0];
+      var resMul=1+purpleTotalMarks(s)*pNum(PURPLE_TRIAL.markVeilBonus,.04),baseSh=sk.effects[0];
       applyEffects(s,{actor:p,target:p},[{type:'shield',target:'actor',scale:(baseSh.scale||.28)*resMul,amount:Math.round((baseSh.amount||3)*resMul)}],events);
-      sp.veilHitReduce=Math.max(sp.veilHitReduce||0,PURPLE_TRIAL.veilHitReduce||.15);
+      sp.veilHitReduce=Math.max(sp.veilHitReduce||0,pNum(PURPLE_TRIAL.veilHitReduce,.15));
       sp.veilNextResonance=true;
-      if(hasPassive(s.config,'purple_shackle_plus'))purpleAddResonance(s,PASSIVES.purple_shackle_plus.veilExtraRes||1,events);
       return{ok:true,cleared:checkBattle(s)};
     }
-    // D) 契令・齐进
+    // D) 契令・齐进（1c 通用可重复指挥追击，首发外放 +15%，不产 ★）
     if(id==='purple_command'){
       report(events,{type:'action',actor:'player',skill:id,targets:['player']});
-      sp.commandBuff=(sp.commandBuff||0)+(PURPLE_TRIAL.commandBuff||.20);
-      purpleAddResonance(s,1,events);
-      var fIds=purpleFieldMembers(s).map(function(m){return m.id;});
-      log(s,'契令・齐进：本轮外放行动 ＋'+Math.round((PURPLE_TRIAL.commandBuff||.20)*100)+'%、＋1 共鸣，外放灵齐步追击！');
+      if(!sp.commandUsedThisRound){
+        sp.commandUsedThisRound=true;
+        sp.commandBuff=(sp.commandBuff||0)+pNum(PURPLE_TRIAL.commandBuff,.15);
+      }
+      var fScale=pNum(PURPLE_TRIAL.commandFollowScale,.22),fIds=purpleFieldMembers(s).map(function(m){return m.id;});
+      log(s,'契令・齐进：契约灵立即齐步追击！');
       ['bind','blade','echo'].forEach(function(fid){
-        if(living(s).length&&fIds.includes(fid))purpleAutoExecute(s,fid,PURPLE_TRIAL.commandFollowScale||.32,events);
+        if(living(s).length&&fIds.includes(fid))purpleAutoExecute(s,fid,fScale,events);
       });
+      var hostC=purpleHostId(s);
+      if(hostC&&living(s).length)purpleAutoExecute(s,hostC,fScale,events);
       purpleCheckTwinStrike(s,killsBefore,events);
       return{ok:true,cleared:checkBattle(s)};
     }
-    // E) 1B 群灵齐鸣
+    // E) 1B 群灵齐鸣（消耗全部外放灵 ★，吃共鸣契印＋精进式令，耗 ≥4★ 返 1 Cost）
     if(id==='purple_chorus'){
-      var rSpent=sp.resonance||0;sp.resonance=0;
-      var fList=purpleFieldMembers(s).map(function(m){return m.id;});
-      var assistScale=1+rSpent*(PURPLE_TRIAL.chorusAssistPerRes||.10);
-      log(s,'群灵齐鸣：消耗 '+rSpent+' 点共鸣，全外放灵依序强化响应并降下终结轰炸！');
+      var fList=purpleFieldMembers(s).map(function(m){return m.id;}),contrib={},totalSpent=0;
+      fList.forEach(function(fid){var c=purpleSpendMark(s,fid,purpleMarksOf(s,fid));contrib[fid]=c;totalSpent+=c;});
+      var chUp=activeUpgrades(s.config).includes('purple_order_plus')?(1+pNum(UPGRADES.purple_order_plus.assistBonus,.2)):1;
+      var chOrdM=purpleOrderMult(s);
+      log(s,'群灵齐鸣：消耗外放灵合计 '+totalSpent+'★，全外放灵依序强化响应并降下终结轰炸！');
       ['bind','blade','echo'].forEach(function(fid){
-        if(living(s).length&&fList.includes(fid))purpleFireAssist(s,fid,lowestHPEnemy(s),assistScale,0,events,'群灵齐鸣・'+PURPLE_MEMBERS[fid].name);
+        if(living(s).length&&fList.includes(fid)){
+          var aScale=1+(contrib[fid]||0)*pNum(PURPLE_TRIAL.chorusSelfMarkAssist,.35)+totalSpent*pNum(PURPLE_TRIAL.chorusTotalMarkAssist,.10);
+          purpleFireAssist(s,fid,lowestHPEnemy(s),aScale,0,events,'群灵齐鸣・'+PURPLE_MEMBERS[fid].name);
+        }
       });
       if(living(s).length){
-        var cScale=((PURPLE_TRIAL.chorusBase||.52)+rSpent*(PURPLE_TRIAL.chorusPerRes||.22))*(1+(sp.commandBuff||0));
+        var cScale=(pNum(PURPLE_TRIAL.chorusBase,.58)+totalSpent*pNum(PURPLE_TRIAL.chorusPerMark,.30))*chOrdM*chUp;
         var cActor=purpleActor(s,fList.includes('echo')?'echo':fList[0]);
         report(events,{type:'action',actor:actorId(s,cActor),skill:id,targets:living(s).map(function(t){return t.id;})});
         applyEffects(s,{actor:cActor,targets:living(s)},[{type:'damage',target:'allEnemies',scale:cScale}],events);
       }
+      if(totalSpent>=Math.floor(pNum(PURPLE_TRIAL.chorusRefundMinMarks,4))){
+        p.cost=Math.min(p.costMax,p.cost+1);
+        log(s,'群灵齐鸣：消耗 ≥4★，返还 1 Cost！');
+      }
       purpleCheckTwinStrike(s,killsBefore,events);
       return{ok:true,cleared:checkBattle(s)};
     }
-    // F) 2B 灵蚀・夺契（结算后保留原主核不踢出）
+    // F) 2B 灵蚀・夺契（消耗全场全部 ★，吃凭依倍率＋精进凭依，耗 ≥3★ 返 1 Cost，保留主核不踢出）
     if(id==='purple_eclipse'){
-      var rE=sp.resonance||0,host=purpleHostId(s),tgtE=targets[0];sp.resonance=0;
-      var eScale=(PURPLE_TRIAL.eclipseBase||.85)+rE*(PURPLE_TRIAL.eclipsePerRes||.38),ePierce=host==='blade',eEffects=[];
-      if(host==='blade'){
-        var bBreak=hasPassive(s.config,'purple_deep_bond')?(PASSIVES.purple_deep_bond.bladeHostBreak||.35):(PURPLE_TRIAL.bladeHostBreak||.25);
-        eEffects.push({type:'shieldBreak',scale:(PURPLE_TRIAL.eclipseBladeBreak||.55)+bBreak,label:'鬼刃夺契'});
-        if(enemyHasDebuff(s,tgtE))eScale*=(1+(hasPassive(s.config,'purple_deep_bond')?(PASSIVES.purple_deep_bond.bladeHostDebuffBonus||.2):(PURPLE_TRIAL.bladeHostDebuffBonus||.12)));
+      var hostE=purpleHostId(s),tgtE=targets[0],preMultE=purplePossessSkillMult(s);
+      var upE=activeUpgrades(s.config).includes('purple_possess_plus')?(1+pNum(UPGRADES.purple_possess_plus.shieldBonus,.2)):1;
+      var hostSpent=purpleMarksOf(s,hostE),totalE=0;
+      ['bind','blade','echo'].forEach(function(mid){totalE+=purpleSpendMark(s,mid,purpleMarksOf(s,mid));});
+      var eScale=(pNum(PURPLE_TRIAL.eclipseBase,.90)+totalE*pNum(PURPLE_TRIAL.eclipsePerTotalMark,.40)+hostSpent*pNum(PURPLE_TRIAL.eclipsePerHostMark,.28))*preMultE*upE;
+      var ePierce=hostE==='blade',eEffects=[];
+      if(hostE==='blade'){
+        eEffects.push({type:'shieldBreak',scale:pNum(PURPLE_TRIAL.eclipseBladeBreak,.55)+purpleHostTraitValue(s,'blade','break'),label:'鬼刃夺契'});
+        if(enemyHasDebuff(s,tgtE))eScale*=(1+purpleHostTraitValue(s,'blade','debuff'));
       }
       eEffects.push({type:'damage',scale:eScale,pierce:ePierce});
       report(events,{type:'action',actor:'player',skill:id,targets:[tgtE.id]});
-      log(s,'灵蚀・夺契（主核：'+PURPLE_MEMBERS[host].name+'）：消耗 '+rE+' 点共鸣发动终结重击！');
+      log(s,'灵蚀・夺契（主核：'+PURPLE_MEMBERS[hostE].name+'，耗 '+totalE+'★／主核 '+hostSpent+'★）：发动终结重击！');
       applyEffects(s,{actor:p,target:tgtE,thornsHit:{}},eEffects,events);
       if(p.hp<=0){finish(s,'defeat');return{ok:true,cleared:false};}
-      if(host==='bind'){
-        applyEffects(s,{actor:p,target:p},[{type:'shield',target:'actor',scale:PURPLE_TRIAL.eclipseBindShield||.35}],events);
+      if(hostE==='bind'){
+        applyEffects(s,{actor:p,target:p},[{type:'shield',target:'actor',scale:pNum(PURPLE_TRIAL.eclipseBindShield,.28)*upE}],events);
         living(s).forEach(function(en){en.weak=Math.max(en.weak||0,1);en.vuln=Math.max(en.vuln||0,2);});
-      }else if(host==='echo'&&living(s).length){
-        var eWave=(PURPLE_TRIAL.eclipseEchoBase||.32)+rE*(PURPLE_TRIAL.eclipseEchoPerRes||.10);
+      }else if(hostE==='echo'&&living(s).length){
+        var eWave=(pNum(PURPLE_TRIAL.eclipseEchoBase,.42)+totalE*pNum(PURPLE_TRIAL.eclipseEchoPerMark,.14))*preMultE*upE;
         applyEffects(s,{actor:p,targets:living(s),thornsHit:{}},[{type:'damage',target:'allEnemies',scale:eWave,pierce:true}],events);
         if(p.hp<=0){finish(s,'defeat');return{ok:true,cleared:false};}
       }
       var fE=purpleFieldMembers(s).map(function(m){return m.id;});
       ['bind','blade','echo'].forEach(function(fid){
-        if(living(s).length&&fE.includes(fid))purpleFireAssist(s,fid,tgtE&&tgtE.hp>0?tgtE:lowestHPEnemy(s),PURPLE_TRIAL.eclipseFollowScale||.35,0,events,'夺契协击・'+PURPLE_MEMBERS[fid].name);
+        if(living(s).length&&fE.includes(fid))purpleFireAssist(s,fid,tgtE&&tgtE.hp>0?tgtE:lowestHPEnemy(s),pNum(PURPLE_TRIAL.eclipseFollowScale,.40),0,events,'夺契协击・'+PURPLE_MEMBERS[fid].name);
       });
+      if(totalE>=Math.floor(pNum(PURPLE_TRIAL.eclipseRefundMinMarks,3))){
+        p.cost=Math.min(p.costMax,p.cost+1);
+        log(s,'灵蚀・夺契：消耗 ≥3★，返还 1 Cost！');
+      }
       purpleCheckTwinStrike(s,killsBefore,events);
       return{ok:true,cleared:checkBattle(s)};
     }
-    // G) 契约灵主动招式（外放式令 或 凭依技）
+    // G) 契约灵主动招式（外放式令 ／ 凭依技 ／ 2A 一键降神真名）
     if(sk.spiritMember){
-      var mId=sk.spiritMember,isOrder=sk.spiritRole==='order',isPossess=sk.spiritRole==='possess';
-      var prevSpirit=sp.lastSpirit,isCross=!!(prevSpirit&&prevSpirit!==mId);
-      var wasTrueName=sp.trueNameReady===mId,trueNameStageUsed=wasTrueName?sp.trueNameStage:0;
-      var wasVeil=!!sp.veilNextResonance,wasUnity=!!(isOrder&&sp.unityFirstResonance),wasFlowSwap=!!(isPossess&&sp.flowNextResonance===mId);
-      var resonated=isCross||wasVeil||wasUnity||wasTrueName||wasFlowSwap,overflow1c=purpleWillOverflow1c(s,id),assistExtra=0;
-      if(wasTrueName){
-        sp.trueNameReady=null;sp.trueNameStage=0;
-        if(hasPassive(s.config,'purple_endless_res'))assistExtra+=(PASSIVES.purple_endless_res.trueNameAssistBonus||.25);
-      }else if(isOrder&&hasPassive(s.config,'purple_resonance')&&!sp.resonanceDiscountUsed&&isCross&&sk.cost>=2){
-        sp.resonanceDiscountUsed=true;
-      }else if(hasPassive(s.config,'purple_deep_bond')&&!sp.deepBondDiscountUsed&&isCross&&sk.cost>=2&&
-               (purpleHostId(s)&&(isPossess||(purpleMember(s,prevSpirit)&&purpleMember(s,prevSpirit).form==='possessed')||hasPassive(s.config,'purple_flow_possess')))){
-        sp.deepBondDiscountUsed=true;
+      var mId=sk.spiritMember,isFlow=sk.spiritRole==='flow',isOrder=sk.spiritRole==='order',isPossess=sk.spiritRole==='possess'||isFlow;
+      var isTrueName=isFlow||purpleIsTrueNameCast(s,mId),prevSpirit=sp.lastSpirit,isCross=!!(prevSpirit&&prevSpirit!==mId);
+      var wasVeil=!!sp.veilNextResonance,wasUnity=!!(isOrder&&sp.unityFirstResonance);
+      var resonated=isTrueName||isCross||wasVeil||wasUnity,overflow1c=(isTrueName&&mId==='bind');
+      var totalMarksBeforeSpend=purpleTotalMarks(s),assistExtra=0;
+      if(isFlow){
+        var flowSrc=purpleFlowSource(s,mId);
+        purpleSpendMark(s,flowSrc,1);
+        var oldH=purpleHostMember(s);
+        if(oldH){oldH.form='field';oldH.turns=0;log(s,PURPLE_MEMBERS[oldH.id].name+' 退回外放阵容（保留自动）。');}
+        var newM=purpleMember(s,mId);
+        newM.form='possessed';newM.turns=0;
+        sp.possessEntriesThisRound++;sp.possessedThisRound.push(mId);sp.possessLockedThisRound=true;
+        assistExtra+=pNum(PASSIVES.purple_flow_possess.swapAssistBonus,.20);
+        log(s,'流转凭依：'+PURPLE_MEMBERS[mId].name+' 一键降神真名！');
+      }else if(isTrueName){
+        purpleSpendMark(s,mId,1);
+      }else{
+        if(!sp.spiritActed.includes(mId))sp.spiritActed.push(mId);
+        if(!sp.turnOrder.includes(mId))sp.turnOrder.push(mId);
       }
+      if(isOrder&&isTrueName&&hasPassive(s.config,'purple_endless_res'))assistExtra+=pNum(PASSIVES.purple_endless_res.trueNameAssistBonus,.25);
       if(wasVeil)sp.veilNextResonance=false;
       if(wasUnity)sp.unityFirstResonance=false;
-      if(wasFlowSwap)sp.flowNextResonance=null;
-      if(sp.flowAssistBoost&&isPossess){assistExtra+=(PASSIVES.purple_flow_possess.swapAssistBonus||.35);sp.flowAssistBoost=false;}
-      if(!sp.spiritActed.includes(mId))sp.spiritActed.push(mId);
       if(isPossess)sp.possessLockedThisRound=true;
       if(isOrder&&PURPLE_MEMBERS[mId].needsTarget&&targets[0])sp.targets[mId]=targets[0].id;
-      // Step A：前手灵先跳出执行免费「响应协击」
+      // Step A：前手灵先跳出执行免费「响应协击」；守恒铁律：只有常规主动交棒会替前手产 +1★，真名兑现不产印
       if(isCross&&living(s).length){
         purpleFireAssist(s,prevSpirit,targets[0]||lowestHPEnemy(s),1,assistExtra,events);
+        if(!isTrueName){
+          purpleAddMark(s,prevSpirit,1,events);
+          sp.normalCrossCount++;
+          if(hasPassive(s.config,'purple_resonance')&&!sp.resonanceBonusUsed&&sp.turnOrder.length>=3&&sp.normalCrossCount>=2){
+            sp.resonanceBonusUsed=true;
+            var opId=sp.turnOrder[0];
+            if(opId)purpleAddMark(s,opId,Math.floor(pNum(PASSIVES.purple_resonance.triCrossExtraMark,1)),events);
+          }
+          var hostNow=purpleHostId(s);
+          if(hostNow&&hasPassive(s.config,'purple_deep_bond')&&!sp.deepBondHostMarkUsed&&prevSpirit!==hostNow&&mId!==hostNow){
+            sp.deepBondHostMarkUsed=true;
+            purpleAddMark(s,hostNow,Math.floor(pNum(PASSIVES.purple_deep_bond.hostFocusMark,1)),events);
+          }
+        }
         if(purpleHostId(s)==='echo'&&living(s).length){
-          var arcScale=hasPassive(s.config,'purple_deep_bond')?(PASSIVES.purple_deep_bond.echoHostArc||.2):(PURPLE_TRIAL.echoHostArc||.12);
-          applyEffects(s,{actor:p,targets:living(s),thornsHit:{}},[{type:'damage',target:'allEnemies',scale:arcScale}],events);
-          log(s,'雷鸣灵格：跨灵感应触发全场雷弧溅射！');
-          if(p.hp<=0){finish(s,'defeat');return{ok:true,cleared:false};}
+          var arcScale=purpleHostTraitValue(s,'echo','arc');
+          if(arcScale>0){
+            applyEffects(s,{actor:p,targets:living(s),thornsHit:{}},[{type:'damage',target:'allEnemies',scale:arcScale}],events);
+            log(s,'雷鸣灵格：跨灵感应触发全场雷弧溅射！');
+            if(p.hp<=0){finish(s,'defeat');return{ok:true,cleared:false};}
+          }
         }
       }
       // Step B：结算后手灵招式（目标阵亡则自动转火血量最低存活敌人）
       if(living(s).length){
         var curTgt=sk.target==='enemy'?((targets[0]&&targets[0].hp>0)?targets[0]:lowestHPEnemy(s)):null;
-        var veilMult=wasVeil?(1+(PURPLE_TRIAL.veilNextBonus||0)):1;
         var actActor=isOrder?purpleActor(s,mId):p;
-        var oMult=isOrder?(purpleOrderMult(s)*veilMult):(purplePossessSkillMult(s)*veilMult);
-        var upD=1+upgradeRate(s.config,id,'damage');
-        var upSh=(isPossess&&activeUpgrades(s.config).includes('purple_possess_plus'))?(1+(UPGRADES.purple_possess_plus.shieldBonus||.2)):1;
+        var oMult=isOrder?purpleOrderMult(s):purplePossessSkillMult(s);
+        if(isOrder&&isTrueName&&hasPassive(s.config,'purple_endless_res'))oMult*=(1+pNum(PASSIVES.purple_endless_res.trueNameBonus,.25));
+        if(isPossess&&!isFlow&&isTrueName&&hasPassive(s.config,'purple_deep_bond'))oMult*=(1+pNum(PASSIVES.purple_deep_bond.hostTrueNameBonus,.12));
+        var upKey=isFlow?('purple_possess_act_'+mId):id,upD=1+upgradeRate(s.config,upKey,'damage');
+        var upSh=(isPossess&&activeUpgrades(s.config).includes('purple_possess_plus'))?(1+pNum(UPGRADES.purple_possess_plus.shieldBonus,.2)):1;
         report(events,{type:'action',actor:actorId(s,actActor),skill:id,targets:curTgt?[curTgt.id]:living(s).map(function(t){return t.id;})});
-        if(id==='purple_order_bind'&&curTgt){
-          var scOb=(sk.effects[0].scale*upD+(overflow1c?(PURPLE_TRIAL.overflowScale||.25):0))*oMult;
+        if(isOrder&&mId==='bind'&&curTgt){
+          var scOb=(sk.effects[0].scale*upD+(overflow1c?pNum(PURPLE_TRIAL.overflowScale,.25):0))*oMult;
           applyEffects(s,{actor:actActor,target:curTgt},[{type:'damage',scale:scOb}],events);
           if(curTgt.hp>0){curTgt.bound=Math.max(curTgt.bound||0,1);if(resonated)curTgt.vuln=Math.max(curTgt.vuln||0,2);}
-        }else if(id==='purple_order_blade'&&curTgt){
+        }else if(isOrder&&mId==='blade'&&curTgt){
           var scObl=sk.effects[0].scale*upD*oMult;
-          var eObl=resonated?[{type:'shieldBreak',scale:(PURPLE_TRIAL.orderBladeBreak||.35)*oMult,label:'断影'},{type:'damage',scale:scObl,pierce:true}]:[{type:'damage',scale:scObl}];
+          var eObl=resonated?[{type:'shieldBreak',scale:pNum(PURPLE_TRIAL.orderBladeBreak,.35)*oMult,label:'断影'},{type:'damage',scale:scObl,pierce:true}]:[{type:'damage',scale:scObl}];
           applyEffects(s,{actor:actActor,target:curTgt},eObl,events);
-        }else if(id==='purple_order_echo'){
+        }else if(isOrder&&mId==='echo'){
           var debN=resonated?living(s).filter(function(en){return enemyHasDebuff(s,en);}).length:0;
-          var scOe=(sk.effects[0].scale*upD+debN*(PURPLE_TRIAL.orderEchoPerDebuff||.08))*oMult;
+          var scOe=(sk.effects[0].scale*upD+debN*pNum(PURPLE_TRIAL.orderEchoPerDebuff,.08))*oMult;
           applyEffects(s,{actor:actActor,targets:living(s)},[{type:'damage',target:'allEnemies',scale:scOe}],events);
-        }else if(id==='purple_possess_act_bind'&&curTgt){
-          var ovB=overflow1c?(PURPLE_TRIAL.overflowScale||.25):0;
-          applyEffects(s,{actor:p,target:p},[{type:'shield',target:'actor',scale:(sk.effects[0].scale+ovB*0.5)*upSh,amount:Math.round((sk.effects[0].amount||2)*upSh)}],events);
+        }else if(isPossess&&mId==='bind'&&curTgt){
+          var ovB=overflow1c?pNum(PURPLE_TRIAL.overflowScale,.25):0,ovSh=overflow1c?pNum(PURPLE_TRIAL.overflowShieldScale,.06):0;
+          applyEffects(s,{actor:p,target:p},[{type:'shield',target:'actor',scale:(sk.effects[0].scale+ovSh)*upSh,amount:Math.round((sk.effects[0].amount||2)*upSh)}],events);
           applyEffects(s,{actor:p,target:curTgt,thornsHit:{}},[{type:'damage',scale:(sk.effects[1].scale*upD+ovB)*oMult}],events);
           if(p.hp<=0){finish(s,'defeat');return{ok:true,cleared:false};}
           if(curTgt.hp>0){
             curTgt.bound=Math.max(curTgt.bound||0,1);
             if(resonated){
-              applyEffects(s,{actor:p,target:curTgt,thornsHit:{}},[{type:'damage',scale:(PURPLE_TRIAL.possessBindResPierce||.24)*oMult,pierce:true}],events);
+              applyEffects(s,{actor:p,target:curTgt,thornsHit:{}},[{type:'damage',scale:pNum(PURPLE_TRIAL.possessBindResPierce,.24)*oMult,pierce:true}],events);
               log(s,'凭依・咒缚返照（感应）：咒印穿盾反噬！');
               if(p.hp<=0){finish(s,'defeat');return{ok:true,cleared:false};}
             }
           }
-        }else if(id==='purple_possess_act_blade'&&curTgt){
-          var hpB=curTgt.hp;
-          var brkB=hasPassive(s.config,'purple_deep_bond')?(PASSIVES.purple_deep_bond.bladeHostBreak||.35):(PURPLE_TRIAL.bladeHostBreak||.25);
-          var debB=enemyHasDebuff(s,curTgt)?(hasPassive(s.config,'purple_deep_bond')?(PASSIVES.purple_deep_bond.bladeHostDebuffBonus||.2):(PURPLE_TRIAL.bladeHostDebuffBonus||.12)):0;
-          var scPbl=(sk.effects[0].scale*upD+(resonated?(PURPLE_TRIAL.possessBladeResBonus||.15):0))*(1+debB)*oMult;
+        }else if(isPossess&&mId==='blade'&&curTgt){
+          var hpB=curTgt.hp,brkB=purpleHostTraitValue(s,'blade','break'),debB=enemyHasDebuff(s,curTgt)?purpleHostTraitValue(s,'blade','debuff'):0;
+          var scPbl=(sk.effects[0].scale*upD+(resonated?pNum(PURPLE_TRIAL.possessBladeResBonus,.15):0))*(1+debB)*oMult;
           applyEffects(s,{actor:p,target:curTgt,thornsHit:{}},[{type:'shieldBreak',scale:brkB,label:'鬼刃裂隙'},{type:'damage',scale:scPbl,pierce:true}],events);
           if(p.hp<=0){finish(s,'defeat');return{ok:true,cleared:false};}
           if(hpB>0&&curTgt.hp===0){
             var refC=Math.min(1,p.costMax-p.cost);if(refC>0)p.cost+=refC;
-            purpleAddResonance(s,1,events);
-            log(s,'凭依・裂隙断魂斩杀成功：返还 '+refC+' Cost 并获得 ＋1 共鸣！');
+            if(!sp.bladeKillMarkUsed){sp.bladeKillMarkUsed=true;purpleAddMark(s,'blade',1,events);}
+            log(s,'凭依・裂隙断魂斩杀成功：返还 '+refC+' Cost 并为刃灵赋予感应印记！');
           }
-        }else if(id==='purple_possess_act_echo'){
-          purpleAddResonance(s,1,events);
+        }else if(isPossess&&mId==='echo'){
           var scPe=sk.effects[0].scale*upD*oMult;
           applyEffects(s,{actor:p,targets:living(s),thornsHit:{}},[{type:'damage',target:'allEnemies',scale:scPe}],events);
           if(p.hp<=0){finish(s,'defeat');return{ok:true,cleared:false};}
-          if(resonated&&(sp.resonance||0)>0&&living(s).length){
-            var boltSc=sp.resonance*(PURPLE_TRIAL.possessEchoPerRes||.06)*oMult;
+          if(resonated&&totalMarksBeforeSpend>0&&living(s).length){
+            var boltSc=totalMarksBeforeSpend*pNum(PURPLE_TRIAL.possessEchoPerMark,.06)*oMult;
             applyEffects(s,{actor:p,targets:living(s),thornsHit:{}},[{type:'damage',target:'allEnemies',scale:boltSc,pierce:true}],events);
-            log(s,'凭依・万雷共振（感应）：依 '+sp.resonance+' 点共鸣降下穿盾雷击！');
+            log(s,'凭依・万雷共振（感应）：依全场 '+totalMarksBeforeSpend+'★ 降下穿盾雷击！');
             if(p.hp<=0){finish(s,'defeat');return{ok:true,cleared:false};}
           }
         }
       }
-      // Step C：共鸣累积、阵列记录、【首尾回环・起阵真名】与【1A 无尽感应】
-      if(isCross||wasVeil||wasUnity)purpleAddResonance(s,1,events);
+      // Step C：更新 lastSpirit 与 1A 无尽感应（限外放式令跨灵双真名返 1c ＋ 补第 3 灵 +1★）
       sp.lastSpirit=mId;
-      if(!sp.turnOrder.includes(mId))sp.turnOrder.push(mId);
-      var needRing=purpleMaxMembers(s.config);
-      if(!sp.trueNameTriggered&&sp.turnOrder.length>=needRing){
-        sp.trueNameTriggered=true;sp.trueNameReady=sp.turnOrder[0];sp.trueNameStage=1;
-        log(s,'【起阵真名】觉醒：「'+PURPLE_MEMBERS[sp.trueNameReady].name+'」突破限次，下招 −1 Cost 且强制感应！');
-      }
-      var spend1A=Math.max(1,Math.floor((PASSIVES.purple_endless_res&&PASSIVES.purple_endless_res.spendRes)||3));
-      if(trueNameStageUsed===1&&hasPassive(s.config,'purple_endless_res')&&!sp.endlessTriggered&&sp.turnOrder.length>=2&&(sp.resonance||0)>=spend1A){
-        sp.resonance-=spend1A;sp.endlessTriggered=true;sp.trueNameReady=sp.turnOrder[1];sp.trueNameStage=2;
-        log(s,'【无尽感应】：消耗 '+spend1A+' 共鸣，接续点亮第 2 棒「'+PURPLE_MEMBERS[sp.trueNameReady].name+'」真名觉醒！');
+      if(isOrder&&isTrueName){
+        if(!sp.trueNameSpirits.includes(mId))sp.trueNameSpirits.push(mId);
+        if(hasPassive(s.config,'purple_endless_res')&&!sp.endlessTriggered&&sp.trueNameSpirits.length>=2){
+          sp.endlessTriggered=true;
+          var ref1A=Math.floor(pNum(PASSIVES.purple_endless_res.dualTrueNameRefund,1));
+          if(ref1A>0)p.cost=Math.min(p.costMax+2,p.cost+ref1A);
+          var mk1A=Math.floor(pNum(PASSIVES.purple_endless_res.dualTrueNameMark,1));
+          if(mk1A>0){
+            var third=['bind','blade','echo'].find(function(x){return purpleMember(s,x)&&!sp.trueNameSpirits.includes(x)&&purpleMarksOf(s,x)<purpleMarkCap();})
+              ||['bind','blade','echo'].find(function(x){return purpleMember(s,x)&&purpleMarksOf(s,x)<purpleMarkCap();});
+            if(third)purpleAddMark(s,third,mk1A,events);
+          }
+          log(s,'无尽感应：跨灵双真名返还 '+ref1A+' Cost 并续补感应印记！');
+        }
       }
       purpleCheckTwinStrike(s,killsBefore,events);
       return{ok:true,cleared:checkBattle(s)};
@@ -7998,14 +8132,13 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
       if(!hasPassive(s.config,'blue_keep'))b.spectrum.boosts={};
     }
     if(purpleState(s)){
-      var pSp=purpleState(s),carryUnity=!!pSp.unityNextTurn,carryRes=pSp.resonance||0,carryTargets=clone(pSp.targets);
+      var pSp=purpleState(s),carryUnity=!!pSp.unityNextTurn,carryMarks=pSp.marks?clone(pSp.marks):{bind:0,blade:0,echo:0},carryTargets=clone(pSp.targets);
       b.spectrum.purple={
         version:PURPLE_TRIAL.version,targets:carryTargets||{bind:living(s)[0]?living(s)[0].id:'',blade:living(s)[0]?living(s)[0].id:''},
-        resonance:carryRes,lastSpirit:null,turnOrder:[],spiritActed:[],trueNameTriggered:false,trueNameReady:null,trueNameStage:0,
-        endlessTriggered:false,veilNextResonance:false,veilHitReduce:0,unityFirstResonance:carryUnity,unityNextTurn:false,
-        commandBuff:0,possessEntriesThisRound:0,possessedThisRound:[],possessLockedThisRound:false,
-        flowSwapsThisRound:0,flowNextResonance:null,flowAssistBoost:false,deepBondDiscountUsed:false,
-        resonanceDiscountUsed:false,soulAnchorShields:0,twinTriggers:0,pending:false
+        marks:carryMarks,lastSpirit:null,turnOrder:[],normalCrossCount:0,resonanceBonusUsed:false,deepBondHostMarkUsed:false,
+        bladeKillMarkUsed:false,spiritActed:[],trueNameSpirits:[],endlessTriggered:false,veilNextResonance:false,veilHitReduce:0,
+        unityFirstResonance:carryUnity,unityNextTurn:false,commandUsedThisRound:false,commandBuff:0,
+        possessEntriesThisRound:0,possessedThisRound:[],possessLockedThisRound:false,soulAnchorShields:0,twinTriggers:0,pending:false
       };
     }
     if(yellowState(s)){
@@ -8146,7 +8279,7 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
       if(entryReason(snapshotConfig))return false;
       if(!finite(s.rng,0,4294967295)||!Array.isArray(s.cells)||!validScene(s)||s.cells.length!==dimensions(s).cols*dimensions(s).rows)return false;
       var p=s.player,d=DIFFICULTIES[s.config.difficulty],solo=s.config.battleOnly===true;
-      var costCeiling=p.costMax+(s.config.spectrum==='green'?2:s.config.spectrum==='cyan'?12:0);
+      var costCeiling=p.costMax+(s.config.spectrum==='green'?2:s.config.spectrum==='purple'?2:s.config.spectrum==='cyan'?12:0);
       if(!p||!finite(p.at,0,s.cells.length-1)||!finite(p.maxHP,20,1000)||!finite(p.hp,0,p.maxHP)||!finite(p.attack,3,1000)||!finite(p.costMax,2,12)||!finite(p.cost,0,costCeiling)||!finite(p.shield,0,10000)||!finite(p.openingShield,0,1000)||!finite(p.weak,0,10)||(has(p,'vuln')&&!finite(p.vuln,0,10))||!validDots(p))return false;
       if(!p.uses||!Object.keys(SKILLS).every(function(id){return!SKILLS[id].charges||finite(p.uses[id],0,SKILLS[id].charges);}))return false;
       // 旧版的结算纪录没有「回复」次数：只有已结束的局可以省略。
@@ -8281,20 +8414,19 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
             if(!Array.isArray(green.seededTargets)||!green.seededTargets.every(function(tid){return e.enemies.some(function(en){return en.id===tid;});}))return false;
           }else if(has(sp,'green'))return false;
           if(s.config.spectrum==='purple'){
-            var purple=sp.purple,resCap=Math.max(1,Math.floor(PURPLE_TRIAL.resonanceMax||5));
+            var purple=sp.purple,mCap=purpleMarkCap();
             if(sp.momentum!==0||sp.evades!==0||Object.keys(sp.boosts).length||!purple||purple.version!==PURPLE_TRIAL.version||typeof purple.pending!=='boolean'||!purple.targets||typeof purple.targets!=='object'||Array.isArray(purple.targets))return false;
             if(!['bind','blade'].every(function(id){return e.enemies.some(function(enemy){return enemy.id===purple.targets[id];});})||Object.keys(purple.targets).length!==2)return false;
-            if(!finite(purple.resonance,0,resCap))return false;
+            if(!purple.marks||typeof purple.marks!=='object'||Array.isArray(purple.marks)||!['bind','blade','echo'].every(function(id){return finite(purple.marks[id],0,mCap);}))return false;
             if(purple.lastSpirit!==null&&!has(PURPLE_MEMBERS,purple.lastSpirit))return false;
             if(!Array.isArray(purple.turnOrder)||new Set(purple.turnOrder).size!==purple.turnOrder.length||!purple.turnOrder.every(function(id){return has(PURPLE_MEMBERS,id);}))return false;
             if(!Array.isArray(purple.spiritActed)||new Set(purple.spiritActed).size!==purple.spiritActed.length||!purple.spiritActed.every(function(id){return has(PURPLE_MEMBERS,id);}))return false;
-            if(typeof purple.trueNameTriggered!=='boolean'||(purple.trueNameReady!==null&&!has(PURPLE_MEMBERS,purple.trueNameReady))||!finite(purple.trueNameStage,0,2))return false;
-            if(typeof purple.endlessTriggered!=='boolean'||typeof purple.veilNextResonance!=='boolean'||typeof purple.unityFirstResonance!=='boolean'||typeof purple.unityNextTurn!=='boolean')return false;
+            if(!Array.isArray(purple.trueNameSpirits)||new Set(purple.trueNameSpirits).size!==purple.trueNameSpirits.length||!purple.trueNameSpirits.every(function(id){return has(PURPLE_MEMBERS,id);}))return false;
+            if(!finite(purple.normalCrossCount,0,20)||typeof purple.resonanceBonusUsed!=='boolean'||typeof purple.deepBondHostMarkUsed!=='boolean'||typeof purple.bladeKillMarkUsed!=='boolean')return false;
+            if(typeof purple.endlessTriggered!=='boolean'||typeof purple.veilNextResonance!=='boolean'||typeof purple.unityFirstResonance!=='boolean'||typeof purple.unityNextTurn!=='boolean'||typeof purple.commandUsedThisRound!=='boolean')return false;
             if(typeof purple.veilHitReduce!=='number'||purple.veilHitReduce<0||purple.veilHitReduce>1)return false;
             if(typeof purple.commandBuff!=='number'||purple.commandBuff<0||purple.commandBuff>2)return false;
             if(!finite(purple.possessEntriesThisRound,0,10)||!Array.isArray(purple.possessedThisRound)||!purple.possessedThisRound.every(function(id){return has(PURPLE_MEMBERS,id);})||typeof purple.possessLockedThisRound!=='boolean')return false;
-            if(!finite(purple.flowSwapsThisRound,0,10)||(purple.flowNextResonance!==null&&!has(PURPLE_MEMBERS,purple.flowNextResonance))||typeof purple.flowAssistBoost!=='boolean')return false;
-            if(typeof purple.deepBondDiscountUsed!=='boolean'||typeof purple.resonanceDiscountUsed!=='boolean')return false;
             if(!finite(purple.soulAnchorShields,0,10)||!finite(purple.twinTriggers,0,10))return false;
             if(purple.pending&&(b.turn!=='enemy'||b.enemyIndex!==0))return false;
           }else if(has(sp,'purple'))return false;
@@ -8318,14 +8450,14 @@ window.ExplorationSceneFootprints = {"gable":{"cols":3,"rows":2},"pub":{"cols":3
   }
   root.ExplorationRules={VERSION:VERSION,CONFIG:CONFIG,ENEMY_TIERS:ENEMY_TIERS,UPGRADES:UPGRADES,PASSIVES:PASSIVES,LOADOUT_SLOTS:LOADOUT_SLOTS,slotCost:slotCost,slotCapacity:slotCapacity,loadoutSlots:loadoutSlots,overloadPenalties:overloadPenalties,learnedUpgrades:learnedUpgrades,activeUpgrades:activeUpgrades,learnedPassives:learnedPassives,activePassives:activePassives,hasPassive:hasPassive,runUses:runUses,SUMMON:SUMMON,enemyLabel:enemyLabel,SHIELD_KEEP:SHIELD_KEEP,eventsEnabled:function(){return EVENTS_ENABLED;},setEventsEnabled:setEventsEnabled,DIFFICULTIES:DIFFICULTIES,SPECTRUM_ENEMY_SCALE:SPECTRUM_ENEMY_SCALE,GROUPS_BY_SIZE:GROUPS_BY_SIZE,MAX_GROUP_ENEMIES:MAX_GROUP_ENEMIES,groupRange:function(config){return groupRange(normalize(config));},SPECTRA:SPECTRA,SUPPORTS:SUPPORTS,SKILLS:SKILLS,ENEMY_SKILLS:ENEMY_SKILLS,CLASSES:CLASSES,SPECIES:SPECIES,EVENTS:EVENTS,OUTCOMES:OUTCOMES,RESULT_WORDS:RESULT_WORDS,PROMPT_WORDS:PROMPT_WORDS,resultContext:resultContext,sceneText:sceneText,resultText:resultText,historyText:historyText,
     CYAN_TRIAL:CYAN_TRIAL,cyanRun:cyanRun,cyanState:cyanState,cyanVisibleSkills:cyanVisibleSkills,cyanHandCount:cyanHandCount,cyanFocusMult:cyanFocusMult,cyanArrayPlusRate:cyanArrayPlusRate,cyanEvokePlusRate:cyanEvokePlusRate,cyanWillEvokeFront:cyanWillEvokeFront,cyanChannelOrb:cyanChannelOrb,cyanTriggerOrbPassive:cyanTriggerOrbPassive,cyanTriggerOrbEvoke:cyanTriggerOrbEvoke,
-    SPECTRUM_TRIAL:SPECTRUM_TRIAL,rNum:rNum,redMomentumMax:redMomentumMax,redHoldThreshold:redHoldThreshold,redHoldScale:redHoldScale,redOverloadMult:redOverloadMult,redSplashRate:redSplashRate,redEffectiveHarvest:redEffectiveHarvest,redIsDefHold:redIsDefHold,BLUE_TRIAL:BLUE_TRIAL,bNum:bNum,blueFlowThreshold:blueFlowThreshold,blueEvadeCap:blueEvadeCap,blueBoostCap:blueBoostCap,blueOverloadBoostMult:blueOverloadBoostMult,blueCounterScale:blueCounterScale,boostCount:boostCount,eligibleBoostPool:eligibleBoostPool,YELLOW_TRIAL:YELLOW_TRIAL,yellowState:yellowState,yellowShallowThreshold:yellowShallowThreshold,yellowDeepThreshold:yellowDeepThreshold,yellowEssenceMax:yellowEssenceMax,yellowBlightMax:yellowBlightMax,yellowFieldMaxPulses:yellowFieldMaxPulses,yellowCalcBlightDamage:yellowCalcBlightDamage,yellowResonanceHits:yellowResonanceHits,yellowEnemyDamageReduction:yellowEnemyDamageReduction,yellow2BActiveBonus:yellow2BActiveBonus,yellowUndeadSurviveTarget:yellowUndeadSurviveTarget,GREEN_TRIAL:GREEN_TRIAL,gNum:gNum,greenState:greenState,greenCaps:greenCaps,greenShieldCap3:greenShieldCap3,greenCarryLine3:greenCarryLine3,greenVitalityMax3:greenVitalityMax3,greenCanUseVitalDiscount:greenCanUseVitalDiscount,PURPLE_TRIAL:PURPLE_TRIAL,PURPLE_MEMBERS:PURPLE_MEMBERS,purpleRun:purpleRun,purpleState:purpleState,purpleMember:purpleMember,purpleMaxMembers:purpleMaxMembers,purplePossessionTurns:purplePossessionTurns,purpleHostId:purpleHostId,purpleFieldMembers:purpleFieldMembers,isPurpleBound:isPurpleBound,purpleBindReduction:purpleBindReduction,purpleCarryMembers:purpleCarryMembers,purpleReady:purpleReady,purpleReadyList:purpleReadyList,purpleOrderMult:purpleOrderMult,purpleAutoMult:purpleAutoMult,purpleAssistMult:purpleAssistMult,purplePossessSkillMult:purplePossessSkillMult,purpleWillResonate:purpleWillResonate,purpleWillOverflow1c:purpleWillOverflow1c,purpleBindAutoTarget:purpleBindAutoTarget,purpleTarget:purpleTarget,purpleVisibleSkills:purpleVisibleSkills,assignPurpleTarget:assignPurpleTarget,returnPurpleMember:returnPurpleMember,skillPlan:skillPlan,describeSkill:describeSkill,hasBoost:hasBoost,actionCount:actionCount,
+    SPECTRUM_TRIAL:SPECTRUM_TRIAL,rNum:rNum,redMomentumMax:redMomentumMax,redHoldThreshold:redHoldThreshold,redHoldScale:redHoldScale,redOverloadMult:redOverloadMult,redSplashRate:redSplashRate,redEffectiveHarvest:redEffectiveHarvest,redIsDefHold:redIsDefHold,BLUE_TRIAL:BLUE_TRIAL,bNum:bNum,blueFlowThreshold:blueFlowThreshold,blueEvadeCap:blueEvadeCap,blueBoostCap:blueBoostCap,blueOverloadBoostMult:blueOverloadBoostMult,blueCounterScale:blueCounterScale,boostCount:boostCount,eligibleBoostPool:eligibleBoostPool,YELLOW_TRIAL:YELLOW_TRIAL,yellowState:yellowState,yellowShallowThreshold:yellowShallowThreshold,yellowDeepThreshold:yellowDeepThreshold,yellowEssenceMax:yellowEssenceMax,yellowBlightMax:yellowBlightMax,yellowFieldMaxPulses:yellowFieldMaxPulses,yellowCalcBlightDamage:yellowCalcBlightDamage,yellowResonanceHits:yellowResonanceHits,yellowEnemyDamageReduction:yellowEnemyDamageReduction,yellow2BActiveBonus:yellow2BActiveBonus,yellowUndeadSurviveTarget:yellowUndeadSurviveTarget,GREEN_TRIAL:GREEN_TRIAL,gNum:gNum,greenState:greenState,greenCaps:greenCaps,greenShieldCap3:greenShieldCap3,greenCarryLine3:greenCarryLine3,greenVitalityMax3:greenVitalityMax3,greenCanUseVitalDiscount:greenCanUseVitalDiscount,PURPLE_TRIAL:PURPLE_TRIAL,PURPLE_MEMBERS:PURPLE_MEMBERS,pNum:pNum,purpleRun:purpleRun,purpleState:purpleState,purpleMember:purpleMember,purpleMaxMembers:purpleMaxMembers,purplePossessionTurns:purplePossessionTurns,purpleHostId:purpleHostId,purpleFieldMembers:purpleFieldMembers,purpleMarkCap:purpleMarkCap,purpleMarksOf:purpleMarksOf,purpleTotalMarks:purpleTotalMarks,purpleFieldMarks:purpleFieldMarks,purpleIsTrueNameCast:purpleIsTrueNameCast,purpleFlowSource:purpleFlowSource,purpleHostTraitValue:purpleHostTraitValue,isPurpleBound:isPurpleBound,purpleBindReduction:purpleBindReduction,purpleCarryMembers:purpleCarryMembers,purpleReady:purpleReady,purpleReadyList:purpleReadyList,purpleOrderMult:purpleOrderMult,purpleAutoMult:purpleAutoMult,purpleAssistMult:purpleAssistMult,purplePossessSkillMult:purplePossessSkillMult,purpleWillResonate:purpleWillResonate,purpleWillOverflow1c:purpleWillOverflow1c,purpleBindAutoTarget:purpleBindAutoTarget,purpleTarget:purpleTarget,purpleVisibleSkills:purpleVisibleSkills,assignPurpleTarget:assignPurpleTarget,returnPurpleMember:returnPurpleMember,skillPlan:skillPlan,describeSkill:describeSkill,hasBoost:hasBoost,actionCount:actionCount,
     clone:clone,normalize:normalize,create:create,playerStats:playerStats,learnedSkills:learnedSkills,playerSkills:playerSkills,commandGroups:commandGroups,entryReason:entryReason,effectAmount:effectAmount,dotSummary:dotSummary,dimensions:dimensions,coord:coord,adjacent:adjacent,neighbors:neighbors,reachable:reachable,tileView:tileView,encounter:encounter,living:living,
     planMove:planMove,stepBlocked:stepBlocked,interact:interact,chooseEvent:chooseEvent,skillCost:skillCost,inspectAction:inspectAction,act:act,endTurn:endTurn,advanceEnemy:advanceEnemy,retreat:retreat,validSnapshot:validSnapshot,battlePlan:battlePlan,MAX_BATTLE_ENEMIES:MAX_BATTLE_ENEMIES,SCENE_LOCATION:SCENE_LOCATION};
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <!-- BEGIN_EXPLORATION_PRESENTATION_ASSETS -->
 <script id="exploration-skill-effects">
-window.ExplorationSkillEffects = {"assetBase":"./","assets":{"sword1":{"source":"SkillEffect/Sword1.webp","width":240,"height":240,"columns":5,"rows":5,"frames":24,"durations":[31,31,31,32,31,31,31,32,31,31,31,32,31,31,31,32,31,31,31,32,31,31,31,31],"impactFrame":4,"duration":740,"impact":190,"placement":"target","scale":1.2,"src":"./exploration-runtime/effects/sword1.webp"},"sword2":{"source":"SkillEffect/Sword2.gif","width":384,"height":176,"columns":4,"rows":7,"frames":28,"durations":[40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40],"impactFrame":3,"duration":640,"impact":170,"placement":"target","scale":1.6,"src":"./exploration-runtime/effects/sword2.webp"},"shooting":{"source":"SkillEffect/Shooting.gif","width":512,"height":149,"columns":4,"rows":11,"frames":43,"durations":[30,30,70,30,30,30,30,70,30,30,30,30,70,30,30,30,30,70,30,30,30,30,70,30,30,30,30,70,30,30,30,30,70,30,30,30,30,70,30,30,30,30,70],"impactFrame":13,"duration":900,"impact":330,"placement":"path","scale":1,"src":"./exploration-runtime/effects/shooting.webp"},"thunder":{"source":"SkillEffect/Thunder.gif","width":384,"height":214,"columns":4,"rows":6,"frames":24,"durations":[40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40],"impactFrame":4,"duration":820,"impact":230,"placement":"target","scale":1.8,"src":"./exploration-runtime/effects/thunder.webp"},"magic":{"source":"SkillEffect/Magic.gif","width":256,"height":250,"columns":5,"rows":6,"frames":27,"durations":[40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40],"impactFrame":3,"duration":740,"impact":190,"placement":"target","scale":1.2,"src":"./exploration-runtime/effects/magic.webp"},"bluefire":{"source":"SkillEffect/bluefire.gif","width":512,"height":185,"columns":3,"rows":7,"frames":20,"durations":[40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40],"impactFrame":5,"duration":740,"impact":250,"placement":"path","scale":1,"src":"./exploration-runtime/effects/bluefire.webp"},"red-melee":{"source":"SkillEffect/Nskill/sheets/RedMelee_rebuilt/RedMelee.webp","width":360,"height":241,"columns":4,"rows":5,"frames":18,"durations":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60],"impactFrame":4,"duration":1080,"impact":240,"placement":"target","scale":1.7,"href":"exploration-runtime/effects/spectrum/red-melee.webp"},"red-range":{"source":"SkillEffect/Nskill/sheets/RedRange_rebuilt/RedRange.webp","width":300,"height":360,"columns":4,"rows":4,"frames":14,"durations":[60,60,60,60,60,60,60,60,60,60,60,60,60,60],"impactFrame":4,"duration":840,"impact":240,"placement":"target","scale":1.7,"href":"exploration-runtime/effects/spectrum/red-range.webp"},"blue-melee":{"source":"SkillEffect/Nskill/sheets/BlueMelee_rebuilt/BlueMelee.webp","width":360,"height":214,"columns":3,"rows":5,"frames":13,"durations":[90,90,90,90,90,90,90,90,90,90,90,90,90],"impactFrame":1,"duration":1170,"impact":90,"placement":"target","scale":1.7,"href":"exploration-runtime/effects/spectrum/blue-melee.webp"},"blue-range":{"source":"SkillEffect/Nskill/sheets/BlueRange_rebuilt/BlueRange.webp","width":360,"height":197,"columns":4,"rows":7,"frames":27,"durations":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60],"impactFrame":12,"duration":1200,"impact":533,"placement":"target","scale":1.7,"href":"exploration-runtime/effects/spectrum/blue-range.webp"},"green-melee":{"source":"SkillEffect/Nskill/sheets/GreenMelee_rebuilt/GreenMelee.webp","width":360,"height":225,"columns":3,"rows":4,"frames":12,"durations":[60,60,60,60,60,60,60,60,60,60,60,60],"impactFrame":2,"duration":720,"impact":120,"placement":"target","scale":1.7,"href":"exploration-runtime/effects/spectrum/green-melee.webp"},"green-range":{"source":"SkillEffect/Nskill/sheets/ARROW_rebuilt/ARROW.webp","width":360,"height":217,"columns":3,"rows":5,"frames":15,"durations":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60],"impactFrame":4,"duration":900,"impact":240,"placement":"target","scale":2.21,"href":"exploration-runtime/effects/spectrum/green-range.webp"},"purple-melee":{"source":"SkillEffect/Nskill/sheets/PurpleMelee_rebuilt/PurpleMelee.webp","width":360,"height":169,"columns":3,"rows":5,"frames":15,"durations":[90,90,90,90,90,90,90,90,90,90,90,90,90,90,90],"impactFrame":4,"duration":1200,"impact":320,"placement":"target","scale":1.7,"href":"exploration-runtime/effects/spectrum/purple-melee.webp"},"purple-range":{"source":"SkillEffect/Nskill/sheets/PurpleRange_rebuilt/PurpleRange.webp","width":360,"height":260,"columns":4,"rows":5,"frames":18,"durations":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60],"impactFrame":6,"duration":1080,"impact":360,"placement":"target","scale":1.7,"href":"exploration-runtime/effects/spectrum/purple-range.webp"},"cyan-melee":{"source":"SkillEffect/Nskill/sheets/CyanMelee_rebuilt/CyanMelee.webp","width":328,"height":360,"columns":4,"rows":3,"frames":12,"durations":[60,60,60,60,60,60,60,60,60,60,60,60],"impactFrame":3,"duration":720,"impact":180,"placement":"target","scale":1.7,"href":"exploration-runtime/effects/spectrum/cyan-melee.webp"},"cyan-range":{"source":"SkillEffect/Nskill/sheets/CyanRange_rebuilt/CyanRange.webp","width":360,"height":207,"columns":3,"rows":4,"frames":12,"durations":[90,90,90,90,90,90,90,90,90,90,90,90],"impactFrame":2,"duration":1080,"impact":180,"placement":"target","scale":1.7,"href":"exploration-runtime/effects/spectrum/cyan-range.webp"},"yellow-melee":{"source":"SkillEffect/Nskill/sheets/YellowMelee_rebuilt/YellowMelee.webp","width":360,"height":249,"columns":4,"rows":6,"frames":23,"durations":[90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90],"impactFrame":8,"duration":1200,"impact":417,"placement":"target","scale":1.7,"href":"exploration-runtime/effects/spectrum/yellow-melee.webp"},"yellow-range":{"source":"SkillEffect/Nskill/sheets/YellowRange_rebuilt/YellowRange.webp","width":360,"height":195,"columns":3,"rows":7,"frames":20,"durations":[50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50],"impactFrame":8,"duration":1000,"impact":400,"placement":"target","scale":1.7,"href":"exploration-runtime/effects/spectrum/yellow-range.webp"},"heal":{"source":"SkillEffect/Nskill/effect2.png","width":360,"height":268,"columns":3,"rows":5,"frames":13,"durations":[90,90,90,90,90,90,90,90,90,90,90,90,90],"impactFrame":2,"duration":1170,"impact":180,"placement":"target","scale":1.7,"href":"exploration-runtime/effects/heal.webp","self":true,"tint":"heal"},"guard":{"source":"SkillEffect/Nskill/effect1.png","width":263,"height":298,"columns":3,"rows":3,"frames":7,"durations":[120,120,120,120,120,120,120],"impactFrame":1,"duration":840,"impact":120,"placement":"target","scale":1.7,"href":"exploration-runtime/effects/guard.webp","self":true,"tint":"guard"},"lise-familiar":{"source":"TeamEFFECT/out/lise-familiar.webp","width":420,"height":236,"columns":3,"rows":7,"frames":20,"durations":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60],"impactFrame":5,"duration":1200,"impact":300,"placement":"field","scale":0.95,"href":"exploration-runtime/effects/team/lise-familiar.webp","smooth":true},"tiana-volley":{"source":"TeamEFFECT/out/tiana-volley.webp","width":420,"height":273,"columns":4,"rows":7,"frames":27,"durations":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60],"impactFrame":17,"duration":1620,"impact":1020,"placement":"field","scale":0.95,"href":"exploration-runtime/effects/team/tiana-volley.webp","smooth":true},"grey-sweep":{"source":"TeamEFFECT/out/grey-sweep.webp","width":420,"height":259,"columns":4,"rows":8,"frames":29,"durations":[30,30,30,30,30,30,30,30,30,30,30,30,30,60,90,60,60,60,60,60,60,60,60,60,60,60,60,60,60],"impactFrame":12,"duration":1380,"impact":360,"placement":"field","scale":0.9,"href":"exploration-runtime/effects/team/grey-sweep.webp","smooth":true},"saya-curse":{"source":"TeamEFFECT/out/saya-curse.webp","width":420,"height":290,"columns":5,"rows":7,"frames":31,"durations":[30,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60],"impactFrame":8,"duration":1830,"impact":450,"placement":"field","scale":0.9,"href":"exploration-runtime/effects/team/saya-curse.webp","smooth":true},"vivian-weapon":{"source":"TeamEFFECT/out/vivian-weapon.webp","width":420,"height":307,"columns":5,"rows":5,"frames":25,"durations":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60],"impactFrame":9,"duration":1500,"impact":540,"placement":"field","scale":0.9,"href":"exploration-runtime/effects/team/vivian-weapon.webp","smooth":true},"vivian-cast":{"source":"TeamEFFECT/out/vivian-cast.webp","width":420,"height":400,"columns":4,"rows":4,"frames":16,"durations":[90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90],"impactFrame":6,"duration":900,"impact":338,"placement":"caster","scale":1.4,"href":"exploration-runtime/effects/team/vivian-cast.webp","then":"vivian-weapon","smooth":true}},"skills":{"blue_evade":"magic","strike":"sword1","pierce":"shooting","pulse":"thunder","guard":"guard","recover":"heal","aid":"heal","disrupt":"magic","touch":"magic","drain":"magic","hex":"magic","bite":"sword2","rend":"sword2","brace":"guard","bolt":"shooting","breath":"bluefire","smash":"sword1","summon":"magic","red_crush":"red-melee","red_break":"red-range","red_reap":"red-melee","red_cleave":"red-range","red_execute":"red-melee","red_cataclysm":"red-range","red_bastion":"red-melee","red_crimson_form":"red-range","blue_quick":"blue-melee","blue_flurry":"blue-range","blue_lunge":"blue-melee","blue_gale":"blue-range","blue_shade":"blue-melee","blue_feint":"blue-melee","blue_thousand":"blue-range","blue_formless_act":"blue-range","blue_mirage":"guard","blue_counter":"blue-melee","green_shield_bash":"green-melee","green_sweep":"green-range","green_release":"green-melee","green_verdant_surge":"green-range","green_bulwark_slam":"green-melee","green_shatter_bloom":"green-range","green_genesis":"green-range","green_flora_domain":"green-range","purple_summon_bind":"purple-range","purple_summon_blade":"purple-melee","purple_summon_echo":"purple-range","purple_summon_veil":"purple-range","purple_relay":"purple-range","purple_command":"purple-range","purple_chorus":"purple-range","purple_eclipse":"purple-melee","purple_shatter":"purple-melee","purple_borrow_bind":"purple-range","purple_borrow_blade":"purple-melee","purple_borrow_echo":"purple-range","purple_borrow_veil":"guard","purple_auto_bind":"purple-range","purple_auto_blade":"purple-melee","purple_auto_echo":"purple-range","purple_auto_veil":"guard","purple_order_bind":"purple-range","purple_order_blade":"purple-melee","purple_order_echo":"purple-range","purple_possess_act_bind":"purple-range","purple_possess_act_blade":"purple-melee","purple_possess_act_echo":"purple-range","purple_assist_bind":"purple-range","purple_assist_blade":"purple-melee","purple_assist_echo":"purple-range","cyan_blade_array":"cyan-range","cyan_ward_array":"guard","cyan_drive_array":"cyan-range","cyan_evoke":"cyan-melee","cyan_focus_tune":"guard","cyan_dark_array":"cyan-range","cyan_plasma_array":"cyan-range","cyan_equilibrium":"guard","cyan_biased_overclock":"cyan-range","cyan_consume_slot":"cyan-range","cyan_qimen_cascade":"cyan-range","cyan_dual_evoke":"cyan-melee","cyan_recursion":"cyan-melee","cyan_filler_stab":"cyan-melee","cyan_filler_ward":"guard","yellow_brand":"yellow-range","yellow_field":"yellow-range","yellow_wither":"yellow-range","yellow_detonate":"yellow-melee","yellow_miasma":"yellow-range","yellow_blood_palm":"yellow-melee","yellow_jinx":"yellow-range","yellow_resonance_burst":"yellow-range","yellow_corpse_abyss":"yellow-melee","yellow_blood_feast":"yellow-melee","yellow_blood_rite":"yellow-melee","green_mend":"heal","green_barrier":"guard","green_dragon_stance":"guard","green_purify_veil":"guard","lise_familiar":"lise-familiar","tiana_volley":"tiana-volley","grey_sweep":"grey-sweep","saya_curse":"saya-curse","vivian_mirror":"vivian-cast"},"fallback":{"red_crush":"sword1","red_break":"shooting","red_reap":"sword2","red_cleave":"thunder","red_execute":"sword2","red_cataclysm":"sword1","red_bastion":"sword1","red_crimson_form":"thunder","blue_quick":"sword1","blue_flurry":"shooting","blue_lunge":"shooting","blue_gale":"shooting","blue_shade":"shooting","blue_feint":"sword1","blue_thousand":"shooting","blue_formless_act":"thunder","blue_counter":"sword1"},"tints":{"red":["#1e0603","#741c0f","#e5553b","#ffa077","#fff4ea"],"blue":["#050d26","#1b3f8f","#5b8ae8","#a3c1f7","#eef4ff"],"green":["#03140c","#0e5232","#2fae68","#86e8aa","#e4fff0"],"purple":["#16061f","#4d1b66","#9d5ad0","#d8b0f5","#fbf3ff"],"cyan":["#021416","#0d4f58","#2fa3b3","#8fe0e8","#effeff"],"yellow":["#121003","#4d440a","#c4a72a","#f0dc78","#fffdf0"],"dark-red":["#120402","#4b120a","#a03c29","#da5138","#cc805f"],"dark-blue":["#030817","#12295d","#4061a2","#5683dc","#829ac6"],"dark-green":["#020c07","#093520","#217a49","#2da563","#6bba88"],"dark-purple":["#0d0413","#321242","#6e3f92","#9556c6","#ad8dc4"],"dark-cyan":["#010c0d","#083339","#21727d","#2d9baa","#72b3ba"],"dark-yellow":["#0b0a02","#322c06","#89751d","#ba9f28","#c0b060"],"heal":["#03140c","#0e5232","#2fae68","#86e8aa","#e4fff0"],"guard":["#120d07","#4a3a22","#a8875a","#e9d6ac","#fffaf0"]},"placeholder":{"red_crimson_form":"guard","yellow_field":"guard","cyan_drive_array":"guard","cyan_plasma_array":"guard","cyan_qimen_cascade":"guard","cyan_biased_overclock":"guard","cyan_consume_slot":"guard","cyan_evoke":"guard","cyan_dual_evoke":"guard","cyan_recursion":"guard","purple_summon_bind":"guard","purple_summon_blade":"guard","purple_summon_echo":"guard","purple_command":"guard"}};
+window.ExplorationSkillEffects = {"assetBase":"./","assets":{"sword1":{"source":"SkillEffect/Sword1.webp","width":240,"height":240,"columns":5,"rows":5,"frames":24,"durations":[31,31,31,32,31,31,31,32,31,31,31,32,31,31,31,32,31,31,31,32,31,31,31,31],"impactFrame":4,"duration":740,"impact":190,"placement":"target","scale":1.2,"src":"./exploration-runtime/effects/sword1.webp"},"sword2":{"source":"SkillEffect/Sword2.gif","width":384,"height":176,"columns":4,"rows":7,"frames":28,"durations":[40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40],"impactFrame":3,"duration":640,"impact":170,"placement":"target","scale":1.6,"src":"./exploration-runtime/effects/sword2.webp"},"shooting":{"source":"SkillEffect/Shooting.gif","width":512,"height":149,"columns":4,"rows":11,"frames":43,"durations":[30,30,70,30,30,30,30,70,30,30,30,30,70,30,30,30,30,70,30,30,30,30,70,30,30,30,30,70,30,30,30,30,70,30,30,30,30,70,30,30,30,30,70],"impactFrame":13,"duration":900,"impact":330,"placement":"path","scale":1,"src":"./exploration-runtime/effects/shooting.webp"},"thunder":{"source":"SkillEffect/Thunder.gif","width":384,"height":214,"columns":4,"rows":6,"frames":24,"durations":[40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40],"impactFrame":4,"duration":820,"impact":230,"placement":"target","scale":1.8,"src":"./exploration-runtime/effects/thunder.webp"},"magic":{"source":"SkillEffect/Magic.gif","width":256,"height":250,"columns":5,"rows":6,"frames":27,"durations":[40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40],"impactFrame":3,"duration":740,"impact":190,"placement":"target","scale":1.2,"src":"./exploration-runtime/effects/magic.webp"},"bluefire":{"source":"SkillEffect/bluefire.gif","width":512,"height":185,"columns":3,"rows":7,"frames":20,"durations":[40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40],"impactFrame":5,"duration":740,"impact":250,"placement":"path","scale":1,"src":"./exploration-runtime/effects/bluefire.webp"},"red-melee":{"source":"SkillEffect/Nskill/sheets/RedMelee_rebuilt/RedMelee.webp","width":360,"height":241,"columns":4,"rows":5,"frames":18,"durations":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60],"impactFrame":4,"duration":1080,"impact":240,"placement":"target","scale":1.7,"href":"exploration-runtime/effects/spectrum/red-melee.webp"},"red-range":{"source":"SkillEffect/Nskill/sheets/RedRange_rebuilt/RedRange.webp","width":300,"height":360,"columns":4,"rows":4,"frames":14,"durations":[60,60,60,60,60,60,60,60,60,60,60,60,60,60],"impactFrame":4,"duration":840,"impact":240,"placement":"target","scale":1.7,"href":"exploration-runtime/effects/spectrum/red-range.webp"},"blue-melee":{"source":"SkillEffect/Nskill/sheets/BlueMelee_rebuilt/BlueMelee.webp","width":360,"height":214,"columns":3,"rows":5,"frames":13,"durations":[90,90,90,90,90,90,90,90,90,90,90,90,90],"impactFrame":1,"duration":1170,"impact":90,"placement":"target","scale":1.7,"href":"exploration-runtime/effects/spectrum/blue-melee.webp"},"blue-range":{"source":"SkillEffect/Nskill/sheets/BlueRange_rebuilt/BlueRange.webp","width":360,"height":197,"columns":4,"rows":7,"frames":27,"durations":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60],"impactFrame":12,"duration":1200,"impact":533,"placement":"target","scale":1.7,"href":"exploration-runtime/effects/spectrum/blue-range.webp"},"green-melee":{"source":"SkillEffect/Nskill/sheets/GreenMelee_rebuilt/GreenMelee.webp","width":360,"height":225,"columns":3,"rows":4,"frames":12,"durations":[60,60,60,60,60,60,60,60,60,60,60,60],"impactFrame":2,"duration":720,"impact":120,"placement":"target","scale":1.7,"href":"exploration-runtime/effects/spectrum/green-melee.webp"},"green-range":{"source":"SkillEffect/Nskill/sheets/ARROW_rebuilt/ARROW.webp","width":360,"height":217,"columns":3,"rows":5,"frames":15,"durations":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60],"impactFrame":4,"duration":900,"impact":240,"placement":"target","scale":2.21,"href":"exploration-runtime/effects/spectrum/green-range.webp"},"purple-melee":{"source":"SkillEffect/Nskill/sheets/PurpleMelee_rebuilt/PurpleMelee.webp","width":360,"height":169,"columns":3,"rows":5,"frames":15,"durations":[90,90,90,90,90,90,90,90,90,90,90,90,90,90,90],"impactFrame":4,"duration":1200,"impact":320,"placement":"target","scale":1.7,"href":"exploration-runtime/effects/spectrum/purple-melee.webp"},"purple-range":{"source":"SkillEffect/Nskill/sheets/PurpleRange_rebuilt/PurpleRange.webp","width":360,"height":260,"columns":4,"rows":5,"frames":18,"durations":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60],"impactFrame":6,"duration":1080,"impact":360,"placement":"target","scale":1.7,"href":"exploration-runtime/effects/spectrum/purple-range.webp"},"cyan-melee":{"source":"SkillEffect/Nskill/sheets/CyanMelee_rebuilt/CyanMelee.webp","width":328,"height":360,"columns":4,"rows":3,"frames":12,"durations":[60,60,60,60,60,60,60,60,60,60,60,60],"impactFrame":3,"duration":720,"impact":180,"placement":"target","scale":1.7,"href":"exploration-runtime/effects/spectrum/cyan-melee.webp"},"cyan-range":{"source":"SkillEffect/Nskill/sheets/CyanRange_rebuilt/CyanRange.webp","width":360,"height":207,"columns":3,"rows":4,"frames":12,"durations":[90,90,90,90,90,90,90,90,90,90,90,90],"impactFrame":2,"duration":1080,"impact":180,"placement":"target","scale":1.7,"href":"exploration-runtime/effects/spectrum/cyan-range.webp"},"yellow-melee":{"source":"SkillEffect/Nskill/sheets/YellowMelee_rebuilt/YellowMelee.webp","width":360,"height":249,"columns":4,"rows":6,"frames":23,"durations":[90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90],"impactFrame":8,"duration":1200,"impact":417,"placement":"target","scale":1.7,"href":"exploration-runtime/effects/spectrum/yellow-melee.webp"},"yellow-range":{"source":"SkillEffect/Nskill/sheets/YellowRange_rebuilt/YellowRange.webp","width":360,"height":195,"columns":3,"rows":7,"frames":20,"durations":[50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50],"impactFrame":8,"duration":1000,"impact":400,"placement":"target","scale":1.7,"href":"exploration-runtime/effects/spectrum/yellow-range.webp"},"heal":{"source":"SkillEffect/Nskill/effect2.png","width":360,"height":268,"columns":3,"rows":5,"frames":13,"durations":[90,90,90,90,90,90,90,90,90,90,90,90,90],"impactFrame":2,"duration":1170,"impact":180,"placement":"target","scale":1.7,"href":"exploration-runtime/effects/heal.webp","self":true,"tint":"heal"},"guard":{"source":"SkillEffect/Nskill/effect1.png","width":263,"height":298,"columns":3,"rows":3,"frames":7,"durations":[120,120,120,120,120,120,120],"impactFrame":1,"duration":840,"impact":120,"placement":"target","scale":1.7,"href":"exploration-runtime/effects/guard.webp","self":true,"tint":"guard"},"lise-familiar":{"source":"TeamEFFECT/out/lise-familiar.webp","width":420,"height":236,"columns":3,"rows":7,"frames":20,"durations":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60],"impactFrame":5,"duration":1200,"impact":300,"placement":"field","scale":0.95,"href":"exploration-runtime/effects/team/lise-familiar.webp","smooth":true},"tiana-volley":{"source":"TeamEFFECT/out/tiana-volley.webp","width":420,"height":273,"columns":4,"rows":7,"frames":27,"durations":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60],"impactFrame":17,"duration":1620,"impact":1020,"placement":"field","scale":0.95,"href":"exploration-runtime/effects/team/tiana-volley.webp","smooth":true},"grey-sweep":{"source":"TeamEFFECT/out/grey-sweep.webp","width":420,"height":259,"columns":4,"rows":8,"frames":29,"durations":[30,30,30,30,30,30,30,30,30,30,30,30,30,60,90,60,60,60,60,60,60,60,60,60,60,60,60,60,60],"impactFrame":12,"duration":1380,"impact":360,"placement":"field","scale":0.9,"href":"exploration-runtime/effects/team/grey-sweep.webp","smooth":true},"saya-curse":{"source":"TeamEFFECT/out/saya-curse.webp","width":420,"height":290,"columns":5,"rows":7,"frames":31,"durations":[30,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60],"impactFrame":8,"duration":1830,"impact":450,"placement":"field","scale":0.9,"href":"exploration-runtime/effects/team/saya-curse.webp","smooth":true},"vivian-weapon":{"source":"TeamEFFECT/out/vivian-weapon.webp","width":420,"height":307,"columns":5,"rows":5,"frames":25,"durations":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60],"impactFrame":9,"duration":1500,"impact":540,"placement":"field","scale":0.9,"href":"exploration-runtime/effects/team/vivian-weapon.webp","smooth":true},"vivian-cast":{"source":"TeamEFFECT/out/vivian-cast.webp","width":420,"height":400,"columns":4,"rows":4,"frames":16,"durations":[90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90],"impactFrame":6,"duration":900,"impact":338,"placement":"caster","scale":1.4,"href":"exploration-runtime/effects/team/vivian-cast.webp","then":"vivian-weapon","smooth":true}},"skills":{"blue_evade":"magic","strike":"sword1","pierce":"shooting","pulse":"thunder","guard":"guard","recover":"heal","aid":"heal","disrupt":"magic","touch":"magic","drain":"magic","hex":"magic","bite":"sword2","rend":"sword2","brace":"guard","bolt":"shooting","breath":"bluefire","smash":"sword1","summon":"magic","red_crush":"red-melee","red_break":"red-range","red_reap":"red-melee","red_cleave":"red-range","red_execute":"red-melee","red_cataclysm":"red-range","red_bastion":"red-melee","red_crimson_form":"red-range","blue_quick":"blue-melee","blue_flurry":"blue-range","blue_lunge":"blue-melee","blue_gale":"blue-range","blue_shade":"blue-melee","blue_feint":"blue-melee","blue_thousand":"blue-range","blue_formless_act":"blue-range","blue_mirage":"guard","blue_counter":"blue-melee","green_shield_bash":"green-melee","green_sweep":"green-range","green_release":"green-melee","green_verdant_surge":"green-range","green_bulwark_slam":"green-melee","green_shatter_bloom":"green-range","green_genesis":"green-range","green_flora_domain":"green-range","purple_summon_bind":"purple-range","purple_summon_blade":"purple-melee","purple_summon_echo":"purple-range","purple_summon_veil":"purple-range","purple_relay":"purple-range","purple_command":"purple-range","purple_chorus":"purple-range","purple_eclipse":"purple-melee","purple_shatter":"purple-melee","purple_borrow_bind":"purple-range","purple_borrow_blade":"purple-melee","purple_borrow_echo":"purple-range","purple_borrow_veil":"guard","purple_auto_bind":"purple-range","purple_auto_blade":"purple-melee","purple_auto_echo":"purple-range","purple_auto_veil":"guard","purple_order_bind":"purple-range","purple_order_blade":"purple-melee","purple_order_echo":"purple-range","purple_possess_act_bind":"purple-range","purple_possess_act_blade":"purple-melee","purple_possess_act_echo":"purple-range","purple_flow_bind":"purple-range","purple_flow_blade":"purple-melee","purple_flow_echo":"purple-range","purple_veil_ward":"guard","purple_assist_bind":"purple-range","purple_assist_blade":"purple-melee","purple_assist_echo":"purple-range","cyan_blade_array":"cyan-range","cyan_ward_array":"guard","cyan_drive_array":"cyan-range","cyan_evoke":"cyan-melee","cyan_focus_tune":"guard","cyan_dark_array":"cyan-range","cyan_plasma_array":"cyan-range","cyan_equilibrium":"guard","cyan_biased_overclock":"cyan-range","cyan_consume_slot":"cyan-range","cyan_qimen_cascade":"cyan-range","cyan_dual_evoke":"cyan-melee","cyan_recursion":"cyan-melee","cyan_filler_stab":"cyan-melee","cyan_filler_ward":"guard","yellow_brand":"yellow-range","yellow_field":"yellow-range","yellow_wither":"yellow-range","yellow_detonate":"yellow-melee","yellow_miasma":"yellow-range","yellow_blood_palm":"yellow-melee","yellow_jinx":"yellow-range","yellow_resonance_burst":"yellow-range","yellow_corpse_abyss":"yellow-melee","yellow_blood_feast":"yellow-melee","yellow_blood_rite":"yellow-melee","green_mend":"heal","green_barrier":"guard","green_dragon_stance":"guard","green_purify_veil":"guard","lise_familiar":"lise-familiar","tiana_volley":"tiana-volley","grey_sweep":"grey-sweep","saya_curse":"saya-curse","vivian_mirror":"vivian-cast"},"fallback":{"red_crush":"sword1","red_break":"shooting","red_reap":"sword2","red_cleave":"thunder","red_execute":"sword2","red_cataclysm":"sword1","red_bastion":"sword1","red_crimson_form":"thunder","blue_quick":"sword1","blue_flurry":"shooting","blue_lunge":"shooting","blue_gale":"shooting","blue_shade":"shooting","blue_feint":"sword1","blue_thousand":"shooting","blue_formless_act":"thunder","blue_counter":"sword1"},"tints":{"red":["#1e0603","#741c0f","#e5553b","#ffa077","#fff4ea"],"blue":["#050d26","#1b3f8f","#5b8ae8","#a3c1f7","#eef4ff"],"green":["#03140c","#0e5232","#2fae68","#86e8aa","#e4fff0"],"purple":["#16061f","#4d1b66","#9d5ad0","#d8b0f5","#fbf3ff"],"cyan":["#021416","#0d4f58","#2fa3b3","#8fe0e8","#effeff"],"yellow":["#121003","#4d440a","#c4a72a","#f0dc78","#fffdf0"],"dark-red":["#120402","#4b120a","#a03c29","#da5138","#cc805f"],"dark-blue":["#030817","#12295d","#4061a2","#5683dc","#829ac6"],"dark-green":["#020c07","#093520","#217a49","#2da563","#6bba88"],"dark-purple":["#0d0413","#321242","#6e3f92","#9556c6","#ad8dc4"],"dark-cyan":["#010c0d","#083339","#21727d","#2d9baa","#72b3ba"],"dark-yellow":["#0b0a02","#322c06","#89751d","#ba9f28","#c0b060"],"heal":["#03140c","#0e5232","#2fae68","#86e8aa","#e4fff0"],"guard":["#120d07","#4a3a22","#a8875a","#e9d6ac","#fffaf0"]},"placeholder":{"red_crimson_form":"guard","yellow_field":"guard","cyan_drive_array":"guard","cyan_plasma_array":"guard","cyan_qimen_cascade":"guard","cyan_biased_overclock":"guard","cyan_consume_slot":"guard","cyan_evoke":"guard","cyan_dual_evoke":"guard","cyan_recursion":"guard","purple_summon_bind":"guard","purple_summon_blade":"guard","purple_summon_echo":"guard","purple_command":"guard"}};
 </script>
 <!-- END_EXPLORATION_PRESENTATION_ASSETS -->
 <!-- BEGIN_EXPLORATION_PRESENTATION_ACTOR_ASSETS -->
@@ -8537,6 +8669,7 @@ window.ExplorationActorAssets = {"images":{"player-idle":{"source":"assets/actor
     green_bulwark_slam: 'slash', green_shatter_bloom: 'pulse', green_genesis: 'pierce', green_flora_domain: 'pulse',
     purple_summon_bind: 'weaken', purple_summon_blade: 'pulse', purple_summon_echo: 'pulse', purple_possess_bind: 'guard', purple_possess_blade: 'guard', purple_possess_echo: 'guard',
     purple_order_bind: 'weaken', purple_order_blade: 'slash', purple_order_echo: 'pulse', purple_possess_act_bind: 'weaken', purple_possess_act_blade: 'slash', purple_possess_act_echo: 'pulse',
+    purple_flow_bind: 'weaken', purple_flow_blade: 'slash', purple_flow_echo: 'pulse',
     purple_veil_ward: 'guard', purple_command: 'pulse', purple_chorus: 'pulse', purple_eclipse: 'slash',
     purple_assist_bind: 'weaken', purple_assist_blade: 'slash', purple_assist_echo: 'pulse', purple_auto_bind: 'weaken', purple_auto_blade: 'slash', purple_auto_echo: 'pulse',
     cyan_blade_array: 'pierce', cyan_ward_array: 'guard', cyan_drive_array: 'pulse', cyan_evoke: 'slash', cyan_focus_tune: 'guard',
@@ -10575,7 +10708,7 @@ window.ExplorationResourceIcons = {"momentum":"./assets/ui/resource/red-buff4.we
   'use strict';
   var mapOverride = false;
   function setMapOverride(value) { mapOverride = value === true; }
-  var generationVersion = '5d7008af48172a784f4d806e17fcd6c6ab0b47e73a4d894493b59afafa3a7aef';
+  var generationVersion = 'd7fd1ea02511f62f2b18e4546f7299b8479d6f05876701b554e36845031e3759';
   function copy(value) { return JSON.parse(JSON.stringify(value)); }
   function accepted(state, meta) {
     var a = meta && meta.accepted;
@@ -14646,11 +14779,10 @@ window.SceneEnvironment=(()=>{
     }
     var purpleTrueName=false,purpleRes=false;
     if(s.config.spectrum==='purple'&&R.purpleState(s)){
-      var pSpSk=R.purpleState(s);
       if(skill.spiritMember){
-        purpleTrueName=pSpSk.trueNameReady===skill.spiritMember;
-        purpleRes=R.purpleWillResonate(s,skill.spiritMember);
-        if(purpleTrueName)kind='★ 真名・'+(skill.kind||'觉醒');
+        purpleTrueName=skill.spiritRole==='flow'||R.purpleIsTrueNameCast(s,skill.spiritMember);
+        purpleRes=R.purpleWillResonate(s,skill.spiritMember,skill.spiritRole);
+        if(purpleTrueName)kind='★ 真名・'+(skill.kind||'解放');
         else if(purpleRes)kind='✦ 感应・'+(skill.kind||'连携');
       }else if(id==='guard'&&R.purpleHostId(s)==='bind'){
         kind='防御・咒缚同步';
@@ -14674,28 +14806,30 @@ window.SceneEnvironment=(()=>{
   function renderPurpleSpiritDeck(s,carried){
     if(!carried.length)return'';
     var sp=s.battle&&s.battle.spectrum&&s.battle.spectrum.purple||{};
-    var pMax=R.purpleMaxMembers(s.config),hasFlow=R.hasPassive(s.config,'purple_flow_possess');
+    var pMax=R.purpleMaxMembers(s.config),hasFlow=R.hasPassive(s.config,'purple_flow_possess'),mCap=R.purpleMarkCap();
     var deckFlipped=openSkillInfo==='purple_deck';
     var detailParts=carried.map(function(mId){
       var def=R.PURPLE_MEMBERS[mId],oSk=R.SKILLS['purple_order_'+mId],pSk=R.SKILLS['purple_possess_act_'+mId];
       return def.name+'：外放「'+oSk.name+'」／凭依「'+pSk.name+'」';
     });
-    var deckDetail='点未缔约灵 2c 召唤（上限 '+pMax+' 只），点外放灵 0c 切入凭依（同时限 1 灵、无倒数；切入或出凭依技当回合锁定不可手动归位，次轮起点亮起格可 0c 归位）。'+(hasFlow?'【流转凭依】可自由每灵轮转且被替换灵保留自动。':'')+detailParts.join('；')+'。';
+    var deckDetail='点未缔约灵 2c 召唤（上限 '+pMax+' 只），点外放灵 0c 切入凭依（同时限 1 灵、无倒数；当回合锁定，次轮起可 0c 归位）。各灵可独立累积 0–'+mCap+'★ 感应印记，跨回合保留。'+(hasFlow?'【流转凭依】：外放灵持有 ≥1★ 时改以 1c【★ 降神真名】一键换身出招。':'')+detailParts.join('；')+'。';
     var slotsHtml=carried.map(function(mId){
       var def=R.PURPLE_MEMBERS[mId],member=R.purpleMember(s,mId),form=member?member.form:'absent';
-      var actedNow=!!(sp.spiritActed&&sp.spiritActed.includes(mId));
+      var actedNow=!!(sp.spiritActed&&sp.spiritActed.includes(mId)),mNow=R.purpleMarksOf(s,mId);
+      var starsHtml=member?'<span class="spirit-slot-marks" aria-label="感应印记 '+mNow+'/'+mCap+'">'+('★'.repeat(mNow)+'☆'.repeat(Math.max(0,mCap-mNow)))+'</span>':'';
       if(form==='possessed'){
         var locked=!!sp.possessLockedThisRound;
         var pressed=!locked&&selectedPurpleReturn===mId;
-        var retTitle=locked?def.name+' 凭依主核（本回合已切入凭依或施放凭依技，须至下回合才可 0c 手动归位）。':def.name+' 凭依主核；点选可 0 Cost 手动归位外放。';
-        return'<button type="button" class="purple-spirit-slot is-possessed" data-purple-deck-return="'+mId+'" aria-pressed="'+pressed+'" '+(combatVisual||s.battle.turn!=='player'||locked?'disabled ':'')+'title="'+esc(retTitle)+'"><span class="spirit-slot-main">'+art('i-'+def.icon,'spirit-slot-icon')+'<span class="spirit-slot-name">'+esc(def.name)+'</span></span><span class="spirit-slot-cost'+(locked?'':' is-free')+'" aria-label="'+(locked?'本回合锁定':'凭依中，归位 0 Cost')+'">'+(locked?'锁':'0')+'</span><span class="spirit-slot-arrow" aria-hidden="true">›</span></button>';
+        var retTitle=locked?def.name+' 凭依主核（'+mNow+'/'+mCap+'★；本回合已切入凭依或施放凭依技，须至下回合才可 0c 手动归位）。':def.name+' 凭依主核（'+mNow+'/'+mCap+'★）；点选可 0 Cost 手动归位外放。';
+        return'<button type="button" class="purple-spirit-slot is-possessed" data-purple-deck-return="'+mId+'" aria-pressed="'+pressed+'" '+(combatVisual||s.battle.turn!=='player'||locked?'disabled ':'')+'title="'+esc(retTitle)+'"><span class="spirit-slot-main">'+art('i-'+def.icon,'spirit-slot-icon')+'<span class="spirit-slot-name">'+esc(def.name)+'</span>'+starsHtml+'</span><span class="spirit-slot-cost'+(locked?'':' is-free')+'" aria-label="'+(locked?'本回合锁定':'凭依中，归位 0 Cost')+'">'+(locked?'锁':'0')+'</span><span class="spirit-slot-arrow" aria-hidden="true">›</span></button>';
       }
-      var skId=form==='absent'?'purple_summon_'+mId:'purple_possess_'+mId;
+      var isFlowSlot=form==='field'&&!!R.purpleFlowSource(s,mId);
+      var skId=form==='absent'?'purple_summon_'+mId:(isFlowSlot?'purple_flow_'+mId:'purple_possess_'+mId);
       var info=R.inspectAction(s,{skill:skId,target:selectedEnemy});
       var cost=R.skillCost(s,skId),isFree=cost===0,pressed=!selectedPurpleReturn&&selectedSkill===skId;
-      var label=form==='absent'?'召·'+def.name:def.name;
+      var label=form==='absent'?'召·'+def.name:(isFlowSlot?'★'+def.name:def.name);
       var tip=info.ok?skillDescription(skId,s):info.reason;
-      return'<button type="button" class="purple-spirit-slot is-'+form+(actedNow?' is-spent':'')+'" data-skill="'+skId+'" aria-pressed="'+pressed+'" '+(combatVisual||!info.ok?'disabled ':'')+'title="'+esc(tip)+'"><span class="spirit-slot-main">'+art('i-'+def.icon,'spirit-slot-icon')+'<span class="spirit-slot-name">'+esc(label)+'</span></span><span class="spirit-slot-cost'+(isFree?' is-free':'')+'" aria-label="'+cost+' Cost">'+cost+'</span></button>';
+      return'<button type="button" class="purple-spirit-slot is-'+form+(isFlowSlot?' is-flow':'')+(actedNow&&!isFlowSlot?' is-spent':'')+'" data-skill="'+skId+'" aria-pressed="'+pressed+'" '+(combatVisual||!info.ok?'disabled ':'')+'title="'+esc(tip)+'"><span class="spirit-slot-main">'+art('i-'+def.icon,'spirit-slot-icon')+'<span class="spirit-slot-name">'+esc(label)+'</span>'+starsHtml+'</span><span class="spirit-slot-cost'+(isFree?' is-free':'')+'" aria-label="'+cost+' Cost">'+cost+'</span></button>';
     }).join('');
     return'<div class="skill-card purple-spirit-deck'+(deckFlipped?' is-deck-flipped':'')+'" data-spirit-count="'+carried.length+'">'+
       '<div class="purple-deck-meta" data-skill="purple_deck" hidden><span class="skill-name">契阵・召灵凭依</span><span class="skill-kind">召唤／凭依／归位</span><small class="skill-detail">'+esc(deckDetail)+'</small></div>'+
@@ -14716,10 +14850,10 @@ window.SceneEnvironment=(()=>{
   var openSupportInfo=null;
   function renderPurpleFormation(s){
     var panel=$('purple-formation');panel.hidden=s.config.spectrum!=='purple';if(panel.hidden)return;
-    var sp=s.battle.spectrum.purple,members=s.spectrumRun.purple.members,alive=R.living(s),pMax=R.purpleMaxMembers(s.config);
-    var resMax=Math.max(1,Math.floor(R.PURPLE_TRIAL.resonanceMax||5));
-    var ringNote=sp.trueNameReady?' · ★ 真名：'+R.PURPLE_MEMBERS[sp.trueNameReady].name:sp.turnOrder&&sp.turnOrder.length?' · 起阵：'+sp.turnOrder.map(function(id){return R.PURPLE_MEMBERS[id].name;}).join('→'):'';
-    $('purple-formation-count').textContent='外放 '+members.filter(function(m){return m.form==='field';}).length+' · 凭依 '+members.filter(function(m){return m.form==='possessed';}).length+' · 共鸣 '+(sp.resonance||0)+'/'+resMax+ringNote;
+    var sp=s.battle.spectrum.purple,members=s.spectrumRun.purple.members,alive=R.living(s),pMax=R.purpleMaxMembers(s.config),mCap=R.purpleMarkCap();
+    var totMarks=R.purpleTotalMarks(s),maxMarks=pMax*mCap;
+    var chainNote=sp.turnOrder&&sp.turnOrder.length?' · 交棒：'+sp.turnOrder.map(function(id){return R.PURPLE_MEMBERS[id].name;}).join('→'):'';
+    $('purple-formation-count').textContent='外放 '+members.filter(function(m){return m.form==='field';}).length+' · 凭依 '+members.filter(function(m){return m.form==='possessed';}).length+' · 感应 '+totMarks+'/'+maxMarks+'★'+chainNote;
     var shown=[];
     members.forEach(function(m){if(shown.indexOf(m.id)<0)shown.push(m.id);});
     R.purpleCarryMembers(s.config).forEach(function(id){if(shown.indexOf(id)<0)shown.push(id);});
@@ -14737,15 +14871,18 @@ window.SceneEnvironment=(()=>{
         $('purple-members').appendChild(node);
       }
       node.dataset.form=member?member.form:'absent';
+      var mNow=R.purpleMarksOf(s,id),starsStr='★'.repeat(mNow)+'☆'.repeat(Math.max(0,mCap-mNow));
       var tags=[];
-      if(sp.trueNameReady===id)tags.push('★ 真名觉醒');
-      else if(sp.turnOrder&&sp.turnOrder[0]===id)tags.push('起阵灵');
+      if(member)tags.push(starsStr);
+      if(R.purpleIsTrueNameCast(s,id))tags.push('★ 真名就绪');
+      else if(member&&member.form==='field'&&R.purpleFlowSource(s,id))tags.push('★ 降神就绪');
       if(sp.lastSpirit===id)tags.push('下招接棒响应');
-      if(sp.spiritActed&&sp.spiritActed.includes(id)&&sp.trueNameReady!==id)tags.push('本轮已行动');
+      if(sp.spiritActed&&sp.spiritActed.includes(id)&&mNow<=0)tags.push('本轮已常规');
       var baseState=!member?'尚未缔约':member.form==='possessed'?(sp.possessLockedThisRound?'凭依主核（当轮锁定）':'凭依主核（可 0c 归位）'):'外放';
       node.querySelector('.summon-state').textContent=baseState+(tags.length?' · '+tags.join('／'):'');
       var target=definition.needsTarget?R.purpleTarget(s,id):null;
-      var intent=!member?'2c 召唤，同局跨场保留。':member.form==='possessed'?(id==='bind'?'咒缚灵格常驻（防御同步拘束）':id==='blade'?'鬼刃灵格常驻（单攻先破盾＋负面增伤）':'雷鸣灵格常驻（跨灵感应全场雷弧）'):id==='bind'?'回合末拘束 '+(target?R.enemyLabel(s,target):'—'):id==='blade'?'回合末斩击 '+(target?R.enemyLabel(s,target):'—'):'回合末全体震击';
+      var autoBoostTxt=mNow>0?'（养阵 ＋'+Math.round(mNow*R.pNum(R.PURPLE_TRIAL.markAutoBonus,.15)*100)+'%）':'';
+      var intent=!member?'2c 召唤，同局跨场保留。':member.form==='possessed'?(id==='bind'?'咒缚灵格常驻（防御同步拘束）':id==='blade'?'鬼刃灵格常驻（单攻先破盾＋负面增伤）':'雷鸣灵格常驻（跨灵感应全场雷弧）'):id==='bind'?'回合末拘束 '+(target?R.enemyLabel(s,target):'—')+autoBoostTxt:id==='blade'?'回合末斩击 '+(target?R.enemyLabel(s,target):'—')+autoBoostTxt:'回合末全体震击'+autoBoostTxt;
       node.querySelector('.summon-intent').textContent=intent;
       var retBtn=node.querySelector('.summon-return');
       if(retBtn){
@@ -14844,18 +14981,19 @@ window.SceneEnvironment=(()=>{
         '<p class="resource-note">每保有 1 层生息提升绿色伤害 ＋'+Math.round(R.gNum(R.GREEN_TRIAL.vitalityDmgPerPip,.02)*100)+'%，回合初免费脉动回血 '+pulseNow+'（仅补缺血，不耗生息；持续伤害先结算）。过量治疗或耗息皆可触发过量绽放／终结技，战后最多带入 '+gVitCap+' 层（预估 '+keepVit+' 层）。</p>'});
     }else if(color==='purple'){
       var members=s.spectrumRun.purple.members,possessed=members.filter(function(m){return m.form==='possessed';}),fieldM=members.filter(function(m){return m.form==='field';}),pMax=R.purpleMaxMembers(s.config),pSpDash=sp.purple||{};
-      var rMax=Math.max(1,Math.floor(R.PURPLE_TRIAL.resonanceMax||5)),rNow=pSpDash.resonance||0;
-      var spend1ADash=Math.max(1,Math.floor((R.PASSIVES.purple_endless_res&&R.PASSIVES.purple_endless_res.spendRes)||3));
+      var mCapDash=R.purpleMarkCap(),rMax=pMax*mCapDash,rNow=R.purpleTotalMarks(s);
       var selSkP=R.SKILLS[selectedSkill];
-      var will1ASpend=!selectedPurpleReturn&&pSpDash.trueNameStage===1&&selSkP&&selSkP.spiritMember===pSpDash.trueNameReady&&R.hasPassive(s.config,'purple_endless_res')&&!pSpDash.endlessTriggered&&rNow>=spend1ADash;
-      var rSpend=!selectedPurpleReturn&&(selectedSkill==='purple_chorus'||selectedSkill==='purple_eclipse')?rNow:(will1ASpend?spend1ADash:0),rHeld=Math.max(0,rNow-rSpend);
-      resources.push({id:'eclipse',name:'共鸣',value:'<b'+(rSpend?' class="will-spend"':'')+'>'+rHeld+'</b><small> / '+rMax+'</small>',detail:
-        '<div class="resource-heading"><span>共鸣</span><small>跨回合・本场</small></div>'+
-        '<div class="spectrum-meter" role="meter" aria-label="共鸣" aria-valuemin="0" aria-valuemax="'+rMax+'" aria-valuenow="'+rNow+'" aria-valuetext="持有 '+rNow+'／'+rMax+'">'+
+      var willSpendTN=!selectedPurpleReturn&&selSkP&&selSkP.spiritMember&&(selSkP.spiritRole==='flow'||R.purpleIsTrueNameCast(s,selSkP.spiritMember));
+      var rSpend=!selectedPurpleReturn&&selectedSkill==='purple_chorus'?R.purpleFieldMarks(s):(!selectedPurpleReturn&&selectedSkill==='purple_eclipse'?rNow:(willSpendTN?1:0));
+      var rHeld=Math.max(0,rNow-rSpend);
+      var perSpiritMarks=members.map(function(m){return R.PURPLE_MEMBERS[m.id].name+' '+R.purpleMarksOf(s,m.id)+'★';}).join(' · ');
+      resources.push({id:'eclipse',name:'感应',value:'<b'+(rSpend?' class="will-spend"':'')+'>'+rHeld+'</b><small> / '+rMax+'★</small>',detail:
+        '<div class="resource-heading"><span>感应印记</span><small>每灵 0–'+mCapDash+'★・跨回合</small></div>'+
+        '<div class="spectrum-meter" role="meter" aria-label="感应印记" aria-valuemin="0" aria-valuemax="'+rMax+'" aria-valuenow="'+rNow+'" aria-valuetext="合计 '+rNow+'／'+rMax+' 颗">'+
         Array.from({length:rMax},function(_,i){return'<i class="'+(i<rHeld?'filled':i<rNow?'reserved':'')+'" aria-hidden="true"></i>';}).join('')+'</div>'+
-        '<p class="resource-note">跨灵交棒（或灵帷／团结点亮首发感应）累积 ＋1 共鸣（战后归零）。每保有 1 点共鸣使外放自动 ＋'+Math.round((R.PURPLE_TRIAL.resAutoBonus||.07)*100)+'%、灵帷护盾 ＋'+Math.round((R.PURPLE_TRIAL.resVeilBonus||.05)*100)+'%（不消耗）。五阶可于无尽感应（耗 '+spend1ADash+' 点）、群灵齐鸣或灵蚀・夺契兑现。</p>'});
-      var chainTxt=pSpDash.turnOrder&&pSpDash.turnOrder.length?(' 本轮连携：'+pSpDash.turnOrder.map(function(id){return R.PURPLE_MEMBERS[id].name;}).join('→')+(pSpDash.trueNameReady?'（★ '+R.PURPLE_MEMBERS[pSpDash.trueNameReady].name+' 真名觉醒）':'')+'。'):'';
-      resources.push({id:'contracts',name:'契阵',value:'<b>'+fieldM.length+'</b><small>外 '+possessed.length+'凭</small>',detail:'<div class="resource-heading"><span>契阵</span><small>'+members.length+'／'+pMax+'</small></div><p class="resource-note">'+(possessed.length?'凭依主核：'+R.PURPLE_MEMBERS[possessed[0].id].name+(pSpDash.possessLockedThisRound?'（本轮锁定）':'（可 0c 归位）')+'。':'目前全体外放。')+chainTxt+(pSpDash.commandBuff>0?' 本轮齐进增幅 ＋'+Math.round(pSpDash.commandBuff*100)+'%。':'')+'完成 '+pMax+' 灵连携立即点亮起阵灵真名觉醒。</p>'});
+        '<p class="resource-note">'+(perSpiritMarks?'各灵持有：'+perSpiritMarks+'。':'')+'常规主动跨灵交棒（A → B）时，前手灵 A 立即响应协击并获得 ＋1★（上限 '+mCapDash+'★，战后归零）。每颗留存 ★ 使该灵回合末自动 ＋'+Math.round(R.pNum(R.PURPLE_TRIAL.markAutoBonus,.15)*100)+'%、全场总 ★ 使灵帷护盾 ＋'+Math.round(R.pNum(R.PURPLE_TRIAL.markVeilBonus,.04)*100)+'%。常规后可耗 1★ 施放【★ 真名解放】（−1c、破限、强制感应、不产印），或留予五阶群灵齐鸣／灵蚀・夺契一次兑现。</p>'});
+      var chainTxt=pSpDash.turnOrder&&pSpDash.turnOrder.length?(' 本轮常规交棒：'+pSpDash.turnOrder.map(function(id){return R.PURPLE_MEMBERS[id].name;}).join('→')+'。'):'';
+      resources.push({id:'contracts',name:'契阵',value:'<b>'+fieldM.length+'</b><small>外 '+possessed.length+'凭</small>',detail:'<div class="resource-heading"><span>契阵</span><small>'+members.length+'／'+pMax+'</small></div><p class="resource-note">'+(possessed.length?'凭依主核：'+R.PURPLE_MEMBERS[possessed[0].id].name+(pSpDash.possessLockedThisRound?'（本轮锁定）':'（可 0c 归位）')+'。':'目前全体外放。')+(perSpiritMarks?'印记分布：'+perSpiritMarks+'。':'')+chainTxt+(pSpDash.commandBuff>0?' 本轮齐进外放增幅 ＋'+Math.round(pSpDash.commandBuff*100)+'%。':'')+'</p>'});
     }else if(color==='yellow'){
       var y=sp.yellow,yMaxE=R.yellowEssenceMax(s.config),yStokeNeed=Math.max(1,Math.floor(R.YELLOW_TRIAL.stokeEssenceSpend||3));
       var ySpend=(selectedSkill==='yellow_field'&&y.fieldPulses>0&&y.essence>=yStokeNeed)?yStokeNeed
@@ -15062,7 +15200,7 @@ window.SceneEnvironment=(()=>{
       var pScope=b.encounterId;
       if(pScope!==prevPurpleBorrowScope){prevPurpleBorrowScope=pScope;prevPurpleBorrows=[];}
       var pSpiritActs=ownSkills.filter(function(id){return id.indexOf('purple_order_')===0||id.indexOf('purple_possess_act_')===0;});
-      var pRest=orderedSkills(ownSkills.filter(function(id){return id.indexOf('purple_summon_')!==0&&id.indexOf('purple_possess_')!==0&&id.indexOf('purple_order_')!==0;}));
+      var pRest=orderedSkills(ownSkills.filter(function(id){return id.indexOf('purple_summon_')!==0&&id.indexOf('purple_possess_')!==0&&id.indexOf('purple_flow_')!==0&&id.indexOf('purple_order_')!==0;}));
       var enterIndex=0;
       var pCardsHtml=(pCarried.length?renderPurpleSpiritDeck(s,pCarried):'')+
         pSpiritActs.map(function(id){
@@ -15085,7 +15223,7 @@ window.SceneEnvironment=(()=>{
     });
     $('special-actions').hidden=!commands.support.length&&!commands.torch.length;
     $('skill-hand').hidden=!ownSkills.length;
-    if(s.config.spectrum==='purple')$('spectrum-guide-copy').textContent='标准 5／5／6 Cost；三只全战力契约灵（缚／刃／鸣，三阶上限 2 只、四阶起 3 只）同局跨场保留，首战免费自动唤出第 1 灵。每只灵每轮共享 1 次主动出招权（外放式令／凭依技）；跨灵交棒时前手灵先跳出免费响应协击并累积共鸣（0–5，每点提升回合末外放自动 ＋7%、灵帷护盾 ＋5%），凑满当阶契约上限只数连携即点亮起阵灵【起阵真名】（解除限次、−1 Cost 且强制感应）。可 0c 切入凭依（限 1 灵、无倒数、当回合锁定不手动归位），获得凭依灵格与质变凭依技；外放灵回合末必定自动行动。';
+    if(s.config.spectrum==='purple')$('spectrum-guide-copy').textContent='标准 5／5／6 Cost；三只全战力契约灵（缚／刃／鸣，三阶上限 2 只、四阶起 3 只）同局跨场保留，首战自动唤出第 1 灵。每只灵独立持有 0–2★ 跨回合【感应印记】（战后归零）：常规主动跨灵交棒（A → B）时，前手灵 A 立即响应协击并获得 ＋1★；每颗留存 ★ 让该灵回合末自动 ＋15%（养阵），全场总 ★ 让灵帷护盾 ＋4%/★。各灵当回合先出常规后，若持有 ≥1★ 立即转为【★ 真名解放】（耗 1★、−1c、破限且强制感应；真名属兑现不产印），也可留印给五阶群灵齐鸣／灵蚀・夺契一次兑现。可 0c 切入凭依（限 1 灵、无倒数、当回合锁定不手动归位），获得凭依灵格与凭依技；外放灵回合末自动行动。';
     if(s.config.spectrum==='cyan')$('spectrum-guide-copy').textContent='青色采「极简术式牌库 × 单列阵位（先进先出）」：每回合从装备招式组成的牌库抽 '+(R.CYAN_TRIAL.handDraw||5)+' 张手牌（开战不足 '+(R.CYAN_TRIAL.minDeckSize||8)+' 张自动补入基础残页；回复与同伴支援常驻不进牌库；本回合打出的牌隔离至回合末才洗回弃牌堆）。布阵从右侧队尾入列，满格时自动将最左侧队首挤出触发高倍【破阵】；留场阵位则于回合末或主动施放【驱阵】触发被动（锋阵 1.5× 拆盾、壁阵产普通盾、蓄阵逐轮成长且破阵穿盾、聚能阵回合初 ＋1c／破阵 ＋2c）。阵威（Focus）每 ＋1 点提升锋／壁／蓄阵基础威力 20%（蓄阵破阵不二次乘阵威）。';
     $('skill-hand').style.setProperty('--skill-count',Math.max(1,s.config.spectrum==='purple'?purpleCardCount:ownSkills.length));
     $('support-caption').textContent=s.config.supports.length?'同行支援：'+s.config.supports.map(function(id){var support=supportInfo(id);return support.name+(support.pending?'（能力待设定）':'');}).join('、'):'本次独自行动。';
@@ -15131,10 +15269,10 @@ window.SceneEnvironment=(()=>{
       pips={value:run.green.vitality,max:R.greenVitalityMax3(),spend:gRingSpend,type:'leaf'};
     }
     else if(color==='purple'&&run.purple){
-      var pResMax=Math.max(1,Math.floor(R.PURPLE_TRIAL.resonanceMax||5)),pResNow=run.purple.resonance||0;
-      var p1ASp=Math.max(1,Math.floor((R.PASSIVES.purple_endless_res&&R.PASSIVES.purple_endless_res.spendRes)||3));
+      var pResMax=R.purpleMaxMembers(s.config)*R.purpleMarkCap(),pResNow=R.purpleTotalMarks(s);
       var pSel=R.SKILLS[selectedSkill];
-      var pSpend=!isReturnSel&&(selectedSkill==='purple_chorus'||selectedSkill==='purple_eclipse')?pResNow:(!isReturnSel&&run.purple.trueNameStage===1&&pSel&&pSel.spiritMember===run.purple.trueNameReady&&R.hasPassive(s.config,'purple_endless_res')&&!run.purple.endlessTriggered&&pResNow>=p1ASp?p1ASp:0);
+      var pWillTN=!isReturnSel&&pSel&&pSel.spiritMember&&(pSel.spiritRole==='flow'||R.purpleIsTrueNameCast(s,pSel.spiritMember));
+      var pSpend=!isReturnSel&&selectedSkill==='purple_chorus'?R.purpleFieldMarks(s):(!isReturnSel&&selectedSkill==='purple_eclipse'?pResNow:(pWillTN?1:0));
       pips={value:pResNow,max:pResMax,spend:pSpend,type:'star'};
     }
     else if(color==='cyan'&&run.cyan)pips={value:run.cyan.slots.length,max:run.cyan.maxSlots,spend:R.cyanWillEvokeFront(s,selectedSkill)?1:0,type:'gear'};
